@@ -1,0 +1,24 @@
+{
+ "title": "Edit Cluster Settings | vSphere DRS",
+ "task": "Reconfigure cluster",
+ "steps": [
+  {"name": "Check first", "ask": "قبل ما نفعل DRS، لازم نتأكد من إيه على كل Host؟", "ok": 1, "options": [
+   ["Fault Tolerance logging", "دي لميزة تانية."],
+   ["vMotion is enabled", "مظبوط. DRS بينقل بـ vMotion."],
+   ["Heartbeat datastores", "دي بتاعة HA."]]},
+  {"name": "Automation Level", "ask": "المسؤول مش فاضي يوافق على كل نقل.", "ok": 2, "options": [
+   ["Manual", "كل حاجة هتستنى موافقته."],
+   ["Partially Automated", "الـ VMs الجديدة هتتوزع لوحدها، بس النقل هيستنى موافقته."],
+   ["Fully Automated", "مظبوط. بيتصرف لوحده."]]},
+  {"name": "Migration Threshold", "ask": "أحمال عادية، ومش عايزين نقل على الفاضي.", "ok": 1, "options": [
+   ["1 (Conservative)", "كده مش هيوزع الحمل خالص. الإجباري بس."],
+   ["3 (Default)", "مظبوط. بينقل لما يستاهل."],
+   ["5 (Aggressive)", "هينقل لأقل فايدة، و vMotion كتير."]]},
+  {"name": "One special VM", "ask": "فيه VM واحدة صاحب البرنامج طالب محدش ينقلها لوحده. تعملي إيه؟", "ok": 0, "options": [
+   ["VM Override: Manual for this VM", "مظبوط. زي فيديو 76، إعداد لـ VM واحدة والباقي زي ما هو."],
+   ["Set the whole cluster to Manual", "كده ضيعتي الفايدة على كل الـ VMs عشان واحدة."],
+   ["Turn DRS off", "كده مفيش توزيع، ولو فيه Resource Pools هتتمسح."]]}
+ ],
+ "summary": [["vSphere DRS", "On"], ["Automation Level", "Fully Automated"], ["Migration Threshold", "3 (Default)"], ["VM Override", "1 VM, Manual"]],
+ "done": "الـ Cluster بيوزع حمله لوحده، والـ VM الخاصة مستنية موافقتك."
+}

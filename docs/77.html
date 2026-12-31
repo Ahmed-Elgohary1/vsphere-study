@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>77 - vSphere DRS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=wgmqr4IJQUo" target="_blank" rel="noopener">الفيديو على YouTube (26:55)</a></header>
+<main data-lesson="77">
+<p class="num">فيديو 77</p>
+<h1>vSphere DRS</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">ليه محتاجينه؟</a></li><li><a href="#s3">بيشتغل إمتى؟</a></li><li><a href="#s4">الـ Automation Level</a></li><li><a href="#s5">جربي: DRS هيعمل إيه؟</a></li><li><a href="#s6">الـ Migration Threshold</a></li><li><a href="#s7">في 7.0 الحساب اتغير</a></li><li><a href="#s8">الـ Demo</a></li><li><a href="#s9">جربي بنفسك</a></li><li><a href="#s10">الشروط</a></li><li><a href="#s11">كلمات مهمة</a></li><li><a href="#s12">خلي بالك</a></li><li><a href="#s13">اختبري نفسك</a></li><li><a href="#s14">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>خلصنا HA، ودلوقتي الميزة التانية في الـ Cluster: <strong dir="ltr">DRS</strong>، اختصار <strong dir="ltr">Distributed Resource Scheduler</strong>.</p>
+<p>بمثال المكاتب: دور فيه 10 موظفين على 4 مكاتب ومش عارفين يتحركوا، والدور اللي جنبه فاضي. المديرة الشاطرة <strong>بتلف طول اليوم</strong>، ولما تلاقي زحمة تنقل حد للدور الفاضي <strong>وهو شغال</strong>، من غير ما يوقف.</p>
+<p>DRS هو المديرة دي. وبتنقل بـ <strong dir="ltr">vMotion</strong> اللي اتعلمناه في فيديو 65.</p>
+<div class="note key"><b>الدرس كله في جملة</b>
+<b>HA</b> بيتصرف لما Host <b>يقع</b>. <b>DRS</b> بيتصرف لما Host <b>يتزحم</b>، وبينقل الـ VMs وهي شغالة.</div>
+
+<h2 id="s2">ليه محتاجينه؟</h2>
+<p>مثال المهندس <a class="stamp" href="https://www.youtube.com/watch?v=wgmqr4IJQUo&t=80s" target="_blank" rel="noopener">▶ 1:20</a>: عندك سيرفر الـ RAM بتاعته وصلت <strong>70 أو 80%</strong>، وسيرفر تاني على <strong>10 أو 20%</strong>. في السيرفرات العادية مينفعش تاخدي RAM من ده تديها لده. مع الـ VMs تقدري تنقلي VM من الزحمة للفاضي.</p>
+<p>ممكن تعملي ده بإيدك، بس هتفضلي تراقبي كام Host طول اليوم؟ DRS بيعملها لوحده.</p>
+<a class="shot" href="img/77/01-about.webp" target="_blank"><img src="img/77/01-about.webp" alt="الـ VMs على 3 Hosts، وسهم vMotion بينقل واحدة" loading="lazy"></a>
+<h2 id="s3">بيشتغل إمتى؟</h2>
+<p>3 مواقف:</p>
+<ol>
+<li><strong dir="ltr">Initial placement</strong>: لما تعملي Power On لـ VM، بيختار لها أحسن Host.</li>
+<li><strong dir="ltr">Load balancing</strong>: والـ VMs شغالة، بيوزع الحمل.</li>
+<li><strong dir="ltr">Maintenance mode</strong>: لما تقفلي Host للصيانة، بينقل اللي عليه.</li>
+</ol>
+<div class="note"><b>مش بعدد الـ VMs</b>
+المهندس وضحها في 5:05: ممكن VM واحدة تاخد <b>⁦256 GB⁩</b>، قد خمس VMs تانيين أو أكتر. DRS بيبص على <b>الاستهلاك</b>، مش العدد.</div>
+
+<h2 id="s4">الـ Automation Level</h2>
+<p>ده أهم إعداد في الدرس. <strong>مين بيدوس على الزرار؟</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Manual</th>
+<th>Partially Automated</th>
+<th>Fully Automated</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>VM جديدة بتقوم</td>
+<td>بيقترح، إنتي توافقي</td>
+<td><strong>لوحده</strong></td>
+<td><strong>لوحده</strong></td>
+</tr>
+<tr>
+<td>توزيع الحمل</td>
+<td>بيقترح، إنتي توافقي</td>
+<td>بيقترح، إنتي توافقي</td>
+<td><strong>لوحده</strong></td>
+</tr>
+<tr>
+<td>بمثال المكاتب</td>
+<td>المديرة بتقترح بس</td>
+<td>بتقعد الجداد، والنقل بموافقتك</td>
+<td>بتتصرف في كله</td>
+</tr>
+</tbody></table></div>
+<p><strong>الفرق بين Manual و Partially</strong> في أول سطر بس. ده سؤال امتحان متوقع.</p>
+<p>رأي المهندس: <strong dir="ltr">Fully Automated</strong> في 99% من الأماكن <a class="stamp" href="https://www.youtube.com/watch?v=wgmqr4IJQUo&t=620s" target="_blank" rel="noopener">▶ 10:20</a>. لأن لو هتدخلي كل شوية تشوفي الاقتراحات وتوافقي، كأنك مستفدتيش.</p>
+<h2 id="s5">جربي: DRS هيعمل إيه؟</h2>
+<div data-widget="balance"></div>
+
+<h2 id="s6">الـ Migration Threshold</h2>
+<p>شريط فيه 5 درجات. <strong>المشكلة لازم تبقى كبيرة قد إيه عشان DRS ينقل؟</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Conservative (شمال)</th>
+<th>النص</th>
+<th>Aggressive (يمين)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الدرجة</td>
+<td>1</td>
+<td><strong>3 (الـ default)</strong></td>
+<td>5</td>
+</tr>
+<tr>
+<td>بينقل</td>
+<td>الضروري بس</td>
+<td>لما الفرق يستاهل</td>
+<td>لأقل فايدة</td>
+</tr>
+<tr>
+<td>vMotion</td>
+<td>قليل جدًا</td>
+<td>معقول</td>
+<td>كتير</td>
+</tr>
+</tbody></table></div>
+<p>الدرجة 1 بتنفذ الحاجات الإجبارية بس، زي الـ maintenance mode والـ rules، <strong>ومش بتوزع الحمل</strong>.</p>
+<p><strong>مثال المهندس</strong> <a class="stamp" href="https://www.youtube.com/watch?v=wgmqr4IJQUo&t=920s" target="_blank" rel="noopener">▶ 15:20</a>: Host 3 على <strong dir="ltr">50%</strong> و Host 2 على <strong dir="ltr">40%</strong>. لو نقلنا VM بتاخد 10%:</p>
+<ul>
+<li>Host 3 بقى 40%، و Host 2 بقى 50%.</li>
+<li>يعني بدلنا المشكلة، وعملنا vMotion <strong>على الفاضي</strong>. ولو كملنا كده، الـ VMs هتفضل رايحة جاية.</li>
+</ul>
+<p>أما لو <strong dir="ltr">70%</strong> و <strong dir="ltr">30%</strong>، فالنقل هيخليهم 60% و 40%. هنا <strong>يستاهل</strong>.</p>
+<p>عشان كده نصيحته: سيبي الشريط في النص.</p>
+<h2 id="s7">في 7.0 الحساب اتغير</h2>
+<p>المهندس شرح الفكرة بالمقارنة بين الـ Hosts، ودي أسهل طريقة تفهمي بيها. بس من vSphere 7.0 الحساب نفسه بقى مختلف:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>قبل 7.0</th>
+<th>7.0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>السؤال</td>
+<td>هل الـ <strong dir="ltr">Hosts</strong> متوازنين؟</td>
+<td>هل كل <strong dir="ltr">VM</strong> مرتاحة مكانها؟</td>
+</tr>
+<tr>
+<td>بيراجع كل</td>
+<td>5 دقايق</td>
+<td><strong>دقيقة</strong></td>
+</tr>
+<tr>
+<td>الرقم</td>
+<td>توازن الـ Cluster</td>
+<td><strong dir="ltr">VM DRS Score</strong></td>
+</tr>
+</tbody></table></div>
+<p>الـ <strong dir="ltr">VM DRS Score</strong> نسبة من 0 لـ 100% لكل VM: واخدة اللي محتاجاه من <strong>CPU و RAM و network</strong> على الـ Host ده؟ وقريب من 100% يعني مرتاحة.</p>
+<div class="note"><b>Score قليل مش معناه إن الـ VM بايظة</b>
+VMware نفسها بتقول إنه مش درجة صحة. هو بس بيقول لـ DRS إن فيه Host ممكن يكون أحسن لها.</div>
+
+<p><strong>والـ Storage؟</strong> مش شغله. هو بينقل الـ compute بس، والملفات مكانها. التخزين له ميزة تانية اسمها <strong dir="ltr">Storage DRS</strong>.</p>
+<h2 id="s8">الـ Demo</h2>
+<p>دوسي على أي صورة تكبر.</p>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=wgmqr4IJQUo&t=800s" target="_blank" rel="noopener">▶ 13:20</a> <code>Cairo-Cluster</code>، من <strong dir="ltr">Configure</strong> ثم <strong dir="ltr">vSphere DRS</strong>: مكتوب Turned OFF. دوسي <strong dir="ltr">EDIT</strong>.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=wgmqr4IJQUo&t=860s" target="_blank" rel="noopener">▶ 14:20</a> الـ <strong dir="ltr">Automation Level</strong> فيه 3 اختيارات.</p>
+<a class="shot" href="img/77/02-levels.webp" target="_blank"><img src="img/77/02-levels.webp" alt="Manual و Partially Automated و Fully Automated" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=wgmqr4IJQUo&t=885s" target="_blank" rel="noopener">▶ 14:45</a> الـ <strong dir="ltr">Migration Threshold</strong> في النص، وتحته مكتوب Default.</p>
+<a class="shot" href="img/77/03-threshold.webp" target="_blank"><img src="img/77/03-threshold.webp" alt="الشريط في النص" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=wgmqr4IJQUo&t=1090s" target="_blank" rel="noopener">▶ 18:10</a> <strong dir="ltr">OK</strong>. اشتغل في ثانية. مفيش agent بيتسطب ولا انتخاب زي HA.</p>
+<a class="shot" href="img/77/04-on.webp" target="_blank"><img src="img/77/04-on.webp" alt="vSphere DRS is Turned ON و Fully Automated" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=wgmqr4IJQUo&t=1120s" target="_blank" rel="noopener">▶ 18:40</a> في تاب <strong dir="ltr">Monitor</strong> ظهر جزء جديد اسمه <strong dir="ltr">vSphere DRS</strong>.</p>
+<a class="shot" href="img/77/05-monitor.webp" target="_blank"><img src="img/77/05-monitor.webp" alt="قايمة vSphere DRS في Monitor" loading="lazy"></a>
+<ul>
+<li><strong dir="ltr">Recommendations</strong>: اقتراحات مستنياكي. لو Fully Automated هتبقى فاضية غالبًا.</li>
+<li><strong dir="ltr">Faults</strong>: حاول ينقل وفشل، وبيقولك السبب. مثلًا مشكلة في الـ vMotion، أو الـ CPU مختلف.</li>
+<li><strong dir="ltr">History</strong>: كل اللي اتنقل.</li>
+</ul>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=wgmqr4IJQUo&t=640s" target="_blank" rel="noopener">▶ 10:40</a> من الـ slide: شكل الاقتراحات لما تكون موجودة. الـ VM وهتروح فين و<strong>السبب</strong>. وتحت زرار <strong dir="ltr">Apply Recommendations</strong>.</p>
+<a class="shot" href="img/77/06-recommend.webp" target="_blank"><img src="img/77/06-recommend.webp" alt="اقتراحين بنقل VMs بسبب CPU" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=wgmqr4IJQUo&t=1230s" target="_blank" rel="noopener">▶ 20:30</a> قفل DRS، فالجزء ده <strong>اختفى</strong> من Monitor. ورجع لما فتحه.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=wgmqr4IJQUo&t=1360s" target="_blank" rel="noopener">▶ 22:40</a> <strong dir="ltr">VM DRS Score</strong>: الـ <code>CentOS</code> عليها <strong dir="ltr">100%</strong>، لأن المعمل فاضي. والمقفول عليه شرطتين.</p>
+<a class="shot" href="img/77/07-score.webp" target="_blank"><img src="img/77/07-score.webp" alt="عمود DRS Score فيه CentOS 100%" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=wgmqr4IJQUo&t=1440s" target="_blank" rel="noopener">▶ 24:00</a> <strong dir="ltr">Memory Utilization</strong>: <code>111</code> مكتوب مفيش استهلاك، مع إن تاب Hosts بيقول 11%. ليه؟ لأن الـ 11% دي للـ <strong>ESXi نفسه</strong>، مش للـ VMs.</p>
+</li>
+</ol>
+<div class="note"><b>خلي بالك قبل ما تقفلي DRS</b>
+لو عاملة <b>Resource Pools</b> على الـ Cluster، قفل DRS <b>بيمسحها</b>. في صورة رقم 4 فيه زرار اسمه Restore Resource Pool Tree، بيرجعها لو حفظتي نسخة قبل القفل. تغيير الـ Automation Level عادي ومش بيمسح حاجة. لو عايزة توقفي النقل شوية، غيريه لـ Manual بدل ما تقفلي.</div>
+
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s9">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> شركة عندها 4 Hosts، والمسؤول مش فاضي يراقب. فعلي DRS بإعدادات معقولة.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s10">الشروط</h2>
+<ul>
+<li>Cluster فيه <strong dir="ltr">2 Hosts</strong> على الأقل، وعليهم <strong dir="ltr">vMotion</strong> شغال.</li>
+<li><strong dir="ltr">Shared storage</strong> عشان الـ vMotion يبقى سهل وسريع.</li>
+<li><strong>CPU متوافق</strong> بين الـ Hosts، أو <strong dir="ltr">EVC</strong> متفعل.</li>
+<li>الـ license: <strong>DRS محتاج Enterprise Plus</strong>. الـ HA موجود في Standard.</li>
+<li>الـ VMs الصغيرة اللي اسمها <strong dir="ltr">vCLS</strong> لازم تكون شغالة. دي موجودة من إصدار <code>7.0 Update 1</code>.</li>
+</ul>
+<h2 id="s11">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">DRS</strong></td>
+<td>بيوزع الـ VMs على الـ Hosts لوحده</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Initial placement</strong></td>
+<td>اختيار Host لـ VM وهي بتقوم</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Automation Level</strong></td>
+<td>ينفذ لوحده ولا يقترح بس</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Migration Threshold</strong></td>
+<td>الفرق لازم يبقى قد إيه عشان ينقل</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Recommendation</strong></td>
+<td>اقتراح نقل مستني موافقتك</td>
+</tr>
+<tr>
+<td><strong dir="ltr">DRS Fault</strong></td>
+<td>نقل فشل، ومعاه السبب</td>
+</tr>
+<tr>
+<td><strong dir="ltr">VM DRS Score</strong></td>
+<td>الـ VM مرتاحة مكانها قد إيه</td>
+</tr>
+</tbody></table></div>
+<h2 id="s12">خلي بالك</h2>
+<ul>
+<li><strong>VM لقيتيها على Host تاني؟</strong> غالبًا DRS نقلها. شوفي Monitor ثم History.</li>
+<li><strong>DRS جوه الـ Cluster بس.</strong> مش بينقل بين Clusters.</li>
+<li><strong>DRS مش بيحمي.</strong> لو Host وقع، ده شغل HA. والاتنين مع بعض هو الأفضل.</li>
+<li><strong>DRS من غير vMotion</strong> مش هيعرف ينقل VM شغالة.</li>
+<li><strong>Aggressive مش معناها أحسن.</strong> ممكن يبقى نقل كتير بفايدة قليلة.</li>
+</ul>
+<h2 id="s13">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s14">مراجعة ليلة الامتحان</h2>
+<ol>
+<li><strong dir="ltr">DRS</strong> بيوزع الحمل بـ <strong dir="ltr">vMotion</strong>: Initial placement و Load balancing و Maintenance mode.</li>
+<li><strong dir="ltr">Manual</strong> بيقترح في كله. <strong dir="ltr">Partially</strong> بيختار مكان الـ VM الجديدة لوحده ويقترح الباقي. <strong dir="ltr">Fully</strong> كله لوحده.</li>
+<li>الـ <strong dir="ltr">Threshold</strong> من 1 لـ 5، والـ default <strong dir="ltr">3</strong>. الدرجة 1 للإجباري بس.</li>
+<li>في 7.0 بيراجع كل <strong>دقيقة</strong>، وبيحسب <strong dir="ltr">VM DRS Score</strong> لكل VM.</li>
+<li>قفل DRS <strong>بيمسح الـ Resource Pools</strong>. ومحتاج license <strong dir="ltr">Enterprise Plus</strong>.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: vSphere DRS Demo (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2077%3A%20vSphere%20DRS.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F77.html%0ATopic%3A%20vSphere%20DRS%20basics%20(vSphere%207.0).%0ADRS%20balances%20VM%20load%20across%20cluster%20hosts%20using%20vMotion%3A%20initial%20placement%2C%20load%20balancing%2C%20evacuating%20a%20host%20in%20maintenance%20mode.%20HA%20reacts%20to%20failure%2C%20DRS%20to%20contention.%0AAutomation%20levels%3A%20Manual%20(recommends%20placement%20and%20migration)%2C%20Partially%20Automated%20(places%20automatically%2C%20recommends%20migration)%2C%20Fully%20Automated%20(does%20both).%0AMigration%20threshold%201%20(conservative%2C%20mandatory%20moves%20only)%20to%205%20(aggressive)%2C%20default%203.%20Example%3A%2050%25%2F40%25%20is%20not%20worth%20moving%2C%2070%25%2F30%25%20is.%0AFrom%207.0%20DRS%20runs%20every%20minute%20(was%205)%20and%20uses%20a%20per-VM%20DRS%20score%20(0-100%25)%20from%20CPU%2C%20memory%20and%20network%20efficiency%3B%20not%20a%20health%20score.%20Storage%20is%20handled%20by%20Storage%20DRS.%0ATurning%20DRS%20off%20removes%20resource%20pools%3B%20changing%20automation%20level%20does%20not.%20Needs%20vMotion%2C%20compatible%20CPUs%20or%20EVC%2C%20Enterprise%20Plus%20licence%2C%20vCLS%20from%207.0%20U1.%0ADemo%3A%20Cairo-Cluster%2C%20Configure%20%3E%20vSphere%20DRS%20%3E%20Edit%3B%20Monitor%20%3E%20vSphere%20DRS%20shows%20Recommendations%2C%20Faults%2C%20History%2C%20VM%20DRS%20Score%20(CentOS%20100%25).%0AAnalogy%20used%3A%20a%20manager%20who%20moves%20people%20from%20crowded%20floors%20to%20empty%20ones%20while%20they%20keep%20working.%0ANext%20lesson%3A%2078.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 77: vSphere DRS.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/77.html
+Topic: vSphere DRS basics (vSphere 7.0).
+DRS balances VM load across cluster hosts using vMotion: initial placement, load balancing, evacuating a host in maintenance mode. HA reacts to failure, DRS to contention.
+Automation levels: Manual (recommends placement and migration), Partially Automated (places automatically, recommends migration), Fully Automated (does both).
+Migration threshold 1 (conservative, mandatory moves only) to 5 (aggressive), default 3. Example: 50%/40% is not worth moving, 70%/30% is.
+From 7.0 DRS runs every minute (was 5) and uses a per-VM DRS score (0-100%) from CPU, memory and network efficiency; not a health score. Storage is handled by Storage DRS.
+Turning DRS off removes resource pools; changing automation level does not. Needs vMotion, compatible CPUs or EVC, Enterprise Plus licence, vCLS from 7.0 U1.
+Demo: Cairo-Cluster, Configure &gt; vSphere DRS &gt; Edit; Monitor &gt; vSphere DRS shows Recommendations, Faults, History, VM DRS Score (CentOS 100%).
+Analogy used: a manager who moves people from crowded floors to empty ones while they keep working.
+Next lesson: 78.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"Host اتزحم والباقي فاضي. مين بيحل دي؟","options":["vSphere HA","Admission Control","VM Monitoring","vSphere DRS"],"answer":3,"why":"DRS للزحمة، و HA للأعطال."},{"q":"DRS بينقل الـ VM الشغالة عن طريق:","options":["vMotion","restart","snapshot","clone"],"answer":0,"why":"فالـ VM بتفضل شغالة وهي بتتنقل."},{"q":"الـ Cluster على Partially Automated، وشغلتي VM جديدة. إيه اللي هيحصل؟","options":["يقترح Host ويستنى","ميعملش حاجة","يختار Host لوحده","يشغلها على كل الـ Hosts"],"answer":2,"why":"الـ initial placement لوحده. النقل بعد كده هو اللي بيبقى اقتراح."},{"q":"نفس السؤال، بس Manual:","options":["يختار لوحده","يقترح وإنتي توافقي","يرفض التشغيل","يعمل restart للـ Host"],"answer":1,"why":"في Manual كل حاجة اقتراح، حتى مكان الـ VM الجديدة."},{"q":"الـ Migration Threshold في الـ default:","options":["1","5","0","3"],"answer":3,"why":"النص. بينقل لما الفايدة تستاهل."},{"q":"Host على 50% و Host على 40%، والـ VM بتاخد 10%. ليه DRS غالبًا مش هينقلها؟","options":["هتتعكس الأرقام ومفيش فايدة","الـ license مش بيسمح","الـ VM صغيرة أوي على vMotion","لازم Host يوصل 100%"],"answer":0,"why":"هيبقوا 40% و 50%. نفس الوضع بالعكس."},{"q":"في إصدار 7.0 بقى DRS يراجع الـ Cluster كل:","options":["5 دقايق","ساعة","دقيقة","يوم"],"answer":2,"why":"قبل كده كان كل 5 دقايق."},{"q":"VM DRS Score بيقيس:","options":["عدد الـ VMs على الـ Host","الـ VM واخدة احتياجها من CPU و RAM و network قد إيه","مساحة الـ Datastore","عمر الـ VM"],"answer":1,"why":"ومش درجة صحة. هو بيساعد DRS يقرر لو فيه Host أحسن."},{"q":"قفلتي DRS على Cluster فيه Resource Pools. إيه اللي يحصل؟","options":["الـ VMs بتقف","مفيش حاجة","HA بيقفل معاه","الـ Resource Pools بتتمسح"],"answer":3,"why":"عشان كده الأحسن تغيريه لـ Manual لو عايزة توقفي النقل بس."},{"q":"DRS حاول ينقل VM وفشل. تشوفي السبب فين؟","options":["Monitor ثم vSphere DRS ثم Faults","Heartbeat Datastores","Admission Control","VM Overrides"],"answer":0,"why":"الـ Faults فيها المحاولات اللي فشلت وسببها."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Edit Cluster Settings | vSphere DRS","task":"Reconfigure cluster","steps":[{"name":"Check first","ask":"قبل ما نفعل DRS، لازم نتأكد من إيه على كل Host؟","ok":1,"options":[["Fault Tolerance logging","دي لميزة تانية."],["vMotion is enabled","مظبوط. DRS بينقل بـ vMotion."],["Heartbeat datastores","دي بتاعة HA."]]},{"name":"Automation Level","ask":"المسؤول مش فاضي يوافق على كل نقل.","ok":2,"options":[["Manual","كل حاجة هتستنى موافقته."],["Partially Automated","الـ VMs الجديدة هتتوزع لوحدها، بس النقل هيستنى موافقته."],["Fully Automated","مظبوط. بيتصرف لوحده."]]},{"name":"Migration Threshold","ask":"أحمال عادية، ومش عايزين نقل على الفاضي.","ok":1,"options":[["1 (Conservative)","كده مش هيوزع الحمل خالص. الإجباري بس."],["3 (Default)","مظبوط. بينقل لما يستاهل."],["5 (Aggressive)","هينقل لأقل فايدة، و vMotion كتير."]]},{"name":"One special VM","ask":"فيه VM واحدة صاحب البرنامج طالب محدش ينقلها لوحده. تعملي إيه؟","ok":0,"options":[["VM Override: Manual for this VM","مظبوط. زي فيديو 76، إعداد لـ VM واحدة والباقي زي ما هو."],["Set the whole cluster to Manual","كده ضيعتي الفايدة على كل الـ VMs عشان واحدة."],["Turn DRS off","كده مفيش توزيع، ولو فيه Resource Pools هتتمسح."]]}],"summary":[["vSphere DRS","On"],["Automation Level","Fully Automated"],["Migration Threshold","3 (Default)"],["VM Override","1 VM, Manual"]],"done":"الـ Cluster بيوزع حمله لوحده، والـ VM الخاصة مستنية موافقتك."}</script>
+<script src="app.js"></script>
+</body>
+</html>

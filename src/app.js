@@ -368,6 +368,47 @@ function order(root) {
   show();
 }
 
+/* Lesson 77: what DRS does at each automation level */
+function balance(root) {
+  const pick = { what: 'run', gap: 'big', level: 'full' };
+  const rows = {};
+  const say = el('p', { class: 'say', 'aria-live': 'polite' });
+  const bars = el('div', {});
+  const bar = (name, from, to) => {
+    const used = el('i', { class: 'used' }), free = el('i', { class: 'free' });
+    used.style.flexGrow = to; free.style.flexGrow = 100 - to;
+    return [el('p', { class: 'capacity-key' }, `${name}: ${from}%` + (from === to ? '' : ` وبقى ${to}%`)), el('div', { class: 'capacity', 'aria-hidden': 'true' }, used, free)];
+  };
+  const show = () => {
+    const { what, gap, level } = pick;
+    const running = what === 'run';
+    rows.gap.hidden = bars.hidden = !running;
+    const [high, low] = gap === 'big' ? [70, 30] : [50, 40];
+    const moved = running && gap === 'big' && level === 'full';
+    bars.replaceChildren(...bar('Host 1', high, moved ? 60 : high), ...bar('Host 2', low, moved ? 40 : low));
+    const [ok, text] = what === 'on'
+      ? level === 'manual' ? [false, 'هيقترح Host، والـ VM مش هتقوم لحد ما توافقي.'] : [true, 'هيختار أحسن Host ويشغلها عليه لوحده.']
+      : what === 'fix'
+        ? level === 'full' ? [true, 'هينقل كل الـ VMs الشغالة للـ Hosts التانية لوحده، والـ Host يبقى جاهز للصيانة.'] : [false, 'هيقترح نقل الـ VMs. الـ Host هيفضل مستني لحد ما توافقي أو تنقليهم بنفسك.']
+        : gap === 'small' ? [true, 'مش هينقل، وده الصح. لو نقل VM بتاخد 10%، الأرقام هتتعكس بس.']
+          : level === 'full' ? [true, 'نقل VM بتاخد 10% بـ vMotion لوحده. الفرق قل، والمستخدمين محسوش.']
+            : [false, 'هيكتب اقتراح في Recommendations. لو محدش وافق، الزحمة هتفضل زي ما هي.'];
+    say.className = 'say ' + (ok ? 'right' : 'wrong');
+    say.textContent = text;
+  };
+  for (const [key, title, options] of [
+    ['what', 'الموقف', [['run', 'الـ VMs شغالة'], ['on', 'Power On لـ VM جديدة'], ['fix', 'Host داخل صيانة']]],
+    ['gap', 'حمل الـ Hosts', [['big', '70% و 30%'], ['small', '50% و 40%']]],
+    ['level', 'Automation Level', [['manual', 'Manual'], ['partial', 'Partially'], ['full', 'Fully']]],
+  ]) {
+    rows[key] = el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map(([value, text]) =>
+      el('label', {}, el('input', { type: 'radio', name: 'balance-' + key, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text))));
+    root.append(rows[key]);
+  }
+  root.append(bars, say);
+  show();
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -404,7 +445,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');
