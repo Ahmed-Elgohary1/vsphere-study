@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>81 - Enhanced vMotion Compatibility</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=MkOxEOLliYI" target="_blank" rel="noopener">الفيديو على YouTube (21:57)</a></header>
+<main data-lesson="81">
+<p class="num">فيديو 81</p>
+<h1>Enhanced vMotion Compatibility</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">المشكلة بتيجي منين؟</a></li><li><a href="#s3">EVC بيعمل إيه بالظبط؟</a></li><li><a href="#s4">نختار أنهي Mode؟</a></li><li><a href="#s5">الـ Demo: نفعله على الـ Cluster</a></li><li><a href="#s6">لازم أقفل الـ VMs؟</a></li><li><a href="#s7">EVC على VM واحدة</a></li><li><a href="#s8">جربي بنفسك</a></li><li><a href="#s9">الشروط</a></li><li><a href="#s10">كلمات مهمة</a></li><li><a href="#s11">خلي بالك</a></li><li><a href="#s12">اختبري نفسك</a></li><li><a href="#s13">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>عندك لابتوبين. واحد عليه <strong>Word جديد</strong>، والتاني عليه <strong>Word قديم</strong>.</p>
+<p><strong>كتبتي ملف بمميزات الجديد.</strong> القديم مش هيعرف يفتحه.</p>
+<svg class="draw" viewBox="0 0 360 114" role="img" aria-label="ملف من Word الجديد مش بيفتح على Word القديم"><g class="lap "><rect x="264" y="20" width="72" height="46" rx="5"/><path d="M254 68h92l-5 7h-82z"/></g><g class="doc"><path d="M289 28h15l7 7v23h-22z"/><path d="M294 41h12M294 47h12M294 53h8"/></g><g class="lap "><rect x="24" y="20" width="72" height="46" rx="5"/><path d="M14 68h92l-5 7h-82z"/></g><text x="60" y="47" class="b">؟</text><g class="arrow bad"><path d="M250 44L116.0 44.0"/><path class="tip" d="M110 44L119.9 48.8L119.9 39.2z"/></g><g class="no"><circle cx="180" cy="44" r="10"/><path d="M176 40l8 8m0-8l-8 8"/></g><text x="180" y="24" class="">مش بيفتح</text><text x="300" y="100" class="">Word جديد</text><text x="60" y="100" class="">Word قديم</text></svg>
+
+<p><strong>الحل:</strong> تتفقوا إن الاتنين يستخدموا <strong>مميزات القديم بس</strong>. كده أي ملف يفتح هنا وهنا.</p>
+<svg class="draw" viewBox="0 0 360 114" role="img" aria-label="الاتنين اتفقوا على مميزات القديم فالملف بيفتح عند الاتنين"><g class="lap "><rect x="264" y="20" width="72" height="46" rx="5"/><path d="M254 68h92l-5 7h-82z"/></g><g class="doc"><path d="M289 28h15l7 7v23h-22z"/><path d="M294 41h12M294 47h12M294 53h8"/></g><g class="lap "><rect x="24" y="20" width="72" height="46" rx="5"/><path d="M14 68h92l-5 7h-82z"/></g><g class="moves" style="--dx:240px;--dy:0px"><g class="doc"><path d="M49 28h15l7 7v23h-22z"/><path d="M54 41h12M54 47h12M54 53h8"/></g></g><g class="arrow "><path d="M250 44L116.0 44.0"/><path class="tip" d="M110 44L119.9 48.8L119.9 39.2z"/></g><g class="yes"><circle cx="180" cy="44" r="10"/><path d="M175 44l4 4l6-7"/></g><text x="180" y="24" class="compute">مميزات القديم بس</text><text x="300" y="100" class="">Word جديد</text><text x="60" y="100" class="">Word قديم</text></svg>
+
+<p><strong>بس لو التاني عليه برنامج مختلف خالص؟</strong> الاتفاق ده مش هينفع.</p>
+<svg class="draw" viewBox="0 0 360 114" role="img" aria-label="التاني عليه برنامج مختلف فمفيش اتفاق"><g class="lap "><rect x="264" y="20" width="72" height="46" rx="5"/><path d="M254 68h92l-5 7h-82z"/></g><g class="doc"><path d="M289 28h15l7 7v23h-22z"/><path d="M294 41h12M294 47h12M294 53h8"/></g><g class="lap gone"><rect x="24" y="20" width="72" height="46" rx="5"/><path d="M14 68h92l-5 7h-82z"/></g><g class="arrow bad"><path d="M250 44L116.0 44.0"/><path class="tip" d="M110 44L119.9 48.8L119.9 39.2z"/></g><g class="no"><circle cx="180" cy="44" r="10"/><path d="M176 40l8 8m0-8l-8 8"/></g><text x="300" y="100" class="">Word</text><text x="66" y="100" class="">برنامج مختلف</text></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>اللابتوب</td>
+<td><strong dir="ltr">Host</strong></td>
+</tr>
+<tr>
+<td>الملف المفتوح</td>
+<td><strong dir="ltr">VM</strong> شغالة</td>
+</tr>
+<tr>
+<td>Word جديد و Word قديم</td>
+<td><strong dir="ltr">CPU</strong> جديد و CPU قديم</td>
+</tr>
+<tr>
+<td>الاتفاق على مميزات القديم</td>
+<td><strong dir="ltr">EVC</strong></td>
+</tr>
+<tr>
+<td>برنامج مختلف خالص</td>
+<td><strong dir="ltr">Intel</strong> مع <strong dir="ltr">AMD</strong></td>
+</tr>
+</tbody></table></div>
+<p>الاسم الكامل <strong dir="ltr">Enhanced vMotion Compatibility</strong>، والاختصار <strong dir="ltr">EVC</strong>.</p>
+<div class="note key"><b>الدرس كله في جملة</b>
+الـ <b>EVC</b> بيخلي كل الـ Hosts في الـ Cluster تبان كأنها نفس جيل الـ CPU، فالـ <b>vMotion</b> يشتغل بينهم.</div>
+
+<h2 id="s2">المشكلة بتيجي منين؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=40s" target="_blank" rel="noopener">▶ 0:40</a> اشتريتي 3 سيرفرات زي بعض. بعد سنتين اشتريتي الرابع. حتى لو <strong>نفس الموديل</strong>، الـ CPU غالبًا <strong>جيل أحدث</strong>.</p>
+<p>يعني فيه مميزات زيادة. VM قامت على الجديد واستخدمتها، ومينفعش ننقلها وهي شغالة لـ Host معندوش المميزات دي. و DRS كمان بينقل بـ vMotion، فهو كمان هيقف.</p>
+<a class="shot" href="img/81/01-draw.webp" target="_blank"><img src="img/81/01-draw.webp" alt="رسم المهندس: 3 Hosts قديمة و Host رابع جديد" loading="lazy"></a>
+<p>في الرسمة: <code>ESXi01</code> لحد <code>ESXi03</code> قديمة، و <code>ESXi04</code> جديد وفاضي. بـ EVC نقدر ننقل له وهو شغال.</p>
+<h2 id="s3">EVC بيعمل إيه بالظبط؟</h2>
+<p>بيخبي المميزات الزيادة اللي في الـ CPU الجديد <a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=700s" target="_blank" rel="noopener">▶ 11:40</a>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>بيتغير؟</th>
+<th>الحاجة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>أيوه</strong></td>
+<td>المميزات الجديدة في الـ CPU بتتخبي</td>
+</tr>
+<tr>
+<td><strong>لأ</strong></td>
+<td>عدد الـ cores. الـ 20 يفضلوا 20 <a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=980s" target="_blank" rel="noopener">▶ 16:20</a></td>
+</tr>
+</tbody></table></div>
+<p>عشان كده المهندس بيقول: دفعتي في CPU جديد ومش مستفيدة بكل مميزاته. فـ EVC للضرورة:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الموقف</th>
+<th>الأحسن</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Host أو اتنين جداد لازم يدخلوا نفس الـ Cluster</td>
+<td><strong dir="ltr">EVC</strong></td>
+</tr>
+<tr>
+<td>سيرفرات جديدة كتير</td>
+<td><strong>Cluster جديد</strong> ليهم</td>
+</tr>
+</tbody></table></div>
+<div class="note"><b>Intel مع AMD؟ مستحيل</b>
+EVC بيقرب بين <b>أجيال نفس الشركة</b> بس. مفيش vMotion لـ VM شغالة بين Intel و AMD <a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=180s" target="_blank" rel="noopener">▶ 3:00</a>. ممكن تتنقل وهي مقفولة.</div>
+
+<h2 id="s4">نختار أنهي Mode؟</h2>
+<p>الـ <strong dir="ltr">EVC Mode</strong> يعني &quot;الجيل اللي هنتفق عليه&quot;. القاعدة: <strong>على قد أقدم CPU عندك</strong>.</p>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=560s" target="_blank" rel="noopener">▶ 9:20</a> اعرفي نوع الـ CPU من صفحة الـ Host. هنا <code>E5-2670</code>:</p>
+<a class="shot" href="img/81/02-cpu.webp" target="_blank"><img src="img/81/02-cpu.webp" alt="نوع الـ CPU في صفحة الـ Host" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=500s" target="_blank" rel="noopener">▶ 8:20</a> افتحي <strong dir="ltr">VMware Compatibility Guide</strong>، واختاري إصدار ESXi، وبعده الـ CPU، ودوسي <strong dir="ltr">CPU/EVC Matrix</strong>.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=640s" target="_blank" rel="noopener">▶ 10:40</a> هيطلع لك الـ Modes اللي الـ CPU ده بيدعمها:</p>
+<a class="shot" href="img/81/03-guide.webp" target="_blank"><img src="img/81/03-guide.webp" alt="جدول الـ EVC Modes لـ CPU معين" loading="lazy"></a>
+</li>
+<li><p>اعملي كده لكل نوع CPU، وخدي <strong>أحدث Mode موجود عندهم كلهم</strong>.</p>
+</li>
+</ol>
+<p>الموقع اتنقل بعد كده لـ Broadcom، فممكن شكله يبقى مختلف عن الفيديو.</p>
+<p>جربي تختاري:</p>
+<div data-widget="evc"></div>
+
+<h2 id="s5">الـ Demo: نفعله على الـ Cluster</h2>
+<p>دوسي على أي صورة تكبر.</p>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=800s" target="_blank" rel="noopener">▶ 13:20</a> الـ Cluster، بعدها <strong dir="ltr">Configure</strong>، بعدها <strong dir="ltr">VMware EVC</strong>، بعدها <strong dir="ltr">Edit</strong>. وهو Disabled في الأول:</p>
+<a class="shot" href="img/81/04-disabled.webp" target="_blank"><img src="img/81/04-disabled.webp" alt="صفحة VMware EVC على الـ Cluster" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=820s" target="_blank" rel="noopener">▶ 13:40</a> اختاري <strong dir="ltr">Enable EVC for Intel Hosts</strong>، وبعدها الجيل. القايمة من الأقدم فوق للأحدث تحت:</p>
+<a class="shot" href="img/81/05-modes.webp" target="_blank"><img src="img/81/05-modes.webp" alt="قايمة الأجيال" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=920s" target="_blank" rel="noopener">▶ 15:20</a> المهندس جرب جيل قديم، وطلع <strong>خطأ</strong>:</p>
+<a class="shot" href="img/81/06-error.webp" target="_blank"><img src="img/81/06-error.webp" alt="خطأ إن فيه VMs شغالة" loading="lazy"></a>
+</li>
+</ol>
+<p>معناها: على الـ Hosts دي فيه VMs <strong>شغالة</strong>، وممكن تكون بتستخدم مميزات إنتي عايزة تخبيها. المهندس داس Cancel، لأن الـ 3 Hosts عنده زي بعض ومش محتاج EVC.</p>
+<h2 id="s6">لازم أقفل الـ VMs؟</h2>
+<p>المهندس قال مينفعش تغيري الـ Mode وفيه VMs شغالة. توثيق VMware بيفرق بين حالتين:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>عايزة تعملي إيه؟</th>
+<th>الـ VMs الشغالة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>تنزلي</strong> لجيل أقدم من اللي هي شغالة عليه</td>
+<td>لازم <strong>تتقفل</strong>، أو تتنقل برة الـ Cluster</td>
+</tr>
+<tr>
+<td><strong>تعلي</strong> لجيل أحدث</td>
+<td>تفضل شغالة. بس هتشوف المميزات الجديدة بعد <strong dir="ltr">Power Off</strong> و <strong dir="ltr">Power On</strong></td>
+</tr>
+</tbody></table></div>
+<p>افتكريها بمثال Word: تزودي مميزات، محدش هيتضايق. تشيلي ميزة والملف بيستخدمها، لازم تقفليه الأول.</p>
+<h2 id="s7">EVC على VM واحدة</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=1020s" target="_blank" rel="noopener">▶ 17:00</a> من أول <strong dir="ltr">vSphere 6.7</strong> ممكن تعمليه على VM لوحدها. اسمه <strong dir="ltr">Per-VM EVC</strong>.</p>
+<p><strong>إمتى؟</strong> لما VM معينة هتتنقل <strong>برة</strong> الـ Cluster: لـ Cluster تاني، أو vCenter تاني، أو الـ Cloud. مفيش داعي تقللي مميزات الكل عشانها.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>على الـ Cluster</th>
+<th>على VM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>بيأثر على</td>
+<td>كل الـ Hosts</td>
+<td>الـ VM دي بس</td>
+</tr>
+<tr>
+<td>لو الـ VM اتنقلت برة</td>
+<td>الإعداد مش بيروح معاها</td>
+<td><strong>بيروح معاها</strong></td>
+</tr>
+<tr>
+<td>الـ VM تكون</td>
+<td>حسب الحالة، زي الجدول اللي فوق</td>
+<td><strong>مقفولة</strong> لازم</td>
+</tr>
+</tbody></table></div>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=1220s" target="_blank" rel="noopener">▶ 20:20</a> الـ <code>CentOS</code> شغالة. مكتوب <strong dir="ltr">Enabled</strong>، وزرار Edit مقفول. الجيل ده جاي لها من الـ Host، مش حد اختاره:</p>
+<a class="shot" href="img/81/07-vm-on.webp" target="_blank"><img src="img/81/07-vm-on.webp" alt="EVC على VM شغالة والتعديل مقفول" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=1240s" target="_blank" rel="noopener">▶ 20:40</a> الـ <code>DMZ-Web01</code> مقفولة، فالتعديل متاح ونفس الاختيارات:</p>
+<a class="shot" href="img/81/08-vm-edit.webp" target="_blank"><img src="img/81/08-vm-edit.webp" alt="تغيير EVC على VM مقفولة" loading="lazy"></a>
+</li>
+</ol>
+<div class="note"><b>لو الاتنين متفعلين</b>
+المهندس نبه إن جيل الـ VM لازم يكون <b>زي جيل الـ Cluster أو أقدم منه</b>، مش أحدث <a class="stamp" href="https://www.youtube.com/watch?v=MkOxEOLliYI&t=1160s" target="_blank" rel="noopener">▶ 19:20</a>.</div>
+
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s8">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> Cluster فيه 3 Hosts جيل <strong dir="ltr">Haswell</strong>، وهتضيفي Host جديد جيل <strong dir="ltr">Ice Lake</strong>. عايزين vMotion بين الأربعة.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s9">الشروط</h2>
+<p>EVC على الـ Cluster:</p>
+<ul>
+<li>كل الـ Hosts من <strong>نفس الشركة</strong>: كلهم Intel أو كلهم AMD.</li>
+<li>كل CPU بيدعم الـ Mode اللي اخترتيه.</li>
+<li>باقي شروط الـ vMotion لسه زي ما هي: الشبكة والـ storage.</li>
+</ul>
+<p>EVC على VM واحدة:</p>
+<ul>
+<li><strong dir="ltr">vSphere 6.7</strong> أو أحدث، و <strong dir="ltr">virtual hardware 14</strong> أو أحدث.</li>
+<li>الـ VM <strong>مقفولة</strong> وقت التعديل.</li>
+</ul>
+<h2 id="s10">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">EVC</strong></td>
+<td>الاتفاق على جيل CPU واحد</td>
+</tr>
+<tr>
+<td><strong dir="ltr">EVC Mode</strong></td>
+<td>الجيل اللي اتفقنا عليه</td>
+</tr>
+<tr>
+<td><strong dir="ltr">CPU Generation</strong></td>
+<td>جيل الـ CPU، زي Haswell أو Skylake</td>
+</tr>
+<tr>
+<td><strong dir="ltr">CPU/EVC Matrix</strong></td>
+<td>جدول بيقول كل CPU بيدعم أنهي Modes</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Per-VM EVC</strong></td>
+<td>نفس الفكرة، بس لـ VM واحدة</td>
+</tr>
+</tbody></table></div>
+<h2 id="s11">خلي بالك</h2>
+<ul>
+<li><strong>نفس الموديل مش معناه نفس الـ CPU.</strong> بصي على اسم الـ CPU نفسه.</li>
+<li><strong>الأحسن تفعليه بدري</strong> والـ Cluster لسه فاضي. بعد ما يتملي هتحتاجي تقفلي VMs.</li>
+<li><strong>كل الـ Hosts زي بعض؟</strong> مش محتاجة EVC دلوقتي.</li>
+<li><strong>EVC مش بيبطأ الـ CPU</strong> ولا بيقلل الـ cores. بيخبي مميزات بس.</li>
+</ul>
+<h2 id="s12">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s13">مراجعة ليلة الامتحان</h2>
+<ol>
+<li><strong dir="ltr">EVC</strong> بيحل اختلاف <strong>أجيال</strong> الـ CPU، مش اختلاف الشركة.</li>
+<li>الـ Mode على قد <strong>أقدم CPU</strong> في الـ Cluster.</li>
+<li><strong>تنزلي</strong> الـ Mode: اقفلي الـ VMs. <strong>تعلي</strong> الـ Mode: تفضل شغالة.</li>
+<li>بيخبي <strong>المميزات</strong>، والـ cores زي ما هي.</li>
+<li><strong dir="ltr">Per-VM EVC</strong> من <strong dir="ltr">vSphere 6.7</strong>، والـ VM لازم تكون مقفولة.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: vSAN Overview (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2081%3A%20Enhanced%20vMotion%20Compatibility.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F81.html%0ATopic%3A%20Enhanced%20vMotion%20Compatibility%20(EVC)%2C%20vSphere%207.0.%0AProblem%3A%20hosts%20bought%20later%20have%20newer%20CPU%20generations%2C%20so%20a%20running%20VM%20may%20use%20features%20an%20older%20host%20lacks%20and%20vMotion%20or%20DRS%20fails.%0AEVC%20hides%20newer%20CPU%20features%20so%20every%20host%20presents%20the%20same%20baseline.%20It%20does%20not%20reduce%20cores.%20Same%20vendor%20only%3A%20never%20Intel%20with%20AMD.%0AMode%20choice%3A%20the%20newest%20mode%20supported%20by%20every%20CPU%2C%20i.e.%20the%20oldest%20CPU's%20level%3B%20check%20with%20the%20VMware%20Compatibility%20Guide%2C%20CPU%2FEVC%20Matrix.%0APath%3A%20Cluster%20%3E%20Configure%20%3E%20VMware%20EVC%20%3E%20Edit.%20The%20demo's%20error%20appeared%20because%20powered-on%20VMs%20on%20hosts%20112%20and%20113%20might%20use%20features%20the%20older%20mode%20hides%3B%20the%20instructor%20cancelled%20since%20his%20three%20hosts%20are%20identical.%0ALowering%20the%20mode%3A%20VMs%20using%20higher%20feature%20sets%20must%20be%20powered%20off%20or%20migrated%20out.%20Raising%3A%20VMs%20may%20stay%20on%2C%20but%20see%20new%20features%20only%20after%20a%20power%20off%20and%20on.%0APer-VM%20EVC%3A%20vSphere%206.7%20or%20later%2C%20virtual%20hardware%2014%20or%20later%2C%20VM%20powered%20off%3B%20travels%20with%20the%20VM%3B%20useful%20for%20moves%20to%20other%20clusters%2C%20vCenters%20or%20cloud.%20The%20instructor%20says%20it%20must%20not%20be%20newer%20than%20the%20cluster%20mode.%0ABest%20practice%20from%20the%20instructor%3A%20use%20EVC%20when%20forced%20to%20mix%3B%20for%20many%20new%20servers%20make%20a%20new%20cluster.%0AAnalogy%20used%3A%20two%20laptops%20with%20old%20and%20new%20Word%3A%20a%20file%20using%20new%20features%20does%20not%20open%20on%20the%20old%20one%2C%20so%20both%20agree%20to%20use%20only%20old%20features%20(EVC)%3B%20a%20completely%20different%20program%20is%20Intel%20versus%20AMD.%0ANext%20lesson%3A%2082%2C%20vSAN%20Overview.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 81: Enhanced vMotion Compatibility.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/81.html
+Topic: Enhanced vMotion Compatibility (EVC), vSphere 7.0.
+Problem: hosts bought later have newer CPU generations, so a running VM may use features an older host lacks and vMotion or DRS fails.
+EVC hides newer CPU features so every host presents the same baseline. It does not reduce cores. Same vendor only: never Intel with AMD.
+Mode choice: the newest mode supported by every CPU, i.e. the oldest CPU's level; check with the VMware Compatibility Guide, CPU/EVC Matrix.
+Path: Cluster &gt; Configure &gt; VMware EVC &gt; Edit. The demo's error appeared because powered-on VMs on hosts 112 and 113 might use features the older mode hides; the instructor cancelled since his three hosts are identical.
+Lowering the mode: VMs using higher feature sets must be powered off or migrated out. Raising: VMs may stay on, but see new features only after a power off and on.
+Per-VM EVC: vSphere 6.7 or later, virtual hardware 14 or later, VM powered off; travels with the VM; useful for moves to other clusters, vCenters or cloud. The instructor says it must not be newer than the cluster mode.
+Best practice from the instructor: use EVC when forced to mix; for many new servers make a new cluster.
+Analogy used: two laptops with old and new Word: a file using new features does not open on the old one, so both agree to use only old features (EVC); a completely different program is Intel versus AMD.
+Next lesson: 82, vSAN Overview.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"EVC بيحل أنهي مشكلة؟","options":["الشبكة بطيئة","الـ Hosts فيها أجيال CPU مختلفة","الـ Datastore مليان","الـ license ناقصة"],"answer":1,"why":"عشان الـ vMotion يشتغل بين قديم وجديد."},{"q":"Host عليه Intel و Host عليه AMD. EVC ينفع؟","options":["أيوه دايمًا","أيوه لو نفس السنة","لأ، لازم نفس الشركة","أيوه لو DRS متفعل"],"answer":2,"why":"EVC بيقرب بين أجيال نفس الشركة بس."},{"q":"Cluster فيه Sandy Bridge و Haswell و Skylake. تختاري أنهي Mode؟","options":["Sandy Bridge","Haswell","Skylake","أي واحد"],"answer":0,"why":"على قد أقدم CPU."},{"q":"Host جديد فيه 20 core، ودخل Cluster عليه EVC. بقى فيه كام core؟","options":["10","على قد القديم","16","20"],"answer":3,"why":"EVC بيخبي مميزات، مش cores."},{"q":"عايزة تعلي الـ EVC Mode لجيل أحدث. الـ VMs الشغالة؟","options":["لازم كلها تتقفل الأول","تفضل شغالة، وتشوف الجديد بعد Power Off و Power On","تتمسح","تتنقل لـ vCenter تاني"],"answer":1,"why":"القفل مطلوب لما تنزلي لجيل أقدم."},{"q":"طلع خطأ إن فيه powered-on VMs ممكن تكون بتستخدم CPU features مخفية. تعملي إيه؟","options":["تقفليها أو تنقليها برة الـ Cluster","تمسحي الـ Cluster","تزودي RAM","تقفلي HA"],"answer":0,"why":"إنتي بتشيلي مميزات وهي شغالة عليها."},{"q":"VM واحدة هتتنقل كتير لـ vCenter تاني، والـ CPU هناك أقدم. الأنسب؟","options":["EVC على كل الـ Clusters","تغيري الـ Datastore","Per-VM EVC","Affinity rule"],"answer":2,"why":"الإعداد بيتنقل مع الـ VM، ومش بيأثر على غيرها."},{"q":"زرار Edit بتاع EVC مقفول على VM. ليه غالبًا؟","options":["الـ VM صغيرة","DRS متفعل","مفيش snapshot","الـ VM شغالة"],"answer":3,"why":"Per-VM EVC بيتعدل والـ VM مقفولة بس."},{"q":"اشتريتي 10 سيرفرات جيل جديد. نصيحة المهندس؟","options":["Cluster جديد ليهم","EVC على أقدم جيل","ترجعيهم","تحطيهم من غير Cluster"],"answer":0,"why":"عشان تستفيدي بكل مميزات الـ CPU اللي دفعتي فيه."},{"q":"تعرفي منين الـ CPU بتاعك بيدعم أنهي EVC Modes؟","options":["DRS History","CPU/EVC Matrix في الـ Compatibility Guide","فولدر vCLS","VM/Host Rules"],"answer":1,"why":"بتختاري إصدار ESXi والـ CPU، وهو يطلع لك الجدول."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Change EVC Mode | Cairo-Cluster","task":"Reconfigure cluster","steps":[{"name":"VMware EVC","ask":"نفتح الإعداد منين؟","ok":0,"options":[["Cluster > Configure > VMware EVC","مظبوط. عشان ينطبق على الأربعة."],["Host > Configure > Networking","دي للشبكة، مش للـ CPU."],["VM > Edit Settings","ده لـ VM واحدة، وإحنا عايزين الـ Cluster كله."]]},{"name":"Select EVC Mode","ask":"Haswell و Ice Lake دول أجيال من أنهي شركة؟","ok":2,"options":[["Disable EVC","كده VMs اللي هتقوم على الجديد ممكن متعرفش ترجع للقديم."],["Enable EVC for AMD Hosts","دول أجيال Intel."],["Enable EVC for Intel Hosts","مظبوط."]]},{"name":"CPU Mode","ask":"القديم Haswell، والجديد Ice Lake. نختار إيه؟","ok":1,"options":[["Ice Lake","الـ 3 القديمة معندهمش المميزات دي."],["Haswell","مظبوط. أقدم CPU هو اللي بيحدد، والجديد بيعرف يشتغل عليه."],["Merom","هيشتغل، بس قديم زيادة وهتخبي مميزات من غير داعي."]]},{"name":"Add the new host","ask":"الـ Host الجديد فاضي. نضيفه إمتى؟","ok":0,"options":[["Now, before running VMs on it","مظبوط. هيدخل فاضي ويمشي على الاتفاق من الأول."],["After starting heavy VMs on it","الـ VMs دي ممكن تستخدم مميزات Ice Lake، ومش هيرضى يدخل وهي شغالة."]]}],"summary":[["EVC","Enabled for Intel Hosts"],["CPU Mode","Haswell"],["Hosts","3 Haswell + 1 Ice Lake"],["vMotion","All four hosts"]],"done":"الأربعة بقوا متفاهمين، و DRS يقدر يوزع عليهم كلهم."}</script>
+<script src="app.js?v=096da5c1"></script>
+</body>
+</html>

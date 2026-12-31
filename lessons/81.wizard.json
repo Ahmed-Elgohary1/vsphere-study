@@ -1,0 +1,23 @@
+{
+ "title": "Change EVC Mode | Cairo-Cluster",
+ "task": "Reconfigure cluster",
+ "steps": [
+  {"name": "VMware EVC", "ask": "نفتح الإعداد منين؟", "ok": 0, "options": [
+   ["Cluster > Configure > VMware EVC", "مظبوط. عشان ينطبق على الأربعة."],
+   ["Host > Configure > Networking", "دي للشبكة، مش للـ CPU."],
+   ["VM > Edit Settings", "ده لـ VM واحدة، وإحنا عايزين الـ Cluster كله."]]},
+  {"name": "Select EVC Mode", "ask": "Haswell و Ice Lake دول أجيال من أنهي شركة؟", "ok": 2, "options": [
+   ["Disable EVC", "كده VMs اللي هتقوم على الجديد ممكن متعرفش ترجع للقديم."],
+   ["Enable EVC for AMD Hosts", "دول أجيال Intel."],
+   ["Enable EVC for Intel Hosts", "مظبوط."]]},
+  {"name": "CPU Mode", "ask": "القديم Haswell، والجديد Ice Lake. نختار إيه؟", "ok": 1, "options": [
+   ["Ice Lake", "الـ 3 القديمة معندهمش المميزات دي."],
+   ["Haswell", "مظبوط. أقدم CPU هو اللي بيحدد، والجديد بيعرف يشتغل عليه."],
+   ["Merom", "هيشتغل، بس قديم زيادة وهتخبي مميزات من غير داعي."]]},
+  {"name": "Add the new host", "ask": "الـ Host الجديد فاضي. نضيفه إمتى؟", "ok": 0, "options": [
+   ["Now, before running VMs on it", "مظبوط. هيدخل فاضي ويمشي على الاتفاق من الأول."],
+   ["After starting heavy VMs on it", "الـ VMs دي ممكن تستخدم مميزات Ice Lake، ومش هيرضى يدخل وهي شغالة."]]}
+ ],
+ "summary": [["EVC", "Enabled for Intel Hosts"], ["CPU Mode", "Haswell"], ["Hosts", "3 Haswell + 1 Ice Lake"], ["vMotion", "All four hosts"]],
+ "done": "الأربعة بقوا متفاهمين، و DRS يقدر يوزع عليهم كلهم."
+}

@@ -457,6 +457,20 @@ function vcls(root) {
   });
 }
 
+/* Lesson 81: the EVC mode follows the oldest CPU; never across vendors */
+function evc(root) {
+  const age = ['Nehalem', 'Haswell', 'Skylake', 'Ice Lake'];
+  const gens = (list) => list.map((g) => [g, g]);
+  picker(root, 'evc', [
+    ['a', 'الـ Hosts القديمة', gens(['Haswell', 'Nehalem', 'Skylake'])],
+    ['b', 'الـ Host الجديد', gens(['Ice Lake', 'Skylake', 'AMD Zen'])],
+  ], ({ a, b }) => {
+    if (b === 'AMD Zen') return [false, 'مينفعش. القديمة Intel والجديد AMD، و EVC لازم نفس الشركة.'];
+    if (a === b) return [true, 'الاتنين نفس الجيل، فمش محتاجة EVC دلوقتي.'];
+    return [true, `اختاري ${age[Math.min(age.indexOf(a), age.indexOf(b))]}، لأنه الأقدم. والجديد هيخبي المميزات الزيادة.`];
+  });
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -493,7 +507,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

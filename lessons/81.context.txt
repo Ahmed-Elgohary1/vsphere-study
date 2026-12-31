@@ -1,0 +1,10 @@
+Topic: Enhanced vMotion Compatibility (EVC), vSphere 7.0.
+Problem: hosts bought later have newer CPU generations, so a running VM may use features an older host lacks and vMotion or DRS fails.
+EVC hides newer CPU features so every host presents the same baseline. It does not reduce cores. Same vendor only: never Intel with AMD.
+Mode choice: the newest mode supported by every CPU, i.e. the oldest CPU's level; check with the VMware Compatibility Guide, CPU/EVC Matrix.
+Path: Cluster > Configure > VMware EVC > Edit. The demo's error appeared because powered-on VMs on hosts 112 and 113 might use features the older mode hides; the instructor cancelled since his three hosts are identical.
+Lowering the mode: VMs using higher feature sets must be powered off or migrated out. Raising: VMs may stay on, but see new features only after a power off and on.
+Per-VM EVC: vSphere 6.7 or later, virtual hardware 14 or later, VM powered off; travels with the VM; useful for moves to other clusters, vCenters or cloud. The instructor says it must not be newer than the cluster mode.
+Best practice from the instructor: use EVC when forced to mix; for many new servers make a new cluster.
+Analogy used: two laptops with old and new Word: a file using new features does not open on the old one, so both agree to use only old features (EVC); a completely different program is Intel versus AMD.
+Next lesson: 82, vSAN Overview.
