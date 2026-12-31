@@ -1,0 +1,23 @@
+{
+ "title": "Edit Cluster Settings | Cairo-Cluster",
+ "task": "Reconfigure cluster",
+ "steps": [
+  {"name": "vSphere HA", "ask": "أول حاجة: الميزة دي محتاجة إيه؟", "ok": 0, "options": [
+   ["vSphere HA: On", "مظبوط. VMCP جزء من HA."],
+   ["vSphere HA: Off", "من غير HA كل الاختيارات اللي تحت مش هتشتغل."]]},
+  {"name": "Enable Host Monitoring", "ask": "مفيش صيانة دلوقتي. نسيبه إيه؟", "ok": 0, "options": [
+   ["Enabled", "مظبوط. بنقفله مؤقتًا وقت الصيانة بس."],
+   ["Disabled", "كده اختيارات PDL و APD هتبقى رمادي ومش هتشتغل."]]},
+  {"name": "Datastore with PDL", "ask": "الـ storage قال إن الـ device مش راجع. عايزين الـ VMs تتحمي.", "ok": 2, "options": [
+   ["Disabled", "الـ VMs هتفضل واقفة ومحدش هيعرف."],
+   ["Issue events", "هيكتب تحذير بس، والـ VMs هتفضل واقفة."],
+   ["Power off and restart VMs", "مظبوط. مفيش فايدة من الانتظار."]]},
+  {"name": "Datastore with APD", "ask": "الـ Datastore سكتت ويمكن ترجع. عايزين حماية من غير مخاطرة.", "ok": 2, "options": [
+   ["Disabled", "مفيش أي حماية."],
+   ["Issue events", "تحذير بس من غير حماية."],
+   ["Power off and restart VMs - Conservative restart policy", "مظبوط. بيتأكد إن فيه مكان قبل ما يقفل الـ VM."],
+   ["Power off and restart VMs - Aggressive restart policy", "ممكن يقفل الـ VM ويطلع مفيش مكان تاني ليها."]]}
+ ],
+ "summary": [["vSphere HA", "On"], ["Host Monitoring", "Enabled"], ["Datastore with PDL", "Power off and restart VMs"], ["Datastore with APD", "Power off and restart VMs - Conservative"]],
+ "done": "تمام. لو Host فقد الـ Datastore، الـ VMs اللي عليها هتقوم على Host تاني لسه شايفها."
+}

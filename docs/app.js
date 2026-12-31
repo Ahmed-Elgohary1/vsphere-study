@@ -45,7 +45,7 @@ function sim(root) {
 
 /* Practice version of the vSphere Migrate wizard */
 function wizard(root) {
-  const { title, steps, summary: rows, done: doneText } = JSON.parse(document.getElementById('wizard-data').textContent);
+  const { title, steps, summary: rows, done: doneText, task = 'Relocate virtual machine' } = JSON.parse(document.getElementById('wizard-data').textContent);
   let at = 0;
   const side = el('ol', { class: 'wsteps' });
   const pane = el('div', { class: 'wpane' });
@@ -76,16 +76,16 @@ function wizard(root) {
     const finish = el('button', { type: 'button', class: 'btn', onclick() {
       finish.disabled = true;
       const bar = el('i');
-      const label = el('p', {}, 'Relocate virtual machine: 0%');
+      const label = el('p', {}, `${task}: 0%`);
       out.append(label, el('div', { class: 'bar' }, bar));
       let p = 0;
       const t = setInterval(() => {
         p = Math.min(100, p + 5);
         bar.style.width = p + '%';
-        label.textContent = `Relocate virtual machine: ${p}%`;
+        label.textContent = `${task}: ${p}%`;
         if (p < 100) return;
         clearInterval(t);
-        label.textContent = 'Relocate virtual machine: Completed';
+        label.textContent = `${task}: Completed`;
         out.append(el('p', { class: 'say right', dir: 'rtl' }, doneText),
           el('button', { type: 'button', class: 'btn ghost', onclick() { at = 0; draw(true); } }, 'من الأول'));
       }, 120);
@@ -166,6 +166,37 @@ function ha(root) {
   show();
 }
 
+/* Lesson 73: what HA does when a datastore becomes unreachable, with the lab's settings */
+function apd(root) {
+  const groups = {
+    type: ['المشكلة', [['apd', 'APD: الـ storage ساكت'], ['pdl', 'PDL: قال مش راجع']]],
+    back: ['رجعت إمتى؟', [['early', 'بعد 60 ثانية'], ['mid', 'بعد 4 دقايق'], ['never', 'مرجعتش']]],
+    seen: ['فيه Host تاني شايفها؟', [['yes', 'أيوه'], ['no', 'لأ']]],
+  };
+  const pick = { type: 'apd', back: 'early', seen: 'yes' };
+  const say = el('p', { class: 'say', 'aria-live': 'polite' });
+  const show = () => {
+    const pdl = pick.type === 'pdl';
+    const [ok, text] = !pdl && pick.back === 'early' ? [true, 'رجعت قبل الـ 140 ثانية، فـ HA معملش حاجة والـ VMs كملت.']
+      : !pdl && pick.back === 'mid' ? [true, 'الـ 140 ثانية خلصوا، ورجعت وإحنا في انتظار الـ 3 دقايق. مفيش restart على Host تاني، وResponse recovery هو اللي بيحدد لو هيحصل reset.']
+      : pick.seen === 'no' ? [false, 'مفيش Host تاني واصل للـ Datastore، فـ VMCP مش هيقدر يقوم الـ VMs. محتاجة تصلحي الـ storage أو ترجعي من Backup.']
+      : pdl ? [true, 'HA مش بيستنى: قفل الـ VMs وقومها على الـ Host التاني على طول.']
+      : [true, 'بعد 140 ثانية و 3 دقايق، HA قفل الـ VMs وقومها على الـ Host التاني.'];
+    back.hidden = pdl;
+    say.className = 'say ' + (ok ? 'right' : 'wrong');
+    say.textContent = text;
+  };
+  let back;
+  for (const [key, [title, options]] of Object.entries(groups)) {
+    const row = el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map(([value, text]) =>
+      el('label', {}, el('input', { type: 'radio', name: 'apd-' + key, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text))));
+    if (key === 'back') back = row;
+    root.append(row);
+  }
+  root.append(say);
+  show();
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -202,7 +233,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, ha, quiz };
+const widgets = { sim, wizard, can, side, ha, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

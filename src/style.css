@@ -102,6 +102,7 @@ main { padding-bottom: 7rem; }
 
 /* Can it move? */
 .pick { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-block: .7rem; }
+.pick[hidden] { display: none; }
 .pick b { flex: 0 0 8rem; }
 .pick label { cursor: pointer; }
 .pick input { position: absolute; opacity: 0; }
