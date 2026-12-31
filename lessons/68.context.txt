@@ -2,5 +2,6 @@ Topic: vSphere clusters (vSphere 7.0): a cluster is a group of ESXi hosts manage
 Features when creating: DRS (balances VMs), HA (restarts VMs after host failure, 2+ hosts and shared storage), vSAN (datastore from local disks, normally 3+ hosts), and "Manage all hosts in the cluster with a single image" (ESXi 7.0+).
 Demo: right-click datacenter Egypt-DC > New Cluster > Prod-Cluster with all services off; the 3 hosts are still outside it; HA shows Turned OFF; right-click the cluster > Add Hosts. Configure with Quickstart (Cluster basics, Add hosts, Configure cluster) or manually in the Configure tab.
 Key trap: resources are shown as one pool, but a running VM always uses a single host. Limits: 64 hosts, 96 from 7.0 Update 1 (vSAN 64).
+From the instructor's speech: reasons for several clusters include separate distributed switches and different server generations (new cluster, or EVC, lesson 81); a cluster alone is only grouping, not HA; licences in vSphere 7: HA from Essentials Plus, DRS in Enterprise Plus, vSAN separate; 3+ hosts preferred; say vSphere HA to avoid confusion with vCenter HA.
 Analogy used: a supermarket: cashiers are hosts, customers are VMs, the whole shop is the cluster and the manager is vCenter.
 Next lesson: 69, vSphere HA overview.

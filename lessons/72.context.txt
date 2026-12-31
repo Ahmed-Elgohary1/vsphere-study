@@ -4,5 +4,6 @@ When .111 comes back it is Secondary, and CentOS stays on .112.
 VM ABCWSQL01 shows vSphere HA Protection "Not Applicable" because it is powered off; it is also on a local datastore.
 Heartbeat datastore warning (1, less than required 2) is fixed by creating a second shared datastore seen by all 3 hosts.
 HA restarts VMs, so there is downtime; vMotion has almost none but needs a healthy host; Fault Tolerance has none.
+From the instructor's speech: test HA by powering the host off, not by unplugging the network, because the datastore heartbeat would keep the host marked alive; automatic heartbeat datastore selection is safer than picking two by hand; a failover can go unnoticed, so check alarms.
 Analogy used: the admin leaves a WhatsApp group and another member becomes admin (election); a laptop dies and the work is reopened from the start on another laptop (HA restart).
 Next lesson: 73, VM Component Protection (APD and PDL).

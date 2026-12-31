@@ -14,7 +14,7 @@
 <main data-lesson="71">
 <p class="num">فيديو 71</p>
 <h1>vSphere HA Configurations</h1>
-<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">الـ Network Heartbeat</a></li><li><a href="#s3">الـ Datastore Heartbeat</a></li><li><a href="#s4">طيب إيه اللي حصل بالظبط؟</a></li><li><a href="#s5">جربي: شخصي الحالة</a></li><li><a href="#s6">الـ Demo: نفعل HA</a></li><li><a href="#s7">جربي بنفسك</a></li><li><a href="#s8">الشروط</a></li><li><a href="#s9">كلمات مهمة</a></li><li><a href="#s10">خلي بالك</a></li><li><a href="#s11">اختبري نفسك</a></li><li><a href="#s12">مراجعة ليلة الامتحان</a></li></ol></nav>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">الـ Network Heartbeat</a></li><li><a href="#s3">الـ Datastore Heartbeat</a></li><li><a href="#s4">طيب إيه اللي حصل بالظبط؟</a></li><li><a href="#s5">جربي: شخصي الحالة</a></li><li><a href="#s6">مين بيبقى الـ Primary؟</a></li><li><a href="#s7">الـ Demo: نفعل HA</a></li><li><a href="#s8">جربي بنفسك</a></li><li><a href="#s9">الشروط</a></li><li><a href="#s10">كلمات مهمة</a></li><li><a href="#s11">خلي بالك</a></li><li><a href="#s12">اختبري نفسك</a></li><li><a href="#s13">مراجعة ليلة الامتحان</a></li></ol></nav>
 <h2 id="s1">الفكرة في دقيقة</h2>
 <p>صاحبتك مسافرة وعايزة تطمني عليها.</p>
 <p><strong>الأول تتصلي.</strong> مردتش. متقلقيش لسه، ممكن الشبكة عندها وحشة.</p>
@@ -57,9 +57,44 @@ HA بيسأل الأول عن طريق <b>الشبكة</b>. لو مفيش رد،
 <a class="shot" href="img/71/01-network.webp" target="_blank"><img src="img/71/01-network.webp" alt="قلوب على كل Host، والـ Master عنده قلبين" loading="lazy"></a>
 <p>بكده الطرفين مطمنين: الـ Primary عارف إن الباقيين شغالين، والباقيين عارفين إن الـ Primary شغال.</p>
 <div class="note"><b>لاحظي في الصورة: Management Network 1 و 2</b>
-شبكتين مش واحدة. لو كابل واحد اتقطع، النبض يكمل من التاني، و HA ميتلخبطش. ده الـ NIC Teaming اللي في فيديو 69.</div>
+شبكتين مش واحدة. لو الأولى وقعت، النبض يكمل من التانية، و HA ميتلخبطش.</div>
 
+<h3>شبكتين، ولا شبكة واحدة بكابلين؟</h3>
+<p>فيه طريقتين تحمي بيهم النبض <a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=395s" target="_blank" rel="noopener">▶ 6:35</a>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>شبكتين Management</th>
+<th>شبكة واحدة و <strong>2 كروت</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الـ IP لكل Host</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>كابل اتقطع</td>
+<td>الشبكة التانية تكمل</td>
+<td>الكارت التاني يكمل</td>
+</tr>
+<tr>
+<td>الشغل</td>
+<td>أكتر ومعقد</td>
+<td>بسيط</td>
+</tr>
+<tr>
+<td>المهندس بيستخدم</td>
+<td>لأ</td>
+<td><strong>أيوه، ده اللي في الشغل</strong> <a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=685s" target="_blank" rel="noopener">▶ 11:25</a></td>
+</tr>
+</tbody></table></div>
+<p>التانية اسمها <strong dir="ltr">NIC Teaming</strong>، والاتنين كروت على نفس الـ virtual switch.</p>
 <h2 id="s3">الـ Datastore Heartbeat</h2>
+<p><strong>ليه محتاجينه أصلًا؟</strong> <a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=795s" target="_blank" rel="noopener">▶ 13:15</a> زمان كان فيه مشكلة: كابل الـ Management يتقطع، والـ Host نفسه سليم، والـ VMs شغالة على شبكة تانية. الـ Primary ميلاقيش رد، فيعتبر الـ Host وقع، ويعمل restart للـ VMs <strong>من غير داعي</strong>.</p>
+<p>وممكن الشبكة سليمة، والخدمة اللي بترد جوه الـ Host هي اللي معلقة <a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=950s" target="_blank" rel="noopener">▶ 15:50</a>.</p>
+<p>عشان كده بقى فيه سؤال تاني قبل الحكم:</p>
 <p>النبض على الشبكة وقف. الـ Primary بيروح يبص على الـ <strong>Datastores المشتركة</strong>: الـ Host لسه بيكتب نبضه هناك؟ <a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=930s" target="_blank" rel="noopener">▶ 15:30</a></p>
 <a class="shot" href="img/71/02-datastore.webp" target="_blank"><img src="img/71/02-datastore.webp" alt="قلوب على اتنين Datastore، والشبكة عند الـ Master مقطوعة" loading="lazy"></a>
 <ul>
@@ -120,7 +155,18 @@ HA بيسأل الأول عن طريق <b>الشبكة</b>. لو مفيش رد،
 <p>إنتي الـ Primary. جاوبي على الأسئلة وشوفي التشخيص.</p>
 <div data-widget="beat"></div>
 
-<h2 id="s6">الـ Demo: نفعل HA</h2>
+<h2 id="s6">مين بيبقى الـ Primary؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=160s" target="_blank" rel="noopener">▶ 2:40</a> الاختيار بيحصل لوحده في حوالي 15 ثانية، بالترتيب ده:</p>
+<ol class="flow">
+<li><b>أكتر Datastores</b><span>الـ Host اللي شايف أكبر عدد Datastores يكسب.</span></li>
+<li><b>تعادل؟</b><span>يقارنوا رقم اسمه MOID، رقم داخلي بيديه vCenter لكل Host. والأعلى يكسب.</span></li>
+</ol>
+
+<p>في الشغل كل الـ Hosts غالبًا شايفة نفس الـ Datastores، فبيتحسم بالـ MOID. <strong>ومش فارق مين الـ Primary</strong>، المهم يبقى فيه واحد <a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=300s" target="_blank" rel="noopener">▶ 5:00</a>.</p>
+<div class="note"><b>إمتى يحصل انتخاب جديد؟</b>
+لما الـ Primary نفسه يقع، أو لما تقفلي HA وتشغليه تاني <a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=2060s" target="_blank" rel="noopener">▶ 34:20</a>.</div>
+
+<h2 id="s7">الـ Demo: نفعل HA</h2>
 <p>دوسي على أي صورة تكبر.</p>
 <ol>
 <li><p><a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=1295s" target="_blank" rel="noopener">▶ 21:35</a> <strong dir="ltr">New Cluster</strong> باسم <code>Cairo-Cluster</code>، والمميزات مقفولة. زي فيديو 68.</p>
@@ -128,7 +174,8 @@ HA بيسأل الأول عن طريق <b>الشبكة</b>. لو مفيش رد،
 <li><p><a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=1400s" target="_blank" rel="noopener">▶ 23:20</a> بيفتح <strong dir="ltr">Add Hosts</strong> يوريها ويقفلها. فيها تاب <em dir="ltr">New hosts</em> لـ Host جديد، وتاب <em dir="ltr">Existing hosts</em> للي موجود أصلًا في الـ vCenter.</p>
 <p><a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=1430s" target="_blank" rel="noopener">▶ 23:50</a> وبيستعمل الطريقة الأسرع: <strong>بيسحب الـ Host بالماوس</strong> ويرميه على الـ Cluster.</p>
 <a class="shot" href="img/71/03-drag.webp" target="_blank"><img src="img/71/03-drag.webp" alt="سحب 192.168.100.111 على Cairo-Cluster" loading="lazy"></a>
-<p>لاحظي إن فيه VM شغالة على الـ Host، ودخل الـ Cluster عادي من غير ما تتقفل.</p>
+<p>لاحظي إن فيه VM شغالة على الـ Host، ودخل الـ Cluster عادي من غير ما تتقفل. بس لو هتنقليه من <strong>Cluster لـ Cluster</strong>، لازم تفضيه من الـ VMs الأول <a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=1590s" target="_blank" rel="noopener">▶ 26:30</a>.</p>
+<p>دلوقتي الـ Cluster بيجمع الموارد: كل Host عليه ⁦16 GB⁩ RAM، فالـ Cluster مكتوب عليه <strong dir="ltr">⁦48 GB⁩</strong> <a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=1620s" target="_blank" rel="noopener">▶ 27:00</a>.</p>
 </li>
 <li><p><a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=1700s" target="_blank" rel="noopener">▶ 28:20</a> التلات Hosts بقوا <strong>جوه</strong> الـ Cluster، بس HA لسه مقفول. من <strong dir="ltr">Configure</strong> ثم <strong dir="ltr">vSphere Availability</strong> ثم <strong dir="ltr">EDIT</strong>.</p>
 <a class="shot" href="img/71/04-off.webp" target="_blank"><img src="img/71/04-off.webp" alt="التلات Hosts تحت Cairo-Cluster و HA مقفول وزرار EDIT" loading="lazy"></a>
@@ -160,20 +207,20 @@ VMs صغيرة ظهرت لوحدها أول ما الـ Hosts دخلوا الـ 
 <li><strong>للمعمل بس:</strong> في <strong dir="ltr">Advanced Options</strong> حطي <code>das.ignoreInsufficientHbDatastore</code> بقيمة <code>true</code>. ده بيخفي التحذير، <strong>مش بيحل المشكلة</strong>.</li>
 </ol>
 <p>HA شغال رغم التحذير، بس الحماية أقل.</p>
-<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح. الدرس ده مكتوب من شاشات الفيديو وتوثيق VMware، فممكن المهندس يكون قال تفاصيل زيادة بصوته. اسمعي الفيديو كمان.</p>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
 
-<h2 id="s7">جربي بنفسك</h2>
+<h2 id="s8">جربي بنفسك</h2>
 <p><strong>المطلوب:</strong> الـ <code>Cairo-Cluster</code> فيه 3 Hosts، و HA مقفول. فعليه واتأكدي إنه شغال صح.</p>
 <div data-widget="wizard"></div>
 
-<h2 id="s8">الشروط</h2>
+<h2 id="s9">الشروط</h2>
 <ul>
 <li>Cluster فيه <strong dir="ltr">2 Hosts</strong> على الأقل.</li>
 <li><strong dir="ltr">Management Network</strong> شغالة بين كل الـ Hosts، ويفضل يكون ليها طريقين.</li>
 <li><strong>2 Datastores مشتركة</strong> على الأقل للـ heartbeat.</li>
 <li><strong dir="ltr">isolation address</strong> بيرد على الـ ping. لو الـ gateway عندك مش بيرد، لازم تحددي عنوان تاني.</li>
 </ul>
-<h2 id="s9">كلمات مهمة</h2>
+<h2 id="s10">كلمات مهمة</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -210,30 +257,33 @@ VMs صغيرة ظهرت لوحدها أول ما الـ Hosts دخلوا الـ 
 <td>عمود بيقولك مين Primary ومين Secondary</td>
 </tr>
 </tbody></table></div>
-<h2 id="s10">خلي بالك</h2>
+<h2 id="s11">خلي بالك</h2>
 <ul>
 <li><strong>الترتيب مهم:</strong> الشبكة الأول، والـ Datastore <strong>لما الشبكة تسكت</strong> بس.</li>
 <li><strong>الـ Datastore Heartbeat غير VMCP.</strong> الأول عشان نعرف الـ Host عايش ولا لأ. التاني (فيديو 73) لما الـ Datastore نفسها تقع.</li>
 <li><strong dir="ltr">Response for Host Isolation</strong> في الـ default مقفول، يعني الـ VMs بتفضل شغالة على الـ Host المقطوع.</li>
+<li><strong>ملفات الـ VM مش بتتنقل.</strong> الـ VM بتقوم على Host تاني، وملفاتها في نفس الـ Datastore. عشان كده لازم تبقى مشتركة <a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=1235s" target="_blank" rel="noopener">▶ 20:35</a>.</li>
+<li><strong>الـ HA State مكتوب N/A؟</strong> يا HA مقفول، يا الـ Host في Maintenance Mode، يا فيه مشكلة <a class="stamp" href="https://www.youtube.com/watch?v=qF3YXJxtl_s&t=1770s" target="_blank" rel="noopener">▶ 29:30</a>.</li>
 <li><strong>إخفاء التحذير مش حل.</strong></li>
 <li><strong>Partition أو Isolation؟</strong> الفرق إن الـ isolated مش واصل لأي حد، ولا للـ isolation address.</li>
 </ul>
-<h2 id="s11">اختبري نفسك</h2>
+<h2 id="s12">اختبري نفسك</h2>
 <div data-widget="quiz"></div>
 
-<h2 id="s12">مراجعة ليلة الامتحان</h2>
+<h2 id="s13">مراجعة ليلة الامتحان</h2>
 <ol>
 <li><strong dir="ltr">Network Heartbeat</strong> الأول على الـ Management Network، وبعده <strong dir="ltr">Datastore Heartbeat</strong> للتأكد.</li>
 <li>الـ default <strong dir="ltr">2 Datastores</strong> لكل Host، والحد الأقصى <strong dir="ltr">5</strong>، ومش من الـ vSAN.</li>
 <li>مفيش نبض على الاتنين = <strong dir="ltr">Failure</strong>، والـ VMs تعمل restart.</li>
 <li>نبض على الـ Datastore بس = <strong dir="ltr">Partition</strong> أو <strong dir="ltr">Isolation</strong>. الفرق في الـ <strong dir="ltr">isolation address</strong>.</li>
+<li>الـ Primary: <strong>أكتر Datastores</strong>، ولو تعادل فالـ <strong dir="ltr">MOID</strong>.</li>
 <li>بعد ما تفعلي HA: تاب <strong dir="ltr">Hosts</strong>، عمود <strong dir="ltr">HA State</strong>، لازم <strong dir="ltr">Primary</strong> واحد والباقي <strong dir="ltr">Secondary</strong>.</li>
 </ol>
 
 <footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="72.html">الدرس الجاي: vSphere HA Demo</a></footer>
 </main>
 <div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
-<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2071%3A%20vSphere%20HA%20Configurations.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F71.html%0ATopic%3A%20vSphere%20HA%20heartbeats%20and%20enabling%20HA%20(vSphere%207.0).%0ANetwork%20heartbeats%20run%20between%20primary%20and%20secondary%20hosts%20on%20the%20management%20network.%20If%20they%20stop%2C%20the%20primary%20checks%20datastore%20heartbeats%20(default%202%20shared%20datastores%20per%20host%2C%20maximum%205%2C%20not%20vSAN)%20before%20deciding.%0AOutcomes%3A%20no%20network%20and%20no%20datastore%20heartbeat%20%3D%20host%20failure%20(VMs%20restart%20elsewhere)%3B%20datastore%20heartbeat%20present%20%3D%20network%20partition%20(host%20still%20reaches%20the%20isolation%20address)%20or%20network%20isolation%20(host%20cannot%20reach%20it%3B%20default%20isolation%20address%20is%20the%20default%20gateway%3B%20default%20response%20leaves%20VMs%20running).%0ADemo%3A%20Cairo-Cluster%20with%203%20hosts%3B%20Configure%20%3E%20vSphere%20Availability%20%3E%20Edit%20%3E%20turn%20on%20vSphere%20HA%3B%20tasks%20show%20agent%20installation%20and%20%22Waiting%20for%20cluster%20election%20to%20complete%22%3B%20Hosts%20tab%20HA%20State%20shows%201%20Running%20(Primary)%20and%202%20Connected%20(Secondary).%20Warning%3A%20%22The%20number%20of%20vSphere%20HA%20heartbeat%20datastores%20for%20this%20host%20is%201%2C%20which%20is%20less%20than%20required%3A%202%22%3B%20fix%20by%20adding%20a%20second%20shared%20datastore%3B%20das.ignoreInsufficientHbDatastore%3Dtrue%20only%20hides%20it.%0AAnalogy%20used%3A%20checking%20on%20a%20friend%3A%20you%20call%20first%20(network%20heartbeat)%3B%20if%20there%20is%20no%20answer%20you%20look%20at%20WhatsApp%20last%20seen%20(datastore%20heartbeat)%20before%20worrying.%0ANext%20lesson%3A%2072%2C%20vSphere%20HA%20demo.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 71: vSphere HA Configurations.
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2071%3A%20vSphere%20HA%20Configurations.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F71.html%0ATopic%3A%20vSphere%20HA%20heartbeats%20and%20enabling%20HA%20(vSphere%207.0).%0ANetwork%20heartbeats%20run%20between%20primary%20and%20secondary%20hosts%20on%20the%20management%20network.%20If%20they%20stop%2C%20the%20primary%20checks%20datastore%20heartbeats%20(default%202%20shared%20datastores%20per%20host%2C%20maximum%205%2C%20not%20vSAN)%20before%20deciding.%0AOutcomes%3A%20no%20network%20and%20no%20datastore%20heartbeat%20%3D%20host%20failure%20(VMs%20restart%20elsewhere)%3B%20datastore%20heartbeat%20present%20%3D%20network%20partition%20(host%20still%20reaches%20the%20isolation%20address)%20or%20network%20isolation%20(host%20cannot%20reach%20it%3B%20default%20isolation%20address%20is%20the%20default%20gateway%3B%20default%20response%20leaves%20VMs%20running).%0ADemo%3A%20Cairo-Cluster%20with%203%20hosts%3B%20Configure%20%3E%20vSphere%20Availability%20%3E%20Edit%20%3E%20turn%20on%20vSphere%20HA%3B%20tasks%20show%20agent%20installation%20and%20%22Waiting%20for%20cluster%20election%20to%20complete%22%3B%20Hosts%20tab%20HA%20State%20shows%201%20Running%20(Primary)%20and%202%20Connected%20(Secondary).%20Warning%3A%20%22The%20number%20of%20vSphere%20HA%20heartbeat%20datastores%20for%20this%20host%20is%201%2C%20which%20is%20less%20than%20required%3A%202%22%3B%20fix%20by%20adding%20a%20second%20shared%20datastore%3B%20das.ignoreInsufficientHbDatastore%3Dtrue%20only%20hides%20it.%0AFrom%20the%20instructor's%20speech%3A%20primary%20election%20picks%20the%20host%20with%20the%20most%20datastores%2C%20tie%20broken%20by%20the%20highest%20MOID%3B%20new%20election%20only%20when%20the%20primary%20fails%20or%20HA%20is%20re-enabled%3B%20one%20management%20network%20with%20two%20NICs%20(NIC%20teaming)%20is%20preferred%20over%20two%20management%20networks%3B%20datastore%20heartbeat%20exists%20because%20a%20broken%20management%20link%20used%20to%20cause%20needless%20VM%20restarts%3B%20VM%20files%20never%20move%2C%20the%20VM%20is%20restarted%20from%20the%20shared%20datastore%3B%20moving%20a%20host%20between%20clusters%20needs%20it%20emptied%20of%20VMs.%0AAnalogy%20used%3A%20checking%20on%20a%20friend%3A%20you%20call%20first%20(network%20heartbeat)%3B%20if%20there%20is%20no%20answer%20you%20look%20at%20WhatsApp%20last%20seen%20(datastore%20heartbeat)%20before%20worrying.%0ANext%20lesson%3A%2072%2C%20vSphere%20HA%20demo.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 71: vSphere HA Configurations.
 Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
 
 Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/71.html
@@ -241,6 +291,7 @@ Topic: vSphere HA heartbeats and enabling HA (vSphere 7.0).
 Network heartbeats run between primary and secondary hosts on the management network. If they stop, the primary checks datastore heartbeats (default 2 shared datastores per host, maximum 5, not vSAN) before deciding.
 Outcomes: no network and no datastore heartbeat = host failure (VMs restart elsewhere); datastore heartbeat present = network partition (host still reaches the isolation address) or network isolation (host cannot reach it; default isolation address is the default gateway; default response leaves VMs running).
 Demo: Cairo-Cluster with 3 hosts; Configure &gt; vSphere Availability &gt; Edit &gt; turn on vSphere HA; tasks show agent installation and &quot;Waiting for cluster election to complete&quot;; Hosts tab HA State shows 1 Running (Primary) and 2 Connected (Secondary). Warning: &quot;The number of vSphere HA heartbeat datastores for this host is 1, which is less than required: 2&quot;; fix by adding a second shared datastore; das.ignoreInsufficientHbDatastore=true only hides it.
+From the instructor's speech: primary election picks the host with the most datastores, tie broken by the highest MOID; new election only when the primary fails or HA is re-enabled; one management network with two NICs (NIC teaming) is preferred over two management networks; datastore heartbeat exists because a broken management link used to cause needless VM restarts; VM files never move, the VM is restarted from the shared datastore; moving a host between clusters needs it emptied of VMs.
 Analogy used: checking on a friend: you call first (network heartbeat); if there is no answer you look at WhatsApp last seen (datastore heartbeat) before worrying.
 Next lesson: 72, vSphere HA demo.
 
