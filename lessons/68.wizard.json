@@ -1,0 +1,21 @@
+{
+ "title": "New Cluster | Egypt-DC",
+ "task": "Create cluster",
+ "steps": [
+  {"name": "Where to start", "ask": "هتعملي كليك يمين على إيه عشان تلاقي New Cluster؟", "ok": 1, "options": [
+   ["vcsa7.eaelab.local (vCenter)", "قايمة الـ vCenter فيها New Datacenter، مش New Cluster."],
+   ["Egypt-DC (Datacenter)", "مظبوط. الـ Cluster بيتعمل جوه الـ Datacenter."],
+   ["192.168.100.111 (Host)", "الـ Host بيتحط جوه الـ Cluster، مش العكس."]]},
+  {"name": "vSphere DRS", "ask": "المطلوب من غير توزيع تلقائي دلوقتي.", "ok": 1, "options": [
+   ["On", "كده الـ DRS ممكن ينقل VMs لوحده، وده مش المطلوب."],
+   ["Off", "مظبوط. وتقدري تفعليه بعدين."]]},
+  {"name": "vSphere HA", "ask": "عايزين الـ VMs تقوم لوحدها لو Host وقع.", "ok": 0, "options": [
+   ["On", "مظبوط. دي شغلانة HA بالظبط."],
+   ["Off", "كده لو Host وقع، الـ VMs هتفضل واقفة."]]},
+  {"name": "vSAN", "ask": "عندنا Shared Storage شغال.", "ok": 1, "options": [
+   ["On", "مش محتاجينه. الـ vSAN مفيد لما نعوز نعمل Shared Storage من الـ disks اللي جوه الـ Hosts."],
+   ["Off", "مظبوط. الـ Shared Storage موجود أصلًا."]]}
+ ],
+ "summary": [["Name", "Prod-Cluster"], ["Location", "Egypt-DC"], ["vSphere DRS", "Off"], ["vSphere HA", "On"], ["vSAN", "Off"]],
+ "done": "الـ Cluster اتعمل، بس لسه فاضي. الخطوة الجاية: Add Hosts."
+}

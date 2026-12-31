@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>68 - vSphere Cluster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=zViqMCez7pc" target="_blank" rel="noopener">الفيديو على YouTube (22:11)</a></header>
+<main data-lesson="68">
+<p class="num">فيديو 68</p>
+<h1>vSphere Cluster</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">Host لوحده ولا Cluster؟</a></li><li><a href="#s3">جربي: &quot;مجموع واحد&quot; يعني إيه؟</a></li><li><a href="#s4">المميزات التلاتة</a></li><li><a href="#s5">بعد ما تعمليه: Quickstart ولا يدوي؟</a></li><li><a href="#s6">الـ Demo خطوة بخطوة</a></li><li><a href="#s7">جربي بنفسك</a></li><li><a href="#s8">الشروط</a></li><li><a href="#s9">كلمات مهمة</a></li><li><a href="#s10">خلي بالك</a></li><li><a href="#s11">اختبري نفسك</a></li><li><a href="#s12">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>تخيلي 3 موظفين استقبال، كل واحد قاعد في مكتب لوحده ومش عارف حاجة عن التاني. واحد تعب؟ الناس اللي عنده تفضل واقفة. واحد عليه زحمة؟ التاني قاعد فاضي ومش داري.</p>
+<p>حطيهم في <strong>فريق واحد ليه مشرف</strong>: واحد يتعب، الباقيين ياخدوا مكانه. واحد يتزنق، الشغل يتوزع.</p>
+<p>الفريق ده هو الـ <strong dir="ltr">Cluster</strong>. الموظفين هم الـ <strong dir="ltr">Hosts</strong>، والمشرف هو الـ <strong dir="ltr">vCenter</strong>.</p>
+<div class="note key"><b>الدرس كله في جملة</b>
+الـ <b>Cluster</b> مجموعة Hosts بيتداروا كأنهم حاجة واحدة، وهو الشرط عشان تشغلي <b>HA</b> و <b>DRS</b> و <b>vSAN</b>.</div>
+
+<h2 id="s2">Host لوحده ولا Cluster؟</h2>
+<a class="shot" href="img/68/01-tree.webp" target="_blank"><img src="img/68/01-tree.webp" alt="شجرة فيها Cluster اسمه Management و Cluster اسمه Workload وتحت كل واحد Hosts و VMs" loading="lazy"></a>
+<p>في الصورة: الـ <strong dir="ltr">vCenter</strong> فوق، تحته <strong dir="ltr">Datacenter</strong>، وتحته اتنين <strong dir="ltr">Cluster</strong>. كل Cluster جواه Hosts و VMs. <a class="stamp" href="https://www.youtube.com/watch?v=zViqMCez7pc&t=25s" target="_blank" rel="noopener">▶ 0:25</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Hosts لوحدهم</th>
+<th>Hosts في Cluster</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Host وقع</td>
+<td>الـ VMs تفضل واقفة لحد ما يرجع</td>
+<td>HA يقومها على Host تاني</td>
+</tr>
+<tr>
+<td>Host مخنوق والتاني فاضي</td>
+<td>تنقلي بإيدك</td>
+<td>DRS يوزع لوحده</td>
+</tr>
+<tr>
+<td>الإعدادات</td>
+<td>لكل Host لوحده</td>
+<td>حاجات كتير مرة واحدة للكل</td>
+</tr>
+<tr>
+<td>الـ CPU والـ RAM</td>
+<td>بتشوفيهم لكل Host</td>
+<td>بتشوفيهم كمجموع واحد</td>
+</tr>
+</tbody></table></div>
+<h3>أكتر من Cluster؟</h3>
+<p>أيوه، حسب الغرض:</p>
+<ul>
+<li><strong dir="ltr">Management</strong>: الـ VMs اللي بتدير الشغل، زي الـ vCenter والـ monitoring.</li>
+<li><strong dir="ltr">Production</strong>: الشغل الحقيقي اللي العملاء بيستعملوه.</li>
+<li><strong dir="ltr">Test-Dev</strong>: تجارب المبرمجين.</li>
+</ul>
+<p><strong>ليه نفصلهم؟</strong> عشان تجربة غلط في Test-Dev متاكلش الـ RAM بتاعة Production.</p>
+<h2 id="s3">جربي: &quot;مجموع واحد&quot; يعني إيه؟</h2>
+<p>كل Host هنا عليه <bdi dir="ltr">64 GB</bdi> RAM. غيري عدد الـ Hosts وحجم الـ VM وشوفي هتشتغل ولا لأ.</p>
+<div data-widget="pool"></div>
+
+<div class="note"><b>الفخ المشهور</b>
+"مجموع واحد" مش معناها إن VM واحدة تستعمل RAM من 2 Hosts. الـ VM الشغالة بتقعد على <b>Host واحد</b> دايمًا، زي موظفة مينفعش تقعد على مكتبين. المجموع بيفيدك في توزيع <b>VMs كتير</b>.</div>
+
+<h2 id="s4">المميزات التلاتة</h2>
+<p>لما بتعملي Cluster بتلاقي 3 زراير: <a class="stamp" href="https://www.youtube.com/watch?v=zViqMCez7pc&t=425s" target="_blank" rel="noopener">▶ 7:05</a></p>
+<a class="shot" href="img/68/02-features.webp" target="_blank"><img src="img/68/02-features.webp" alt="نافذة New Cluster وفيها DRS و HA و vSAN واختيار single image" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الميزة</th>
+<th>بتعمل إيه؟</th>
+<th>مثال</th>
+<th>محتاجة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">vSphere DRS</strong></td>
+<td>بتوزع الـ VMs على الـ Hosts</td>
+<td>Host مخنوق، تنقل منه VM بـ vMotion</td>
+<td>vMotion و Shared Storage</td>
+</tr>
+<tr>
+<td><strong dir="ltr">vSphere HA</strong></td>
+<td>بتقوم الـ VMs لما Host يقع</td>
+<td>الكهربا فصلت عن Host</td>
+<td>2 Hosts على الأقل و Shared Storage</td>
+</tr>
+<tr>
+<td><strong dir="ltr">vSAN</strong></td>
+<td>بتجمع الـ disks اللي جوه الـ Hosts في Datastore واحدة</td>
+<td>مفيش SAN وعايزة Shared Storage</td>
+<td>3 Hosts في الوضع العادي</td>
+</tr>
+</tbody></table></div>
+<p>مش لازم تشغليهم كلهم. كل واحدة ليها دروس لوحدها: HA لحد فيديو 76، و DRS من فيديو 77، وبعدها vSAN.</p>
+<h3>والاختيار الرابع: single image</h3>
+<p><strong dir="ltr">Manage all hosts in the cluster with a single image</strong> يعني كل الـ Hosts ليها <strong>نفس نسخة ESXi بالظبط</strong>، وأي update يتعمل على الكل. زي زي موحد للفريق.</p>
+<p>جديد في vSphere 7، ومحتاج الـ Hosts تكون <strong dir="ltr">ESXi 7.0</strong> أو أحدث.</p>
+<h2 id="s5">بعد ما تعمليه: Quickstart ولا يدوي؟</h2>
+<p><strong dir="ltr">Quickstart</strong> بيمشيكي في 3 خطوات: <a class="stamp" href="https://www.youtube.com/watch?v=zViqMCez7pc&t=700s" target="_blank" rel="noopener">▶ 11:40</a></p>
+<a class="shot" href="img/68/03-quickstart.webp" target="_blank"><img src="img/68/03-quickstart.webp" alt="شاشة Cluster quickstart وفيها Cluster basics ثم Add hosts ثم Configure cluster" loading="lazy"></a>
+<ol class="flow">
+<li><b>Cluster basics</b><span>تختاري DRS و HA و vSAN.</span></li>
+<li><b>Add hosts</b><span>تضيفي الـ Hosts.</span></li>
+<li><b>Configure cluster</b><span>إعدادات الشبكة وباقي الحاجات.</span></li>
+</ol>
+
+<p><strong>اليدوي:</strong> من تاب <strong dir="ltr">Configure</strong> بتفتحي كل ميزة وتظبطيها لوحدها. <a class="stamp" href="https://www.youtube.com/watch?v=zViqMCez7pc&t=880s" target="_blank" rel="noopener">▶ 14:40</a></p>
+<a class="shot" href="img/68/04-manual.webp" target="_blank"><img src="img/68/04-manual.webp" alt="تاب Configure وفيه Services و Configuration" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Quickstart</th>
+<th>يدوي</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>مناسب لـ</td>
+<td>Cluster جديد من الصفر</td>
+<td>تعديل حاجة معينة</td>
+</tr>
+<tr>
+<td>التحكم</td>
+<td>أقل</td>
+<td>كامل</td>
+</tr>
+<tr>
+<td>مش عايزاه؟</td>
+<td>دوسي <strong dir="ltr">SKIP QUICKSTART</strong></td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="s6">الـ Demo خطوة بخطوة</h2>
+<p>في اللاب فيه <code>Egypt-DC</code> وتحته 3 Hosts من غير Cluster. دوسي على أي صورة تكبر.</p>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=zViqMCez7pc&t=1050s" target="_blank" rel="noopener">▶ 17:30</a> كليك يمين على الـ <strong dir="ltr">Datacenter</strong>، ثم <strong dir="ltr">New Cluster</strong>.</p>
+<a class="shot" href="img/68/05-menu.webp" target="_blank"><img src="img/68/05-menu.webp" alt="New Cluster في قايمة Egypt-DC" loading="lazy"></a>
+<p>لاحظي: من على الـ <strong dir="ltr">Datacenter</strong>. لو دوستي على الـ vCenter نفسه مش هتلاقي الاختيار.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=zViqMCez7pc&t=1085s" target="_blank" rel="noopener">▶ 18:05</a> الاسم <code>Prod-Cluster</code>، والمكان <code>Egypt-DC</code>.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=zViqMCez7pc&t=1165s" target="_blank" rel="noopener">▶ 19:25</a> التلات زراير <strong>مقفولين</strong>. ينفع تعملي Cluster فاضي وتفعلي المميزات بعدين.</p>
+<a class="shot" href="img/68/06-basics.webp" target="_blank"><img src="img/68/06-basics.webp" alt="DRS و HA و vSAN مقفولين" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=zViqMCez7pc&t=1206s" target="_blank" rel="noopener">▶ 20:06</a> <strong dir="ltr">Prod-Cluster</strong> ظهر في الشجرة، والـ task مكتوب عليها Completed.</p>
+<a class="shot" href="img/68/07-created.webp" target="_blank"><img src="img/68/07-created.webp" alt="Prod-Cluster في الشجرة و Create cluster خلصت" loading="lazy"></a>
+<p>بصي على الـ Hosts: <strong>لسه بره الـ Cluster</strong>. عملناه، بس لسه فاضي.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=zViqMCez7pc&t=1301s" target="_blank" rel="noopener">▶ 21:41</a> من <strong dir="ltr">Configure</strong> ثم <strong dir="ltr">vSphere Availability</strong>: مكتوب <em dir="ltr">vSphere HA is Turned OFF</em>.</p>
+<a class="shot" href="img/68/08-ha-off.webp" target="_blank"><img src="img/68/08-ha-off.webp" alt="vSphere HA مقفول وكل الاستجابات Disabled" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=zViqMCez7pc&t=1316s" target="_blank" rel="noopener">▶ 21:56</a> عشان تضيفي Hosts: كليك يمين على الـ Cluster، ثم <strong dir="ltr">Add Hosts</strong>.</p>
+<a class="shot" href="img/68/09-add.webp" target="_blank"><img src="img/68/09-add.webp" alt="Add Hosts في قايمة Prod-Cluster" loading="lazy"></a>
+</li>
+</ol>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح. الدرس ده مكتوب من شاشات الفيديو وتوثيق VMware، فممكن المهندس يكون قال تفاصيل زيادة بصوته. اسمعي الفيديو كمان.</p>
+
+<h3>طريقة أسرع لإضافة Host</h3>
+<p>لو الـ Host موجود أصلًا في نفس الـ vCenter، تقدري <strong>تسحبيه بالماوس</strong> وترميه على الـ Cluster. <a class="stamp" href="https://www.youtube.com/watch?v=zViqMCez7pc&t=910s" target="_blank" rel="noopener">▶ 15:10</a></p>
+<div class="note"><b>خلي بالك مع Quickstart</b>
+لما تضيفي Hosts من Quickstart، بيدخلوا <b>Maintenance Mode</b>. بعد ما تخلصي لازم يخرجوا منه عشان يشغلوا VMs.</div>
+
+<h2 id="s7">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> اعملي <code>Prod-Cluster</code> لـ 3 Hosts عندهم Shared Storage، وعايزين الـ VMs تقوم لوحدها لو Host وقع، ومن غير توزيع تلقائي دلوقتي.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s8">الشروط</h2>
+<ul>
+<li><strong dir="ltr">vCenter Server</strong>. من غيره مفيش Cluster.</li>
+<li><strong dir="ltr">Datacenter</strong> تعملي جواه الـ Cluster.</li>
+<li>عدد الـ Hosts: لحد <strong dir="ltr">64</strong> في vSphere 7.0، ولحد <strong dir="ltr">96</strong> من <strong dir="ltr">7.0 Update 1</strong>. مع vSAN الحد 64.</li>
+<li>عشان HA و DRS يبقى ليهم فايدة: <strong dir="ltr">2 Hosts</strong> على الأقل، و <strong dir="ltr">Shared Storage</strong>، وشبكات بنفس الأسماء على كل الـ Hosts.</li>
+<li>يفضل الـ CPUs تكون متشابهة، عشان vMotion يشتغل من غير مشاكل.</li>
+</ul>
+<h2 id="s9">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Cluster</strong></td>
+<td>مجموعة Hosts بتتدار كحاجة واحدة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Datacenter</strong></td>
+<td>الفولدر الكبير اللي جواه الـ Clusters والـ Hosts</td>
+</tr>
+<tr>
+<td><strong dir="ltr">DRS</strong></td>
+<td>توزيع الـ VMs على الـ Hosts</td>
+</tr>
+<tr>
+<td><strong dir="ltr">HA</strong></td>
+<td>تقويم الـ VMs لما Host يقع</td>
+</tr>
+<tr>
+<td><strong dir="ltr">vSAN</strong></td>
+<td>Datastore من الـ disks اللي جوه الـ Hosts</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Quickstart</strong></td>
+<td>خطوات جاهزة لتجهيز الـ Cluster</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Single image</strong></td>
+<td>نفس نسخة ESXi على كل الـ Hosts</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Maintenance Mode</strong></td>
+<td>وضع الصيانة، الـ Host مش بيشغل VMs فيه</td>
+</tr>
+</tbody></table></div>
+<h2 id="s10">خلي بالك</h2>
+<ul>
+<li><strong>Cluster لوحده مش حماية.</strong> لو HA مقفول، والـ Host وقع، الـ VMs هتفضل واقفة.</li>
+<li><strong>الـ VM على Host واحد.</strong> أكبر VM ممكنة بتتحدد بأكبر Host، مش بمجموع الـ Cluster.</li>
+<li><strong>vSAN مش هو الـ Shared Storage الوحيد.</strong> لو عندك SAN أو NFS مش محتاجاه.</li>
+<li><strong>Datacenter غير Cluster.</strong> الأول بينظم بس. التاني هو اللي بيدي المميزات.</li>
+</ul>
+<h2 id="s11">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s12">مراجعة ليلة الامتحان</h2>
+<ol>
+<li><strong dir="ltr">Cluster</strong> = مجموعة Hosts بتتدار كحاجة واحدة، ومحتاج <strong dir="ltr">vCenter</strong>.</li>
+<li>المميزات: <strong dir="ltr">DRS</strong> يوزع، <strong dir="ltr">HA</strong> يقوم الـ VMs، <strong dir="ltr">vSAN</strong> يعمل Shared Storage من الـ disks.</li>
+<li>بيتعمل من <strong>كليك يمين على الـ Datacenter</strong>، ثم <strong dir="ltr">New Cluster</strong>.</li>
+<li><strong dir="ltr">Quickstart</strong> = 3 خطوات: Cluster basics، ثم Add hosts، ثم Configure cluster.</li>
+<li>الـ VM الشغالة على <strong>Host واحد</strong> بس، حتى لو الـ Cluster فيه RAM أكتر.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="69.html">الدرس الجاي: vSphere HA Overview</a></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2068%3A%20vSphere%20Cluster.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F68.html%0ATopic%3A%20vSphere%20clusters%20(vSphere%207.0)%3A%20a%20cluster%20is%20a%20group%20of%20ESXi%20hosts%20managed%20by%20vCenter%20as%20one%20unit%3B%20prerequisite%20for%20HA%2C%20DRS%20and%20vSAN.%20Typical%20clusters%3A%20Management%2C%20Production%2C%20Test-Dev.%0AFeatures%20when%20creating%3A%20DRS%20(balances%20VMs)%2C%20HA%20(restarts%20VMs%20after%20host%20failure%2C%202%2B%20hosts%20and%20shared%20storage)%2C%20vSAN%20(datastore%20from%20local%20disks%2C%20normally%203%2B%20hosts)%2C%20and%20%22Manage%20all%20hosts%20in%20the%20cluster%20with%20a%20single%20image%22%20(ESXi%207.0%2B).%0ADemo%3A%20right-click%20datacenter%20Egypt-DC%20%3E%20New%20Cluster%20%3E%20Prod-Cluster%20with%20all%20services%20off%3B%20the%203%20hosts%20are%20still%20outside%20it%3B%20HA%20shows%20Turned%20OFF%3B%20right-click%20the%20cluster%20%3E%20Add%20Hosts.%20Configure%20with%20Quickstart%20(Cluster%20basics%2C%20Add%20hosts%2C%20Configure%20cluster)%20or%20manually%20in%20the%20Configure%20tab.%0AKey%20trap%3A%20resources%20are%20shown%20as%20one%20pool%2C%20but%20a%20running%20VM%20always%20uses%20a%20single%20host.%20Limits%3A%2064%20hosts%2C%2096%20from%207.0%20Update%201%20(vSAN%2064).%0AAnalogy%20used%3A%20a%20reception%20team%20with%20a%20supervisor.%0ANext%20lesson%3A%2069%2C%20vSphere%20HA%20overview.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 68: vSphere Cluster.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/68.html
+Topic: vSphere clusters (vSphere 7.0): a cluster is a group of ESXi hosts managed by vCenter as one unit; prerequisite for HA, DRS and vSAN. Typical clusters: Management, Production, Test-Dev.
+Features when creating: DRS (balances VMs), HA (restarts VMs after host failure, 2+ hosts and shared storage), vSAN (datastore from local disks, normally 3+ hosts), and &quot;Manage all hosts in the cluster with a single image&quot; (ESXi 7.0+).
+Demo: right-click datacenter Egypt-DC &gt; New Cluster &gt; Prod-Cluster with all services off; the 3 hosts are still outside it; HA shows Turned OFF; right-click the cluster &gt; Add Hosts. Configure with Quickstart (Cluster basics, Add hosts, Configure cluster) or manually in the Configure tab.
+Key trap: resources are shown as one pool, but a running VM always uses a single host. Limits: 64 hosts, 96 from 7.0 Update 1 (vSAN 64).
+Analogy used: a reception team with a supervisor.
+Next lesson: 69, vSphere HA overview.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"الـ Cluster في vSphere هو:","options":["مجموعة VMs","مجموعة Datastores","نسخة احتياطية من الـ vCenter","مجموعة Hosts بتتدار كحاجة واحدة"],"answer":3,"why":"الـ Cluster بيجمع Hosts، والـ VMs بتشتغل جواه."},{"q":"إيه اللي لازم يكون موجود عشان تعملي Cluster؟","options":["vCenter Server","vSAN","SAN","Fault Tolerance"],"answer":0,"why":"الـ vCenter هو اللي بيدير الـ Cluster. الباقي مش شرط لإنشائه."},{"q":"Cluster فيه 3 Hosts، كل واحد 64 GB RAM. عايزة تشغلي VM محتاجة 100 GB. هتشتغل؟","options":["أيوه، المجموع 192 GB","أيوه، لو DRS شغال","لأ، الـ VM بتقعد على Host واحد","أيوه، لو HA شغال"],"answer":2,"why":"أكبر Host عنده 64 GB. المجموع بيفيد في توزيع VMs كتير، مش في VM واحدة."},{"q":"عملتي Cluster وحطيتي فيه 3 Hosts، وسبتي HA مقفول. Host وقع. الـ VMs اللي عليه:","options":["تقوم على Host تاني","تفضل واقفة","تتنقل بـ vMotion","DRS يقومها"],"answer":1,"why":"الـ Cluster لوحده مش حماية. اللي بيقوم الـ VMs هو HA."},{"q":"أنهي ميزة بتجمع الـ disks اللي جوه الـ Hosts في Datastore مشتركة؟","options":["vSAN","DRS","HA","Quickstart"],"answer":0,"why":"vSAN بيعمل Shared Storage من غير ما يكون عندك SAN."},{"q":"عشان تعملي Cluster جديد بتعملي كليك يمين على:","options":["الـ Host","الـ vCenter","الـ VM","الـ Datacenter"],"answer":3,"why":"الـ Cluster بيتعمل جوه الـ Datacenter."},{"q":"إيه ترتيب خطوات Cluster Quickstart؟","options":["Add hosts، ثم Cluster basics، ثم Configure cluster","Configure cluster، ثم Add hosts، ثم Cluster basics","Cluster basics، ثم Add hosts، ثم Configure cluster","Cluster basics، ثم Configure cluster، ثم Add hosts"],"answer":2,"why":"تختاري المميزات، تضيفي الـ Hosts، وبعدين تظبطي الشبكة والباقي."},{"q":"Host واحد CPU بتاعه 95% والتاني 10%. أنهي ميزة هتحل ده لوحدها؟","options":["HA","DRS","vSAN","Single image"],"answer":1,"why":"DRS بيوزع الـ VMs على الـ Hosts بـ vMotion."},{"q":"Manage all hosts in the cluster with a single image معناها:","options":["كل الـ VMs من نفس الـ template","كل الـ Hosts عليها نفس نسخة ESXi","صورة احتياطية من الـ Cluster","Host واحد بس في الـ Cluster"],"answer":1,"why":"الـ image هنا نسخة ESXi، وكل الـ Hosts بتتوحد عليها. محتاجة ESXi 7.0 أو أحدث."},{"q":"ليه شركة تعمل Cluster للـ Production وواحد تاني للـ Test-Dev؟","options":["عشان الـ vCenter مش بيقبل Cluster واحد","عشان HA محتاج 2 Clusters","عشان الـ VMs تبقى أسرع مرتين","عشان التجارب متاكلش resources الشغل الحقيقي"],"answer":3,"why":"الفصل بيحمي الـ Production من أي حمل أو غلطة في التجارب."}]</script>
+<script type="application/json" id="wizard-data">{"title":"New Cluster | Egypt-DC","task":"Create cluster","steps":[{"name":"Where to start","ask":"هتعملي كليك يمين على إيه عشان تلاقي New Cluster؟","ok":1,"options":[["vcsa7.eaelab.local (vCenter)","قايمة الـ vCenter فيها New Datacenter، مش New Cluster."],["Egypt-DC (Datacenter)","مظبوط. الـ Cluster بيتعمل جوه الـ Datacenter."],["192.168.100.111 (Host)","الـ Host بيتحط جوه الـ Cluster، مش العكس."]]},{"name":"vSphere DRS","ask":"المطلوب من غير توزيع تلقائي دلوقتي.","ok":1,"options":[["On","كده الـ DRS ممكن ينقل VMs لوحده، وده مش المطلوب."],["Off","مظبوط. وتقدري تفعليه بعدين."]]},{"name":"vSphere HA","ask":"عايزين الـ VMs تقوم لوحدها لو Host وقع.","ok":0,"options":[["On","مظبوط. دي شغلانة HA بالظبط."],["Off","كده لو Host وقع، الـ VMs هتفضل واقفة."]]},{"name":"vSAN","ask":"عندنا Shared Storage شغال.","ok":1,"options":[["On","مش محتاجينه. الـ vSAN مفيد لما نعوز نعمل Shared Storage من الـ disks اللي جوه الـ Hosts."],["Off","مظبوط. الـ Shared Storage موجود أصلًا."]]}],"summary":[["Name","Prod-Cluster"],["Location","Egypt-DC"],["vSphere DRS","Off"],["vSphere HA","On"],["vSAN","Off"]],"done":"الـ Cluster اتعمل، بس لسه فاضي. الخطوة الجاية: Add Hosts."}</script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -141,6 +141,29 @@ function side(root) {
   show();
 }
 
+/* Lesson 68: cluster memory is a sum, but each VM must fit on one host */
+function pool(root) {
+  const pick = { hosts: 3, vm: 32 };
+  const say = el('p', { class: 'say', 'aria-live': 'polite' });
+  const show = () => {
+    const { hosts, vm } = pick;
+    const total = hosts * 64;
+    const head = `مجموع الـ Cluster: ${total} GB. `;
+    const ok = vm <= 64;
+    say.className = 'say ' + (ok ? 'right' : 'wrong');
+    say.textContent = head + (!ok
+      ? (vm <= total ? 'المجموع يكفي، بس مفيش Host واحد عنده المساحة دي، فالـ VM مش هتشتغل.' : 'أكبر من المجموع ومن أي Host، فمش هتشتغل.')
+      : hosts === 1 ? 'هتشتغل، بس لو الـ Host ده وقع مفيش مكان تاني تقوم فيه.'
+      : 'هتشتغل على Host واحد، ولو HA متفعل ممكن تقوم على Host تاني لما ده يقع.');
+  };
+  for (const [key, title, options] of [['hosts', 'عدد الـ Hosts', [1, 2, 3, 4]], ['vm', 'RAM بتاعة الـ VM', [32, 48, 100, 200]]]) {
+    root.append(el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map((value) =>
+      el('label', {}, el('input', { type: 'radio', name: 'pool-' + key, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', { dir: 'ltr' }, key === 'vm' ? value + ' GB' : String(value))))));
+  }
+  root.append(say);
+  show();
+}
+
 /* Lesson 69: which protection fits which problem */
 function layer(root) {
   const cases = [
@@ -248,7 +271,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, layer, ha, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');
