@@ -141,6 +141,31 @@ function side(root) {
   show();
 }
 
+/* Lesson 70: what failed, and what HA does about it */
+function ha(root) {
+  const groups = {
+    what: ['إيه اللي وقع؟', [['host', 'Host عادي'], ['primary', 'الـ Primary Host'], ['os', 'الـ Guest OS'], ['app', 'الـ Application']]],
+    vc: ['الـ vCenter', [['up', 'شغال'], ['down', 'واقع']]],
+  };
+  const pick = { what: 'host', vc: 'up' };
+  const replies = {
+    host: 'الـ Primary لاحظ إن النبض وقف، والـ VMs بتعمل restart على Host تاني.',
+    primary: 'الـ Hosts الباقيين بينتخبوا Primary جديد، وهو يشغل الـ VMs على Host تاني.',
+    os: 'VMware Tools وقفت تبعت نبض، فالـ VM بيتعملها reset على نفس الـ Host. ده لو VM Monitoring متفعل.',
+    app: 'الـ VM بيتعملها restart على نفس الـ Host. ده لو البرنامج بيدعم Application Monitoring.',
+  };
+  const say = el('p', { class: 'say right', 'aria-live': 'polite' });
+  const show = () => {
+    say.textContent = replies[pick.what] + (pick.vc === 'down' ? ' والـ vCenter الواقع مش بيمنع ده، لأن القرار عند الـ Hosts نفسها.' : '');
+  };
+  for (const [key, [title, options]] of Object.entries(groups)) {
+    root.append(el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map(([value, text]) =>
+      el('label', {}, el('input', { type: 'radio', name: 'ha-' + key, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text)))));
+  }
+  root.append(say);
+  show();
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -177,7 +202,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, quiz };
+const widgets = { sim, wizard, can, side, ha, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');
