@@ -1,0 +1,24 @@
+{
+ "title": "Create VM Storage Policy",
+ "task": "Protect an important VM",
+ "steps": [
+  {"name": "Policy structure", "ask": "عشان تظهر اختيارات الـ RAID بتاعة vSAN؟", "ok": 0, "options": [
+   ["Enable rules for \"vSAN\" storage", "مظبوط. من غيرها مش هتظهر."],
+   ["Enable host based rules", "دي لحاجات زي التشفير على الـ Host."],
+   ["Enable tag based placement rules", "دي لاختيار datastore بالـ tag."]]},
+  {"name": "Failures to tolerate", "ask": "3 Hosts، و Hybrid. عايزة تستحملي وقوع Host.", "ok": 1, "options": [
+   ["1 failure - RAID-5", "محتاج All-Flash و 4 Hosts."],
+   ["1 failure - RAID-1 (Mirroring)", "مظبوط. نسختين و Witness على الـ 3."],
+   ["No data redundancy", "نسخة واحدة. الـ Host يقع، البيانات تروح."]]},
+  {"name": "Space", "ask": "الـ VM حجمها 100 GB. هتاخد كام؟", "ok": 2, "options": [
+   ["100 GB", "دي نسخة واحدة بس."],
+   ["133 GB", "ده حساب RAID-5."],
+   ["200 GB", "مظبوط. نسختين كاملين."]]},
+  {"name": "Apply", "ask": "عملتي الـ policy. تطبقيها إزاي؟", "ok": 0, "options": [
+   ["VM > Edit Settings > VM storage policy", "مظبوط. على كل هارد عايزاه."],
+   ["It applies to all VMs automatically", "لأ. لازم تختاريها على الـ VM."],
+   ["Recreate the datastore", "مش محتاجة. بتتغير والـ VM شغالة."]]}
+ ],
+ "summary": [["Rules", "vSAN storage"], ["Failures to tolerate", "1, RAID-1"], ["Space used", "200 GB"], ["Applied to", "VM hard disk"]],
+ "done": "الـ VM دلوقتي ليها نسختين على 2 Hosts، و Witness على التالت."
+}

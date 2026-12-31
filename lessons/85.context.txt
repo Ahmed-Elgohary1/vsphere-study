@@ -1,0 +1,9 @@
+Topic: vSAN object-based storage and introduction to VM storage policies (vSphere 7.0).
+On vSAN a VM disk is an object made of components (replicas) placed on different hosts. Objects of a VM: each hard disk, VM home, and swap (only while powered on). A witness is a tiny component without data that provides the majority vote, which is why 3 hosts are the minimum.
+Placement view: Cluster > Monitor > vSAN > Virtual Objects > View Placement Details. vSAN chooses placement itself.
+Storage policy: Menu > Policies and Profiles > VM Storage Policies. Failures to tolerate (FTT). Default vSAN policy is FTT 1 with RAID-1.
+Space for a 100 GB VM and minimum hosts: no redundancy 100 GB (3); RAID-1 FTT1 200 GB (3); RAID-5 133 GB (4, all-flash); RAID-1 FTT2 300 GB (5); RAID-6 150 GB (6, all-flash); RAID-1 FTT3 400 GB (7).
+Sizing: count space after copies; 20 VMs of 100 GB need 4 TB with the default plus 20 to 30 percent margin. Unlike a normal array, vSAN shows raw space.
+Demo: create a policy with no data redundancy (tick Enable rules for "vSAN" storage), apply it to App-Web's disk in Edit Settings; the disk becomes one component on host 112.
+Analogy used: an important certificate: one copy at home can be lost, so a second copy is kept at a friend's (replica), and a third friend keeps a small note of who has the copies (witness).
+Next lesson: 86, vSAN VM Storage Policies.

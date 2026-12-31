@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>85 - vSAN Object Based Storage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=84m59hn6d44" target="_blank" rel="noopener">الفيديو على YouTube (30:44)</a></header>
+<main data-lesson="85">
+<p class="num">فيديو 85</p>
+<h1>vSAN Object Based Storage</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">السؤالين المهمين</a></li><li><a href="#s3">Object و Component</a></li><li><a href="#s4">الـ Witness</a></li><li><a href="#s5">تشوفي الملفات فين؟</a></li><li><a href="#s6">الـ Storage Policy</a></li><li><a href="#s7">الحساب قبل ما تشتري</a></li><li><a href="#s8">Demo: policy جديدة</a></li><li><a href="#s9">جربي: تختاري أنهي policy؟</a></li><li><a href="#s10">جربي بنفسك</a></li><li><a href="#s11">الشروط</a></li><li><a href="#s12">كلمات مهمة</a></li><li><a href="#s13">خلي بالك</a></li><li><a href="#s14">اختبري نفسك</a></li><li><a href="#s15">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>عندك ورقة مهمة جدًا، زي شهادة التخرج.</p>
+<p><strong>نسخة واحدة في بيتك.</strong> حصل حاجة للبيت؟ الورقة راحت.</p>
+<svg class="draw" viewBox="0 0 360 104" role="img" aria-label="نسخة واحدة في البيت، والبيت حصله حاجة"><g class="who "><circle cx="326" cy="33" r="7.5"/><path d="M315 66v-11a11 11 0 0 1 22 0v11z"/></g><rect class="room store" x="196" y="14" width="96" height="62" rx="8"/><g class="doc"><path d="M233 20h15l7 7v23h-22z"/><path d="M238 33h12M238 39h12M238 45h8"/></g><text x="244" y="96" class="">بيتك</text><g class="arrow bad"><path d="M188 46L146.0 46.0"/><path class="tip" d="M140 46L149.9 50.8L149.9 41.2z"/></g><g class="no"><circle cx="164" cy="46" r="10"/><path d="M160 42l8 8m0-8l-8 8"/></g><text x="76" y="42" class="b">البيت راح</text><text x="76" y="64" class="bad">والورقة راحت</text></svg>
+
+<p><strong>صورتيها، وسبتي نسخة عند صاحبتك.</strong> بيتك حصله حاجة؟ النسخة التانية موجودة.</p>
+<svg class="draw" viewBox="0 0 360 104" role="img" aria-label="نسختين في بيتين، واحد راح والتاني فضل"><rect class="room " x="220" y="14" width="110" height="62" rx="8"/><g class="no"><circle cx="275" cy="45" r="10"/><path d="M271 41l8 8m0-8l-8 8"/></g><text x="275" y="96" class="">بيتك</text><rect class="room store" x="30" y="14" width="110" height="62" rx="8"/><g class="doc"><path d="M55 20h15l7 7v23h-22z"/><path d="M60 33h12M60 39h12M60 45h8"/></g><g class="yes"><circle cx="110" cy="45" r="10"/><path d="M105 45l4 4l6-7"/></g><text x="85" y="96" class="">بيت صاحبتك</text><text x="180" y="50" class="b">نسختين</text></svg>
+
+<p><strong>وصاحبة تالتة معاها ورقة صغيرة:</strong> &quot;النسخ عند مين&quot;. مش شايلة الشهادة نفسها، بس بتفصل لو حصل خلاف.</p>
+<svg class="draw" viewBox="0 0 360 122" role="img" aria-label="نسخة عندك ونسخة عند صاحبتك وورقة صغيرة عند التالتة"><rect class="room store" x="250" y="12" width="96" height="62" rx="8"/><g class="doc"><path d="M287 18h15l7 7v23h-22z"/><path d="M292 31h12M292 37h12M292 43h8"/></g><text x="298" y="94" class="">بيتك</text><text x="298" y="113" class="s">نسخة كاملة</text><rect class="room store" x="132" y="12" width="96" height="62" rx="8"/><g class="doc"><path d="M169 18h15l7 7v23h-22z"/><path d="M174 31h12M174 37h12M174 43h8"/></g><text x="180" y="94" class="">صاحبتك</text><text x="180" y="113" class="s">نسخة كاملة</text><rect class="room " x="14" y="12" width="96" height="62" rx="8"/><text x="62" y="40" class="s">النسخ</text><text x="62" y="58" class="s">عند مين</text><text x="62" y="94" class="">صاحبتك التالتة</text><text x="62" y="113" class="s">ورقة صغيرة</text></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الشهادة</td>
+<td>هارد الـ VM، واسمه <strong dir="ltr">Object</strong></td>
+</tr>
+<tr>
+<td>كل نسخة</td>
+<td><strong dir="ltr">Component</strong></td>
+</tr>
+<tr>
+<td>البيوت</td>
+<td>الـ <strong dir="ltr">Hosts</strong></td>
+</tr>
+<tr>
+<td>الورقة الصغيرة</td>
+<td><strong dir="ltr">Witness</strong></td>
+</tr>
+<tr>
+<td>قرارك &quot;عايزة كام نسخة؟&quot;</td>
+<td><strong dir="ltr">Storage Policy</strong></td>
+</tr>
+</tbody></table></div>
+<div class="note key"><b>الدرس كله في جملة</b>
+الـ vSAN بيحفظ كذا نسخة من ملفات الـ VM على Hosts مختلفة، والـ <b>Storage Policy</b> هي اللي بتقول كام نسخة وإزاي.</div>
+
+<h2 id="s2">السؤالين المهمين</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=100s" target="_blank" rel="noopener">▶ 1:40</a> بعد درس 84 طبيعي تسألي:</p>
+<ol>
+<li><strong>Host وقع، البيانات راحت؟</strong> لأ، لو فيه نسخة تانية على Host تاني.</li>
+<li><strong>ملفات الـ VM موجودة على أنهي هارد؟</strong> vSAN بيوزعها لوحده. إنتي شايفة ملف واحد، وهو ممكن يكون في مكانين.</li>
+</ol>
+<h2 id="s3">Object و Component</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=200s" target="_blank" rel="noopener">▶ 3:20</a> في الـ datastore العادي، الهارد بتاع الـ VM <strong>ملف</strong> واحد في مكان واحد. في vSAN هو <strong dir="ltr">Object</strong>، وليه نسخ اسمها <strong dir="ltr">Components</strong>.</p>
+<a class="shot" href="img/85/01-replica.webp" target="_blank"><img src="img/85/01-replica.webp" alt="هارد واحد وليه نسختين على 2 Hosts" loading="lazy"></a>
+<p>كلمة <strong dir="ltr">Replica</strong> في الصورة يعني نسخة كاملة.</p>
+<p>والـ VM الواحدة ليها كذا Object <a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=750s" target="_blank" rel="noopener">▶ 12:30</a>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الـ Object</th>
+<th>فيه إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Hard disk</strong></td>
+<td>هارد الـ VM. كل هارد ليه Object لوحده</td>
+</tr>
+<tr>
+<td><strong dir="ltr">VM home</strong></td>
+<td>ملفات الإعدادات والـ logs</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Swap</strong></td>
+<td>بيظهر لما الـ VM تبقى <strong>شغالة</strong> بس</td>
+</tr>
+</tbody></table></div>
+<h2 id="s4">الـ Witness</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=680s" target="_blank" rel="noopener">▶ 11:20</a> الـ Policy بتقول نسختين، بس بنلاقي <strong dir="ltr">3</strong> حاجات. التالتة هي الـ <strong dir="ltr">Witness</strong>: ملف صغير جدًا، من غير بيانات.</p>
+<p><strong>لازمته إيه؟</strong> لو النسختين مش عارفين يكلموا بعض، مين فيهم الصح؟ الـ vSAN بيمشي مع <strong>الأغلبية</strong>: النسخة اللي معاها الـ Witness بقوا 2 من 3، فهي اللي تكمل.</p>
+<p>عشان كده vSAN محتاج <strong dir="ltr">3 Hosts</strong> على الأقل: نسخة، ونسخة، و Witness.</p>
+<h2 id="s5">تشوفي الملفات فين؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=560s" target="_blank" rel="noopener">▶ 9:20</a> من الـ Cluster: <strong dir="ltr">Monitor</strong>، وبعدها <strong dir="ltr">vSAN</strong>، وبعدها <strong dir="ltr">Virtual Objects</strong>.</p>
+<a class="shot" href="img/85/02-objects.webp" target="_blank"><img src="img/85/02-objects.webp" alt="قايمة الـ VMs اللي على vSAN" loading="lazy"></a>
+<p>علمي على الـ VM، ودوسي <strong dir="ltr">View Placement Details</strong>:</p>
+<a class="shot" href="img/85/03-placement.webp" target="_blank"><img src="img/85/03-placement.webp" alt="نسختين و Witness على 3 Hosts" loading="lazy"></a>
+<p>هارد الـ VM اسمها <code>App-Web</code> نوعه <strong dir="ltr">RAID 1</strong>: نسخة على 113، ونسخة على 112، والـ Witness على 111.</p>
+<div class="note"><b>تقدري تختاري المكان؟</b>
+لأ. vSAN بيوزع لوحده، ومش هيفرق معاكي <a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=820s" target="_blank" rel="noopener">▶ 13:40</a>.</div>
+
+<h2 id="s6">الـ Storage Policy</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=895s" target="_blank" rel="noopener">▶ 14:55</a> من المنيو: <strong dir="ltr">Policies and Profiles</strong>، وبعدها <strong dir="ltr">VM Storage Policies</strong>.</p>
+<p>أي VM على vSAN لازم عليها policy. لو مختارتيش، بتاخد <strong dir="ltr">vSAN Default Storage Policy</strong>. وأهم سطر فيها:</p>
+<p><strong dir="ltr">Failures to tolerate</strong>، واختصاره <strong dir="ltr">FTT</strong>. يعني: &quot;أستحمل كام Host يقع في نفس الوقت؟&quot;</p>
+<a class="shot" href="img/85/04-ftt.webp" target="_blank"><img src="img/85/04-ftt.webp" alt="اختيارات Failures to tolerate" loading="lazy"></a>
+<p>الـ default هو <bdi dir="ltr"><b>1 failure, RAID-1</b></bdi>. يعني نسختين كاملين.</p>
+<h3>كل اختيار بياخد مساحة قد إيه؟</h3>
+<p>الشاشة نفسها بتقولك <a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=1090s" target="_blank" rel="noopener">▶ 18:10</a>. لـ VM حجمها ⁦100 GB⁩:</p>
+<a class="shot" href="img/85/05-space.webp" target="_blank"><img src="img/85/05-space.webp" alt="سطر المساحة المستهلكة" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>بيستحمل</th>
+<th>المساحة</th>
+<th>أقل عدد Hosts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">No data redundancy</strong></td>
+<td>ولا حاجة</td>
+<td>⁦100 GB⁩</td>
+<td>3</td>
+</tr>
+<tr>
+<td><bdi dir="ltr"><b>RAID-1</b>, 1 failure</bdi></td>
+<td>1</td>
+<td><strong dir="ltr">⁦200 GB⁩</strong></td>
+<td>3</td>
+</tr>
+<tr>
+<td><bdi dir="ltr"><b>RAID-5</b>, 1 failure</bdi></td>
+<td>1</td>
+<td><strong dir="ltr">⁦133 GB⁩</strong></td>
+<td>4</td>
+</tr>
+<tr>
+<td><bdi dir="ltr"><b>RAID-1</b>, 2 failures</bdi></td>
+<td>2</td>
+<td>⁦300 GB⁩</td>
+<td>5</td>
+</tr>
+<tr>
+<td><bdi dir="ltr"><b>RAID-6</b>, 2 failures</bdi></td>
+<td>2</td>
+<td>⁦150 GB⁩</td>
+<td>6</td>
+</tr>
+<tr>
+<td><bdi dir="ltr"><b>RAID-1</b>, 3 failures</bdi></td>
+<td>3</td>
+<td>⁦400 GB⁩</td>
+<td>7</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong dir="ltr">RAID-1 (Mirroring)</strong>: نسخ كاملة.</li>
+<li><strong>RAID-5 و RAID-6 (Erasure Coding):</strong> بيقسم البيانات ويحط معاها جزء للإصلاح. أوفر في المساحة، بس محتاجين <strong dir="ltr">All-Flash</strong>.</li>
+</ul>
+<p>الـ Lab بتاع المهندس Hybrid، فلما اختار RAID-5 طلع خطأ <a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=1430s" target="_blank" rel="noopener">▶ 23:50</a>:</p>
+<a class="shot" href="img/85/06-raid5.webp" target="_blank"><img src="img/85/06-raid5.webp" alt="خطأ: RAID-5 محتاج All-Flash" loading="lazy"></a>
+<p>تفاصيل كل RAID في الدرس الجاي.</p>
+<h2 id="s7">الحساب قبل ما تشتري</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=1160s" target="_blank" rel="noopener">▶ 19:20</a> ده أهم درس عملي هنا. عندك 20 VM، وكل واحدة ⁦100 GB⁩:</p>
+<ol class="flow">
+<li><b>من غير تفكير</b><span>20 في 100، يعني ⁦2 TB⁩.</span></li>
+<li><b>مع الـ default</b><span>كل VM بنسختين، يعني ⁦4 TB⁩.</span></li>
+<li><b>وزيادة احتياطي</b><span>حوالي 20 لـ 30% فوقهم.</span></li>
+</ol>
+
+<p>ليه مختلف عن الـ storage العادي؟ هناك الـ RAID <strong>بيتعمل قبل</strong> ما تشوفي المساحة، فاللي ظاهرلك هو اللي هتستخدميه. في vSAN بتشوفي المساحة <strong>كلها</strong>، والنسخ بتتخصم منها بعدين.</p>
+<p>وينفع كل VM تاخد policy مختلفة: المهمة بنسختين، والتجارب بنسخة واحدة.</p>
+<h2 id="s8">Demo: policy جديدة</h2>
+<p>هيعمل policy <strong>من غير نسخ</strong>، لـ VM تجارب:</p>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=1470s" target="_blank" rel="noopener">▶ 24:30</a> من <strong dir="ltr">VM Storage Policies</strong> دوسي <strong dir="ltr">Create</strong>، واكتبي اسم واضح.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=1500s" target="_blank" rel="noopener">▶ 25:00</a> علمي على <strong dir="ltr">Enable rules for &quot;vSAN&quot; storage</strong>. من غيرها مش هتظهرلك اختيارات الـ RAID أصلًا.</p>
+<a class="shot" href="img/85/07-rules.webp" target="_blank"><img src="img/85/07-rules.webp" alt="Enable rules for vSAN storage" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=1560s" target="_blank" rel="noopener">▶ 26:00</a> في <strong dir="ltr">Failures to tolerate</strong> اختاري <strong dir="ltr">No data redundancy</strong>.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=1680s" target="_blank" rel="noopener">▶ 28:00</a> افتحي <strong dir="ltr">Edit Settings</strong> بتاع الـ VM، وغيري <strong dir="ltr">VM storage policy</strong> بتاعة الهارد.</p>
+<a class="shot" href="img/85/08-apply.webp" target="_blank"><img src="img/85/08-apply.webp" alt="تغيير الـ policy على هارد الـ VM" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=84m59hn6d44&t=1740s" target="_blank" rel="noopener">▶ 29:00</a> ارجعي لـ <strong dir="ltr">Virtual Objects</strong>. بقى فيه <strong>Component واحد</strong> على Host واحد، ونوعه RAID 0.</p>
+<a class="shot" href="img/85/09-single.webp" target="_blank"><img src="img/85/09-single.webp" alt="Component واحد بس" loading="lazy"></a>
+</li>
+</ol>
+<p>دلوقتي لو الـ Host 112 وقع، الهارد ده مش هيبقى موجود.</p>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s9">جربي: تختاري أنهي policy؟</h2>
+<p>الـ VM حجمها ⁦100 GB⁩.</p>
+<div data-widget="policy"></div>
+
+<h2 id="s10">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> VM مهمة على vSAN نوعه Hybrid وفيه 3 Hosts. اعملي لها policy تستحمل وقوع Host.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s11">الشروط</h2>
+<ul>
+<li>الـ VM على <strong dir="ltr">vsanDatastore</strong>.</li>
+<li>عدد Hosts يكفي الـ policy. RAID-1 بيستحمل 1 محتاج <strong dir="ltr">3</strong>.</li>
+<li>مساحة تكفي <strong>كل</strong> النسخ.</li>
+<li><strong dir="ltr">All-Flash</strong> لو عايزة RAID-5 أو RAID-6.</li>
+</ul>
+<h2 id="s12">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Object</strong></td>
+<td>هارد الـ VM أو ملفاتها جوه vSAN</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Component</strong></td>
+<td>نسخة أو جزء من الـ Object</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Replica</strong></td>
+<td>نسخة كاملة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Witness</strong></td>
+<td>ملف صغير بيرجح الأغلبية</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Storage Policy</strong></td>
+<td>قواعد الحفظ: كام نسخة وإزاي</td>
+</tr>
+<tr>
+<td><strong dir="ltr">FTT</strong></td>
+<td>أستحمل كام عطل</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Mirroring</strong></td>
+<td>نسخ كاملة، RAID-1</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Erasure Coding</strong></td>
+<td>أجزاء ومعاها جزء إصلاح، RAID-5 و RAID-6</td>
+</tr>
+</tbody></table></div>
+<h2 id="s13">خلي بالك</h2>
+<ul>
+<li><strong>الـ Witness مش نسخة.</strong> مفيش فيه بيانات ترجعي منها.</li>
+<li><strong>النسخ مش backup.</strong> مسحتي ملف بالغلط؟ اتمسح من كل النسخ.</li>
+<li><strong dir="ltr">No data redundancy</strong> للتجارب بس.</li>
+<li><strong>FTT 1 مش نسخة واحدة.</strong> ده &quot;أستحمل عطل واحد&quot;، يعني <strong>نسختين</strong>.</li>
+<li><strong>تغيير الـ policy</strong> بيحصل والـ VM شغالة. بس vSAN بينقل بيانات في الخلفية، فالأحسن وقت هادي.</li>
+</ul>
+<h2 id="s14">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s15">مراجعة ليلة الامتحان</h2>
+<ol>
+<li>هارد الـ VM في vSAN = <strong dir="ltr">Object</strong>، ونسخه = <strong dir="ltr">Components</strong>.</li>
+<li>الـ default: <strong dir="ltr">FTT 1</strong> مع <strong dir="ltr">RAID-1</strong>، يعني نسختين و Witness على <strong dir="ltr">3 Hosts</strong>.</li>
+<li>لـ ⁦100 GB⁩: RAID-1 ياخد <strong dir="ltr">200</strong>، و RAID-5 ياخد <strong dir="ltr">133</strong>، و RAID-6 ياخد <strong dir="ltr">150</strong>.</li>
+<li><strong>RAID-5 و RAID-6</strong> محتاجين All-Flash.</li>
+<li>مكان الملفات: <strong dir="ltr">Monitor</strong>، وبعدها <strong dir="ltr">vSAN</strong>، وبعدها <strong dir="ltr">Virtual Objects</strong>.</li>
+<li>احسبي المساحة <strong>بعد</strong> النسخ، مش قبلها.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: vSAN VM Storage Policies (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2085%3A%20vSAN%20Object%20Based%20Storage.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F85.html%0ATopic%3A%20vSAN%20object-based%20storage%20and%20introduction%20to%20VM%20storage%20policies%20(vSphere%207.0).%0AOn%20vSAN%20a%20VM%20disk%20is%20an%20object%20made%20of%20components%20(replicas)%20placed%20on%20different%20hosts.%20Objects%20of%20a%20VM%3A%20each%20hard%20disk%2C%20VM%20home%2C%20and%20swap%20(only%20while%20powered%20on).%20A%20witness%20is%20a%20tiny%20component%20without%20data%20that%20provides%20the%20majority%20vote%2C%20which%20is%20why%203%20hosts%20are%20the%20minimum.%0APlacement%20view%3A%20Cluster%20%3E%20Monitor%20%3E%20vSAN%20%3E%20Virtual%20Objects%20%3E%20View%20Placement%20Details.%20vSAN%20chooses%20placement%20itself.%0AStorage%20policy%3A%20Menu%20%3E%20Policies%20and%20Profiles%20%3E%20VM%20Storage%20Policies.%20Failures%20to%20tolerate%20(FTT).%20Default%20vSAN%20policy%20is%20FTT%201%20with%20RAID-1.%0ASpace%20for%20a%20100%20GB%20VM%20and%20minimum%20hosts%3A%20no%20redundancy%20100%20GB%20(3)%3B%20RAID-1%20FTT1%20200%20GB%20(3)%3B%20RAID-5%20133%20GB%20(4%2C%20all-flash)%3B%20RAID-1%20FTT2%20300%20GB%20(5)%3B%20RAID-6%20150%20GB%20(6%2C%20all-flash)%3B%20RAID-1%20FTT3%20400%20GB%20(7).%0ASizing%3A%20count%20space%20after%20copies%3B%2020%20VMs%20of%20100%20GB%20need%204%20TB%20with%20the%20default%20plus%2020%20to%2030%20percent%20margin.%20Unlike%20a%20normal%20array%2C%20vSAN%20shows%20raw%20space.%0ADemo%3A%20create%20a%20policy%20with%20no%20data%20redundancy%20(tick%20Enable%20rules%20for%20%22vSAN%22%20storage)%2C%20apply%20it%20to%20App-Web's%20disk%20in%20Edit%20Settings%3B%20the%20disk%20becomes%20one%20component%20on%20host%20112.%0AAnalogy%20used%3A%20an%20important%20certificate%3A%20one%20copy%20at%20home%20can%20be%20lost%2C%20so%20a%20second%20copy%20is%20kept%20at%20a%20friend's%20(replica)%2C%20and%20a%20third%20friend%20keeps%20a%20small%20note%20of%20who%20has%20the%20copies%20(witness).%0ANext%20lesson%3A%2086%2C%20vSAN%20VM%20Storage%20Policies.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 85: vSAN Object Based Storage.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/85.html
+Topic: vSAN object-based storage and introduction to VM storage policies (vSphere 7.0).
+On vSAN a VM disk is an object made of components (replicas) placed on different hosts. Objects of a VM: each hard disk, VM home, and swap (only while powered on). A witness is a tiny component without data that provides the majority vote, which is why 3 hosts are the minimum.
+Placement view: Cluster &gt; Monitor &gt; vSAN &gt; Virtual Objects &gt; View Placement Details. vSAN chooses placement itself.
+Storage policy: Menu &gt; Policies and Profiles &gt; VM Storage Policies. Failures to tolerate (FTT). Default vSAN policy is FTT 1 with RAID-1.
+Space for a 100 GB VM and minimum hosts: no redundancy 100 GB (3); RAID-1 FTT1 200 GB (3); RAID-5 133 GB (4, all-flash); RAID-1 FTT2 300 GB (5); RAID-6 150 GB (6, all-flash); RAID-1 FTT3 400 GB (7).
+Sizing: count space after copies; 20 VMs of 100 GB need 4 TB with the default plus 20 to 30 percent margin. Unlike a normal array, vSAN shows raw space.
+Demo: create a policy with no data redundancy (tick Enable rules for &quot;vSAN&quot; storage), apply it to App-Web's disk in Edit Settings; the disk becomes one component on host 112.
+Analogy used: an important certificate: one copy at home can be lost, so a second copy is kept at a friend's (replica), and a third friend keeps a small note of who has the copies (witness).
+Next lesson: 86, vSAN VM Storage Policies.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"هارد الـ VM جوه vSAN اسمه إيه؟","options":["LUN","Object","Cluster","Port group"],"answer":1,"why":"ونسخه أو أجزاؤه اسمها Components."},{"q":"الـ Witness فيه إيه؟","options":["نسخة كاملة من البيانات","نص البيانات","ملف صغير من غير بيانات","الـ snapshot"],"answer":2,"why":"شغلته يرجح الأغلبية لو النسختين اتفصلوا."},{"q":"الـ default policy بتاعة vSAN بتعمل إيه؟","options":["نسختين و Witness","نسخة واحدة","3 نسخ","RAID-6"],"answer":0,"why":"FTT 1 مع RAID-1."},{"q":"VM حجمها ⁦50 GB⁩ على الـ default policy. هتاخد كام؟","options":["⁦50 GB⁩","⁦67 GB⁩","⁦150 GB⁩","⁦100 GB⁩"],"answer":3,"why":"نسختين كاملين، يعني الضعف."},{"q":"FTT = 2 معناها؟","options":["نسختين بس","يستحمل وقوع 2 Hosts في نفس الوقت","2 Clusters","هاردين في كل Host"],"answer":1,"why":"ومع RAID-1 بيحتاج 3 نسخ."},{"q":"اخترتي RAID-5 وطلع خطأ على vSAN نوعه Hybrid. ليه؟","options":["الـ license خلصت","HA مقفول","RAID-5 محتاج All-Flash","الـ VM شغالة"],"answer":2,"why":"وكمان محتاج 4 Hosts على الأقل."},{"q":"تعرفي نسخ الـ VM على أنهي Hosts منين؟","options":["Monitor ثم vSAN ثم Virtual Objects","Edit Settings ثم CPU","DRS History","Permissions"],"answer":0,"why":"وبعدها View Placement Details."},{"q":"10 VMs، وكل واحدة ⁦100 GB⁩، بالـ default policy. أقل مساحة خام من غير الاحتياطي؟","options":["⁦1 TB⁩","⁦1.33 TB⁩","⁦3 TB⁩","⁦2 TB⁩"],"answer":3,"why":"⁦1 TB⁩ بيانات في نسختين."},{"q":"أنهي Object بيظهر لما الـ VM تبقى شغالة بس؟","options":["Hard disk","Swap","VM home","Witness"],"answer":1,"why":"بيتمسح لما الـ VM تتقفل."},{"q":"No data redundancy تنفع لإيه؟","options":["database مهمة","الـ vCenter","VM تجارب مش فارقة","ملفات العملاء"],"answer":2,"why":"نسخة واحدة. الـ Host يقع، البيانات مش هترجع."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Create VM Storage Policy","task":"Protect an important VM","steps":[{"name":"Policy structure","ask":"عشان تظهر اختيارات الـ RAID بتاعة vSAN؟","ok":0,"options":[["Enable rules for \"vSAN\" storage","مظبوط. من غيرها مش هتظهر."],["Enable host based rules","دي لحاجات زي التشفير على الـ Host."],["Enable tag based placement rules","دي لاختيار datastore بالـ tag."]]},{"name":"Failures to tolerate","ask":"3 Hosts، و Hybrid. عايزة تستحملي وقوع Host.","ok":1,"options":[["1 failure - RAID-5","محتاج All-Flash و 4 Hosts."],["1 failure - RAID-1 (Mirroring)","مظبوط. نسختين و Witness على الـ 3."],["No data redundancy","نسخة واحدة. الـ Host يقع، البيانات تروح."]]},{"name":"Space","ask":"الـ VM حجمها ⁦100 GB⁩. هتاخد كام؟","ok":2,"options":[["⁦100 GB⁩","دي نسخة واحدة بس."],["⁦133 GB⁩","ده حساب RAID-5."],["⁦200 GB⁩","مظبوط. نسختين كاملين."]]},{"name":"Apply","ask":"عملتي الـ policy. تطبقيها إزاي؟","ok":0,"options":[["VM > Edit Settings > VM storage policy","مظبوط. على كل هارد عايزاه."],["It applies to all VMs automatically","لأ. لازم تختاريها على الـ VM."],["Recreate the datastore","مش محتاجة. بتتغير والـ VM شغالة."]]}],"summary":[["Rules","vSAN storage"],["Failures to tolerate","1, RAID-1"],["Space used","⁦200 GB⁩"],["Applied to","VM hard disk"]],"done":"الـ VM دلوقتي ليها نسختين على 2 Hosts، و Witness على التالت."}</script>
+<script src="app.js?v=e7164e54"></script>
+</body>
+</html>

@@ -511,6 +511,22 @@ function claim(root) {
           : [true, 'أيوه. ظهر vsanDatastore مساحته حوالي 240 جيجا. دلوقتي شغلي HA تاني.']);
 }
 
+/* Lesson 85: does this storage policy fit the cluster, and what does 100 GB cost? */
+function policy(root) {
+  const plans = { none: [3, 100, 0], r1: [3, 200, 1], r5: [4, 133, 1], r12: [5, 300, 2], r6: [6, 150, 2] };
+  picker(root, 'policy', [
+    ['plan', 'الـ policy', [['r1', '1 failure, RAID-1'], ['r5', '1 failure, RAID-5'], ['r12', '2 failures, RAID-1'], ['r6', '2 failures, RAID-6'], ['none', 'No redundancy']]],
+    ['hosts', 'عدد الـ Hosts', [['3', '3'], ['4', '4'], ['5', '5'], ['6', '6']]],
+    ['type', 'نوع vSAN', [['hybrid', 'Hybrid'], ['flash', 'All-Flash']]],
+  ], ({ plan, hosts, type }) => {
+    const [need, size, ftt] = plans[plan];
+    if ((plan === 'r5' || plan === 'r6') && type === 'hybrid') return [false, 'لأ. الاختيار ده محتاج All-Flash.'];
+    if (hosts < need) return [false, `لأ. محتاجة ${need} Hosts على الأقل.`];
+    return ftt ? [true, `ينفع. هتاخد ${size} جيجا، وتستحمل وقوع ${ftt === 1 ? 'Host واحد' : '2 Hosts'}.`]
+      : [false, 'هتاخد 100 جيجا بس، لكن لو الـ Host وقع البيانات تروح. للتجارب بس.'];
+  });
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -547,7 +563,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');
