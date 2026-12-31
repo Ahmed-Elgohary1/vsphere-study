@@ -1,0 +1,12 @@
+[
+ {"q":"Admission Control شغلته إيه؟","options":["بينقل الـ VMs للـ Host الأفضى","بيحجز مساحة ويرفض اللي ياكل منها","بيعمل backup","بيراقب الـ VMware Tools"],"answer":1,"why":"بيضمن إن فيه مكان للـ VMs لو Host وقع. التوزيع ده شغل DRS."},
+ {"q":"أنهي حاجة Admission Control ممكن يمنعها؟","options":["Power Off لـ VM","snapshot","زيادة الـ Memory Reservation لـ VM","تغيير اسم VM"],"answer":2,"why":"بيمنع Power On و Migrate وزيادة الـ Reservation لو هتقلل مساحة الطوارئ."},
+ {"q":"5 Hosts متساويين، ونستحمل وقوع 1. النسبة المحجوزة:","options":["20%","25%","33%","50%"],"answer":0,"why":"1 ÷ 5 = 20%."},
+ {"q":"Cluster فيه 3 Hosts. أقصى رقم في Host failures cluster tolerates:","options":["1","3","4","2"],"answer":3,"why":"عدد الـ Hosts ناقص واحد. لازم يفضل واحد على الأقل يشيل."},
+ {"q":"مقاس الـ Slot في الـ RAM بيتحدد من:","options":["متوسط الـ RAM لكل الـ VMs","أكبر Memory Reservation في الـ VMs الشغالة","حجم الـ RAM في الـ Host","أصغر Reservation"],"answer":1,"why":"الأكبر، وعليه الـ overhead. عشان كده VM واحدة كبيرة بتأثر على الكل."},
+ {"q":"الـ Slot مقاسه 2 GHz و 4 GB. الـ Host فيه 20 GHz و 16 GB. كام Slot؟","options":["10","14","4","5"],"answer":2,"why":"الـ CPU يكفي 10 خانات، والـ RAM تكفي 4. ناخد الأقل."},
+ {"q":"VM شغالة من غير أي Reservation. في حساب النسبة، الـ CPU بتاعها بيتحسب:","options":["32 MHz","صفر","1 GHz","كل الـ CPU بتاعها"],"answer":0,"why":"32 MHz للـ CPU، و 0 MB للـ RAM وعليه الـ overhead."},
+ {"q":"الـ Host اللي متحدد Dedicated failover host:","options":["بياخد أكبر VMs","بيشتغل عليه DRS عادي","لازم يكون الـ Primary","مينفعش تشغلي عليه VM بإيدك"],"answer":3,"why":"بيفضل فاضي للطوارئ: مفيش Power On ولا vMotion عليه."},
+ {"q":"الـ VMs عندك متفاوتة: واحدة حاجزة 64 GB والباقي 1 GB. أنهي policy هتضيع مساحة أكتر؟","options":["Cluster resource percentage","Slot policy من غير Fixed slot size","الاتنين زي بعض","ولا واحدة"],"answer":1,"why":"الـ Slot هيبقى 64 GB، وكل VM صغيرة هتتحسب خانة كاملة."},
+ {"q":"Performance degradation VMs tolerate = 100% معناها:","options":["مفيش تحذير من البطء","الـ VMs هتقف","محجوز 100% من الـ Cluster","HA مقفول"],"answer":0,"why":"قابلة أي بطء. 0% معناها حذريني من أي بطء."}
+]

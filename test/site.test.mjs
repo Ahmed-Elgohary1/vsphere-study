@@ -58,6 +58,13 @@ for (const n of lessons) {
   });
 }
 
+test('sizes keep their order inside Arabic text', () => {
+  for (const n of lessons) {
+    const text = readFileSync(new URL(`docs/${n}.html`, root), 'utf8').replace(/<code>[\s\S]*?<\/code>|<[^>]*>/g, ' ');
+    assert.deepEqual(text.match(/(?<![\w.\u2066])\d+(\.\d+)? ?(GB|MB|MHz|GHz)\b/g), null, `lesson ${n}`);
+  }
+});
+
 test('site assets exist', () => {
   for (const f of ['style.css', 'app.js', '.nojekyll']) assert.ok(existsSync(new URL(`docs/${f}`, root)), f);
 });

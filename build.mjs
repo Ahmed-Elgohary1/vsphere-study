@@ -10,6 +10,10 @@ const videos = course.flatMap((g) => g.videos);
 const hasLesson = (n) => existsSync(here(`lessons/${n}.md`));
 const nameOf = (v) => v.title ?? `محاضرة ${v.n}`;
 
+// "24 GB" and "10 ÷ 2 = 5" would flip inside Arabic text, so they are wrapped in invisible left-to-right marks.
+const ltr = (s) => s.replace(/(?<![\w.])\d+(?:\.\d+)? ?(?:[KMGT]B|[MG]Hz|[MG]bps|ms)\b|\(?\d[\d() −]* ÷ \d+(?: = \d+%?)?/g, '\u2066$&\u2069');
+const ltrText = (html) => html.replace(/<code>[\s\S]*?<\/code>|<[^>]*>|[^<]+/g, (part) => (part[0] === '<' ? part : ltr(part)));
+
 mkdirSync(here('docs/'), { recursive: true });
 
 const page = (title, body, scripts = '') => `<!doctype html>
@@ -57,6 +61,7 @@ for (const v of videos.filter((v) => hasLesson(v.n))) {
   html = html.replace(/<(strong|em)>([^<\u0600-\u06FF]+?)([\s:.]*)<\/\1>/g, '<$1 dir="ltr">$2</$1>$3');
   html = html.replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>');
   html = html.replace(/<p>(<img src="([^"]+)"[^>]*)><\/p>/g, '<a class="shot" href="$2" target="_blank">$1 loading="lazy"></a>');
+  html = ltrText(html);
   const next = videos.find((x) => x.n === v.n + 1);
   const nextHtml = next
     ? hasLesson(next.n)
@@ -75,7 +80,7 @@ ${html}
 <div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
 <a class="btn" id="ask" href="https://claude.ai/new?q=${encodeURIComponent(prompt)}" data-prompt="${esc(prompt)}" target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>`;
   const wizardFile = `lessons/${v.n}.wizard.json`;
-  const json = (id, value) => `<script type="application/json" id="${id}">${JSON.stringify(value).replace(/</g, '\\u003c')}</script>\n`;
+  const json = (id, value) => `<script type="application/json" id="${id}">${ltr(JSON.stringify(value)).replace(/</g, '\\u003c')}</script>\n`;
   writeFileSync(here(`docs/${v.n}.html`), page(`${v.n} - ${nameOf(v)}`, body,
     json('quiz-data', quiz) + (existsSync(here(wizardFile)) ? json('wizard-data', JSON.parse(read(wizardFile))) : '') + '<script src="app.js"></script>'));
 }

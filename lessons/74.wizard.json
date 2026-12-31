@@ -1,0 +1,24 @@
+{
+ "title": "Edit Cluster Settings | Admission Control",
+ "task": "Reconfigure cluster",
+ "steps": [
+  {"name": "Host failures cluster tolerates", "ask": "عايزين نستحمل وقوع Host واحد من الـ 4.", "ok": 1, "options": [
+   ["0", "كده مفيش حجز، ولو Host وقع مفيش ضمان."],
+   ["1", "مظبوط. مساحة Host واحد هتتحجز."],
+   ["4", "مينفعش. الأقصى عدد الـ Hosts ناقص واحد، يعني 3."]]},
+  {"name": "Define host failover capacity by", "ask": "الـ VMs أحجامها مختلفة جدًا، ومش عايزين Host واقف فاضي.", "ok": 0, "options": [
+   ["Cluster resource Percentage", "مظبوط. مش بتتأثر بـ VM واحدة كبيرة."],
+   ["Slot Policy (powered-on VMs)", "أكبر VM هتكبر مقاس الـ Slot على الكل، وهتضيع مساحة."],
+   ["Dedicated failover hosts", "دي هتوقف Host كامل، وهم مش عايزين كده."],
+   ["Disabled", "كده مفيش حجز خالص."]]},
+  {"name": "Reserved failover capacity", "ask": "4 Hosts متساويين ونستحمل 1. النسبة اللي المفروض تتحسب؟", "ok": 2, "options": [
+   ["33%", "دي بتاعة 3 Hosts."],
+   ["50%", "دي لو عايزة تستحملي وقوع 2 من 4."],
+   ["25%", "مظبوط. 1 ÷ 4."]]},
+  {"name": "Override calculated failover capacity", "ask": "ممكن نزود Hosts الشهر الجاي. نكتب النسبة بإيدينا؟", "ok": 1, "options": [
+   ["Checked", "كده هتفضل 25% حتى لو زودتي Hosts، ولازم تفتكري تغيريها."],
+   ["Unchecked", "مظبوط. الـ vCenter هيعيد الحساب لوحده."]]}
+ ],
+ "summary": [["Host failures cluster tolerates", "1"], ["Policy", "Cluster resource Percentage"], ["Reserved", "25% CPU, 25% Memory"], ["Override", "No"]],
+ "done": "لو أي Host وقع، فيه مكان محجوز للـ VMs بتاعته."
+}

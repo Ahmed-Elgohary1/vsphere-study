@@ -9,6 +9,8 @@ const el = (tag, attrs = {}, ...kids) => {
   e.append(...kids);
   return e;
 };
+// Keeps "24 GB" in that order inside Arabic text.
+const gb = (n) => `\u2066${n} GB\u2069`;
 const lesson = document.querySelector('main')?.dataset.lesson;
 
 /* What moves in each migration type */
@@ -148,7 +150,7 @@ function pool(root) {
   const show = () => {
     const { hosts, vm } = pick;
     const total = hosts * 64;
-    const head = `مجموع الـ Cluster: ${total} GB. `;
+    const head = `مجموع الـ Cluster: ${gb(total)}. `;
     const ok = vm <= 64;
     say.className = 'say ' + (ok ? 'right' : 'wrong');
     say.textContent = head + (!ok
@@ -282,6 +284,36 @@ function apd(root) {
   show();
 }
 
+/* Lesson 74: does admission control let one more VM power on? */
+function admit(root) {
+  const total = 48, vm = 4;
+  const pick = { used: '24', keep: '1' };
+  const parts = ['used', 'new', 'free', 'kept'].map((name) => el('i', { class: name }));
+  const bar = el('div', { class: 'capacity', 'aria-hidden': 'true' }, ...parts);
+  const say = el('p', { class: 'say', 'aria-live': 'polite' });
+  const show = () => {
+    const used = Number(pick.used), keep = Number(pick.keep) * 16;
+    const free = total - keep - used, ok = free >= vm;
+    const sizes = ok ? [used, vm, free - vm, keep] : [used, 0, Math.max(free, 0), Math.min(keep, total - used)];
+    parts.forEach((part, i) => { part.style.flexGrow = sizes[i]; part.hidden = !sizes[i]; });
+    const safe = used + vm <= total - 16;
+    say.className = 'say ' + (ok && (keep || safe) ? 'right' : 'wrong');
+    say.textContent = !ok
+      ? `مرفوض. الـ ${gb(keep)} دول محجوزين للطوارئ، والمسموح تستعمليه ${gb(total - keep)}. إنتي عايزة ${gb(used + vm)}.`
+      : keep ? `هتشتغل. بقى مستعمل ${gb(used + vm)} من ${gb(total - keep)} مسموحين، والـ ${gb(keep)} المحجوزين زي ما هم.`
+      : safe ? `هتشتغل، ومحدش بيراجع. بالصدفة لسه فيه مكان لو Host واحد وقع.`
+      : `هتشتغل، بس بخطر. لو Host وقع يفضل ${gb(32)}، وإنتي محتاجة ${gb(used + vm)}. يعني فيه VMs مش هتقوم.`;
+  };
+  for (const [key, title, options] of [
+    ['used', 'المحجوز للـ VMs الشغالة', [['8', gb(8)], ['24', gb(24)], ['36', gb(36)]]],
+    ['keep', 'نستحمل وقوع', [['1', '\u20661 Host\u2069'], ['2', '\u20662 Hosts\u2069'], ['0', 'Disabled']]],
+  ]) root.append(el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map(([value, text]) =>
+    el('label', {}, el('input', { type: 'radio', name: 'admit-' + key, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text)))));
+  root.append(bar, el('p', { class: 'capacity-key' }, ...[['used', 'مستعمل'], ['new', 'الـ VM الجديدة'], ['free', 'فاضي'], ['kept', 'محجوز للطوارئ']].map(([name, text]) =>
+    el('span', {}, el('i', { class: name }), text))), say);
+  show();
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -318,7 +350,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

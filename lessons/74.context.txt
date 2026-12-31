@@ -1,0 +1,8 @@
+Topic: vSphere HA Admission Control (vSphere 7.0).
+Reserves failover capacity and blocks powering on a VM, migrating a VM, or raising a VM's CPU/memory reservation if that would break the reserved capacity. Calculations use reservations of powered-on VMs, not usage.
+Host failures cluster tolerates: maximum is number of hosts minus one.
+Policies: Cluster resource percentage (3 equal hosts tolerating 1 = 33%, 4 hosts = 25%; capacity = (total - reserved) / total, checked separately for CPU and memory; VM without reservation counts as 32 MHz and 0 MB plus overhead); Slot policy (slot = largest CPU reservation and largest memory reservation; one big VM skews it; Fixed slot size possible); Dedicated failover hosts (no power on, no vMotion, not used by DRS); Disabled.
+Performance degradation VMs tolerate: default 100% = no warning, 0% = warn on any degradation; a warning only; needs DRS.
+Demo: Cairo-Cluster, Configure > vSphere Availability > Edit > Admission Control; tours every policy and returns to Cluster resource percentage.
+Analogy used: a manager who always keeps enough empty offices for one whole floor.
+Next lesson: 75, vSphere HA VM Monitoring.

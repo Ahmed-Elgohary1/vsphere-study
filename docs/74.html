@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>74 - vSphere HA Admission Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=rgHoqi6FJCI" target="_blank" rel="noopener">الفيديو على YouTube (20:01)</a></header>
+<main data-lesson="74">
+<p class="num">فيديو 74</p>
+<h1>vSphere HA Admission Control</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">بيمنع إيه؟</a></li><li><a href="#s3">جربي: الـ VM دي هتشتغل؟</a></li><li><a href="#s4">الـ 3 طرق للحجز</a></li><li><a href="#s5">الـ Demo</a></li><li><a href="#s6">جربي بنفسك</a></li><li><a href="#s7">الشروط</a></li><li><a href="#s8">كلمات مهمة</a></li><li><a href="#s9">خلي بالك</a></li><li><a href="#s10">اختبري نفسك</a></li><li><a href="#s11">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>في فيديو 72 الـ Host وقع، و HA قوم الـ VM على Host تاني. بس اسألي نفسك: <strong>لو باقي الـ Hosts كانوا مليانين، كانت هتقوم فين؟</strong></p>
+<p>بمثال المكاتب: عندك 3 أدوار. لو سكنتي موظفين في <strong>كل</strong> المكاتب، ودور اتقفل فجأة، مفيش مكان لحد. المديرة الشاطرة بتقول: &quot;دايمًا نسيب مكاتب فاضية تكفي دور كامل&quot;. ولو حد عايز يتعين والفاضي ده بس اللي باقي، تقول له <strong>لأ</strong>.</p>
+<p>المديرة دي هي <strong dir="ltr">Admission Control</strong>.</p>
+<div class="note key"><b>الدرس كله في جملة</b>
+Admission Control بيحجز مساحة للطوارئ، و<b>بيرفض</b> تشغيل VM جديدة لو هتاكل من المحجوز.</div>
+
+<h2 id="s2">بيمنع إيه؟</h2>
+<p>لو الحركة هتقلل المساحة المحجوزة، بيمنع <strong>3 حاجات</strong>:</p>
+<ol>
+<li><strong dir="ltr">Power On</strong> لـ VM.</li>
+<li><strong dir="ltr">Migrate</strong> لـ VM جوه الـ Cluster.</li>
+<li><strong>زيادة الـ Reservation</strong> بتاع CPU أو RAM لـ VM.</li>
+</ol>
+<p>والرسالة اللي بتظهر غالبًا: <em dir="ltr">Insufficient resources to satisfy configured failover level for vSphere HA</em>.</p>
+<div class="note"><b>الـ Reservation يعني إيه؟</b>
+كمية CPU أو RAM <b>مضمونة</b> للـ VM، محدش ياخدها منها. الحساب هنا بيمشي على الـ Reservation، <b>مش</b> على حجم الـ VM. يعني VM عليها ⁦2 GB⁩ RAM والـ Reservation بتاعها 0، بتتحسب تقريبًا صفر.</div>
+
+<h2 id="s3">جربي: الـ VM دي هتشتغل؟</h2>
+<p>عندك <strong dir="ltr">3 Hosts</strong>، كل واحد <strong dir="ltr">⁦16 GB⁩ RAM</strong>، يعني ⁦48 GB⁩. وعايزة تشغلي VM جديدة محجوز لها <strong dir="ltr">⁦4 GB⁩</strong>.</p>
+<div data-widget="admit"></div>
+
+<h2 id="s4">الـ 3 طرق للحجز</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Cluster resource percentage</th>
+<th>Slot policy</th>
+<th>Dedicated failover hosts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الفكرة</td>
+<td>نسيب <strong>نسبة</strong> فاضية</td>
+<td>نقسم الـ Host <strong>خانات</strong> متساوية</td>
+<td>نسيب <strong>Host كامل</strong> فاضي</td>
+</tr>
+<tr>
+<td>بمثال المكاتب</td>
+<td>تلت المكاتب فاضي</td>
+<td>كل المكاتب مقاس واحد</td>
+<td>دور كامل مقفول للطوارئ</td>
+</tr>
+<tr>
+<td>حلوة في</td>
+<td>أغلب الحالات</td>
+<td>VMs شبه بعض</td>
+<td>لما القواعد عندك تطلب Host احتياطي</td>
+</tr>
+<tr>
+<td>عيبها</td>
+<td>الفاضي ممكن يبقى متفرق</td>
+<td>VM واحدة كبيرة تبوظ الحساب</td>
+<td>Host مدفوع تمنه وواقف</td>
+</tr>
+</tbody></table></div>
+<p>وفيه اختيار رابع: <strong dir="ltr">Disabled</strong>، يعني مفيش حجز خالص.</p>
+<h3>1. النسبة: Cluster resource percentage</h3>
+<p>الـ vCenter بيحسبها لوحده من عدد الـ Hosts:</p>
+<ul>
+<li>3 Hosts متساويين، وعايزة تستحملي وقوع <strong dir="ltr">1</strong>: يحجز <strong dir="ltr">33%</strong>.</li>
+<li>4 Hosts متساويين، وعايزة تستحملي وقوع <strong dir="ltr">1</strong>: يحجز <strong dir="ltr">25%</strong>.</li>
+</ul>
+<p><strong>مثال:</strong> الـ Cluster كله ⁦30 GHz⁩ و ⁦48 GB⁩. الـ VMs الشغالة حاجزة ⁦12 GHz⁩ و ⁦12 GB⁩.</p>
+<ul>
+<li>CPU: <strong dir="ltr">⁦(30 − 12) ÷ 30 = 60%⁩</strong> فاضي.</li>
+<li>RAM: <strong dir="ltr">⁦(48 − 12) ÷ 48 = 75%⁩</strong> فاضي.</li>
+<li>المطلوب 33%. الاتنين أكبر، يبقى <strong>تمام</strong>.</li>
+</ul>
+<p>لو <strong>واحد بس</strong> منهم نزل تحت المطلوب، بيرفض.</p>
+<p>الـ VM اللي من غير Reservation بتتحسب <strong dir="ltr">⁦32 MHz⁩</strong> و <strong dir="ltr">⁦0 MB⁩</strong> (وعليهم الـ overhead).</p>
+<h3>2. الخانات: Slot policy</h3>
+<p>الـ <strong dir="ltr">Slot</strong> خانة واحدة بمقاس <strong>أكبر</strong> Reservation عندك في الـ CPU، و<strong>أكبر</strong> Reservation في الـ RAM.</p>
+<p><strong>مثال:</strong> 3 Hosts، كل واحد ⁦10 GHz⁩ و ⁦16 GB⁩.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>VM</th>
+<th>CPU Reservation</th>
+<th>RAM Reservation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>⁦1 GHz⁩</td>
+<td><strong dir="ltr">⁦2 GB⁩</strong></td>
+</tr>
+<tr>
+<td>B</td>
+<td><strong dir="ltr">⁦2 GHz⁩</strong></td>
+<td>⁦1 GB⁩</td>
+</tr>
+<tr>
+<td>C</td>
+<td>⁦1 GHz⁩</td>
+<td>⁦1 GB⁩</td>
+</tr>
+</tbody></table></div>
+<ol class="flow">
+<li><b>مقاس الـ Slot</b><span>أكبر CPU هو ⁦2 GHz⁩، وأكبر RAM هو ⁦2 GB⁩.</span></li>
+<li><b>الـ Host يشيل كام؟</b><span>الـ CPU يكفي ⁦10 ÷ 2 = 5⁩، والـ RAM تكفي ⁦16 ÷ 2 = 8⁩. ناخد الأقل، يعني 5 slots.</span></li>
+<li><b>لو Host وقع</b><span>يفضل 2 Hosts، يعني 10 slots.</span></li>
+<li><b>النتيجة</b><span>تقدري تشغلي لحد 10 VMs وإنتي مطمنة.</span></li>
+</ol>
+
+<p><strong>المشكلة:</strong> لو زودتي VM واحدة حاجزة ⁦5 GHz⁩، مقاس الـ Slot يبقى ⁦5 GHz⁩، والـ Host يشيل <strong dir="ltr">2</strong> بس بدل 5. VM واحدة بوظت الحساب للكل. الحل: <strong dir="ltr">Fixed slot size</strong> تحددي المقاس بإيدك، أو تستعملي النسبة.</p>
+<p>(سبنا الـ overhead في المثال عشان يبقى أسهل.)</p>
+<h3>3. الـ Host الاحتياطي: Dedicated failover hosts</h3>
+<p>بتختاري Host يفضل فاضي مستني الطوارئ:</p>
+<ul>
+<li>مينفعش تعملي <strong dir="ltr">Power On</strong> عليه.</li>
+<li>مينفعش تنقلي له VM بـ <strong dir="ltr">vMotion</strong>.</li>
+<li>الـ <strong dir="ltr">DRS</strong> مش بيستعمله.</li>
+</ul>
+<p>ولو الـ Host ده نفسه وقع أو مكفاش، HA بيحاول يقوم الـ VMs على الباقيين.</p>
+<h2 id="s5">الـ Demo</h2>
+<p>دوسي على أي صورة تكبر.</p>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=rgHoqi6FJCI&t=240s" target="_blank" rel="noopener">▶ 4:00</a> من <strong dir="ltr">Configure</strong> ثم <strong dir="ltr">vSphere Availability</strong> ثم <strong dir="ltr">EDIT</strong>، تاب <strong dir="ltr">Admission Control</strong>.</p>
+<a class="shot" href="img/74/01-tab.webp" target="_blank"><img src="img/74/01-tab.webp" alt="تاب Admission Control وفيه Host failures cluster tolerates" loading="lazy"></a>
+<p><strong dir="ltr">Host failures cluster tolerates</strong> معناها: عايزة تستحملي وقوع كام Host؟ أقصى رقم هو عدد الـ Hosts <strong>ناقص واحد</strong>. يعني في 3 Hosts، الأقصى 2.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=rgHoqi6FJCI&t=280s" target="_blank" rel="noopener">▶ 4:40</a> قايمة <strong dir="ltr">Define host failover capacity by</strong> فيها الـ 4 اختيارات.</p>
+<a class="shot" href="img/74/02-policies.webp" target="_blank"><img src="img/74/02-policies.webp" alt="القايمة وفيها Disabled و Slot Policy و Percentage و Dedicated" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=rgHoqi6FJCI&t=300s" target="_blank" rel="noopener">▶ 5:00</a> <strong dir="ltr">Cluster resource Percentage</strong>. النسبة بتتحسب لوحدها. لو علمتي على <strong dir="ltr">Override calculated failover capacity</strong>، تكتبيها بإيدك.</p>
+<a class="shot" href="img/74/03-percentage.webp" target="_blank"><img src="img/74/03-percentage.webp" alt="Override و Performance degradation" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=rgHoqi6FJCI&t=480s" target="_blank" rel="noopener">▶ 8:00</a> بيفتح إعدادات <code>CentOS</code> ويوري الـ <strong dir="ltr">Reservation</strong>: صفر، وهي عليها ⁦2 GB⁩ RAM.</p>
+<a class="shot" href="img/74/04-reservation.webp" target="_blank"><img src="img/74/04-reservation.webp" alt="خانة Reservation في إعدادات الـ VM" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=rgHoqi6FJCI&t=740s" target="_blank" rel="noopener">▶ 12:20</a> <strong dir="ltr">Slot Policy</strong>: يا إما الـ vCenter يحسب المقاس من أكبر Reservation، يا إما <strong dir="ltr">Fixed slot size</strong> بإيدك.</p>
+<a class="shot" href="img/74/05-slot.webp" target="_blank"><img src="img/74/05-slot.webp" alt="Cover all powered-on virtual machines و Fixed slot size" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=rgHoqi6FJCI&t=940s" target="_blank" rel="noopener">▶ 15:40</a> <strong dir="ltr">Dedicated failover hosts</strong>: قايمة فاضية وزرار <strong dir="ltr">Add</strong>.</p>
+<a class="shot" href="img/74/06-dedicated.webp" target="_blank"><img src="img/74/06-dedicated.webp" alt="قايمة Failover Hosts وزرار Add" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=rgHoqi6FJCI&t=960s" target="_blank" rel="noopener">▶ 16:00</a> بيفتح نافذة الاختيار يوريها، وبعدها بيرجع لـ <strong dir="ltr">Cluster resource Percentage</strong>.</p>
+<a class="shot" href="img/74/07-add.webp" target="_blank"><img src="img/74/07-add.webp" alt="نافذة Add Failover Host" loading="lazy"></a>
+</li>
+</ol>
+<h3>خانة Performance degradation VMs tolerate</h3>
+<p>بعد ما الـ Host يقع، الـ VMs هتتزاحم على اللي باقي وممكن تبطأ. الخانة دي بتسأل: <strong>تقبلي بطء لحد كام؟</strong></p>
+<ul>
+<li><strong dir="ltr">100%</strong>: اقبلي أي بطء، ومتحذرنيش. ده الـ default.</li>
+<li><strong dir="ltr">0%</strong>: حذريني لو فيه احتمال أي بطء.</li>
+</ul>
+<p>دي <strong>تحذير بس</strong>، مش بتمنع حاجة. وحسب توثيق VMware محتاجة <strong dir="ltr">DRS</strong> يكون شغال.</p>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح. الأمثلة بالأرقام من عندنا للتوضيح. الدرس ده مكتوب من شاشات الفيديو وتوثيق VMware، فممكن المهندس يكون قال تفاصيل زيادة بصوته. اسمعي الفيديو كمان.</p>
+
+<h2 id="s6">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> Cluster فيه 4 Hosts متساويين، والـ VMs أحجامها مختلفة جدًا. لازم يستحمل وقوع Host واحد.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s7">الشروط</h2>
+<ul>
+<li><strong dir="ltr">vSphere HA</strong> شغال على الـ Cluster.</li>
+<li><strong>Hosts متقاربين في الحجم</strong> أحسن. لو واحد أكبر بكتير، لازم الحجز يكفيه هو.</li>
+<li>تراجعي الإعداد لما تزودي أو تشيلي Hosts، خصوصًا لو كاتبة النسبة بإيدك.</li>
+</ul>
+<h2 id="s8">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Admission Control</strong></td>
+<td>بيرفض أي حاجة تاكل من مساحة الطوارئ</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Failover capacity</strong></td>
+<td>المساحة المحجوزة للطوارئ</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Host failures cluster tolerates</strong></td>
+<td>نستحمل وقوع كام Host</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Reservation</strong></td>
+<td>موارد مضمونة للـ VM</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Slot</strong></td>
+<td>خانة بمقاس أكبر Reservation</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Override</strong></td>
+<td>تكتبي النسبة بإيدك</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Failover Host</strong></td>
+<td>Host فاضي للطوارئ بس</td>
+</tr>
+</tbody></table></div>
+<h2 id="s9">خلي بالك</h2>
+<ul>
+<li><strong>الحساب على الـ Reservation، مش الاستهلاك.</strong> ممكن الـ Hosts فاضيين والـ Power On يترفض، والعكس.</li>
+<li><strong>الحساب على الـ VMs الشغالة بس.</strong> المقفولة مش محسوبة.</li>
+<li><strong dir="ltr">Disabled</strong> معناها HA لسه شغال، بس <strong>مفيش ضمان</strong> إن فيه مكان وقت العطل.</li>
+<li><strong>متقفليهوش عشان VM مش راضية تشتغل.</strong> الأول شوفي الـ Reservations العالية.</li>
+<li><strong dir="ltr">Slot policy</strong> بتتأثر بـ VM واحدة كبيرة. <strong>النسبة</strong> لأ.</li>
+</ul>
+<h2 id="s10">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s11">مراجعة ليلة الامتحان</h2>
+<ol>
+<li><strong dir="ltr">Admission Control</strong> بيحجز مساحة للطوارئ، وبيمنع <strong dir="ltr">Power On</strong> و <strong dir="ltr">Migrate</strong> و <strong>زيادة Reservation</strong>.</li>
+<li>الطرق: <strong dir="ltr">Percentage</strong> و <strong dir="ltr">Slot policy</strong> و <strong dir="ltr">Dedicated failover hosts</strong>، وفيه <strong dir="ltr">Disabled</strong>.</li>
+<li>النسبة لـ Hosts متساويين: <strong>1 ÷ عدد الـ Hosts</strong> لكل Host عايزة تستحمليه.</li>
+<li>الـ <strong dir="ltr">Slot</strong> = أكبر CPU Reservation وأكبر RAM Reservation. والـ default للـ CPU <strong dir="ltr">⁦32 MHz⁩</strong>.</li>
+<li>الـ <strong dir="ltr">Failover Host</strong> مفيش عليه Power On ولا vMotion ولا DRS.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: vSphere HA VM Monitoring (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2074%3A%20vSphere%20HA%20Admission%20Control.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F74.html%0ATopic%3A%20vSphere%20HA%20Admission%20Control%20(vSphere%207.0).%0AReserves%20failover%20capacity%20and%20blocks%20powering%20on%20a%20VM%2C%20migrating%20a%20VM%2C%20or%20raising%20a%20VM's%20CPU%2Fmemory%20reservation%20if%20that%20would%20break%20the%20reserved%20capacity.%20Calculations%20use%20reservations%20of%20powered-on%20VMs%2C%20not%20usage.%0AHost%20failures%20cluster%20tolerates%3A%20maximum%20is%20number%20of%20hosts%20minus%20one.%0APolicies%3A%20Cluster%20resource%20percentage%20(3%20equal%20hosts%20tolerating%201%20%3D%2033%25%2C%204%20hosts%20%3D%2025%25%3B%20capacity%20%3D%20(total%20-%20reserved)%20%2F%20total%2C%20checked%20separately%20for%20CPU%20and%20memory%3B%20VM%20without%20reservation%20counts%20as%2032%20MHz%20and%200%20MB%20plus%20overhead)%3B%20Slot%20policy%20(slot%20%3D%20largest%20CPU%20reservation%20and%20largest%20memory%20reservation%3B%20one%20big%20VM%20skews%20it%3B%20Fixed%20slot%20size%20possible)%3B%20Dedicated%20failover%20hosts%20(no%20power%20on%2C%20no%20vMotion%2C%20not%20used%20by%20DRS)%3B%20Disabled.%0APerformance%20degradation%20VMs%20tolerate%3A%20default%20100%25%20%3D%20no%20warning%2C%200%25%20%3D%20warn%20on%20any%20degradation%3B%20a%20warning%20only%3B%20needs%20DRS.%0ADemo%3A%20Cairo-Cluster%2C%20Configure%20%3E%20vSphere%20Availability%20%3E%20Edit%20%3E%20Admission%20Control%3B%20tours%20every%20policy%20and%20returns%20to%20Cluster%20resource%20percentage.%0AAnalogy%20used%3A%20a%20manager%20who%20always%20keeps%20enough%20empty%20offices%20for%20one%20whole%20floor.%0ANext%20lesson%3A%2075%2C%20vSphere%20HA%20VM%20Monitoring.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 74: vSphere HA Admission Control.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/74.html
+Topic: vSphere HA Admission Control (vSphere 7.0).
+Reserves failover capacity and blocks powering on a VM, migrating a VM, or raising a VM's CPU/memory reservation if that would break the reserved capacity. Calculations use reservations of powered-on VMs, not usage.
+Host failures cluster tolerates: maximum is number of hosts minus one.
+Policies: Cluster resource percentage (3 equal hosts tolerating 1 = 33%, 4 hosts = 25%; capacity = (total - reserved) / total, checked separately for CPU and memory; VM without reservation counts as 32 MHz and 0 MB plus overhead); Slot policy (slot = largest CPU reservation and largest memory reservation; one big VM skews it; Fixed slot size possible); Dedicated failover hosts (no power on, no vMotion, not used by DRS); Disabled.
+Performance degradation VMs tolerate: default 100% = no warning, 0% = warn on any degradation; a warning only; needs DRS.
+Demo: Cairo-Cluster, Configure &gt; vSphere Availability &gt; Edit &gt; Admission Control; tours every policy and returns to Cluster resource percentage.
+Analogy used: a manager who always keeps enough empty offices for one whole floor.
+Next lesson: 75, vSphere HA VM Monitoring.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"Admission Control شغلته إيه؟","options":["بينقل الـ VMs للـ Host الأفضى","بيحجز مساحة ويرفض اللي ياكل منها","بيعمل backup","بيراقب الـ VMware Tools"],"answer":1,"why":"بيضمن إن فيه مكان للـ VMs لو Host وقع. التوزيع ده شغل DRS."},{"q":"أنهي حاجة Admission Control ممكن يمنعها؟","options":["Power Off لـ VM","snapshot","زيادة الـ Memory Reservation لـ VM","تغيير اسم VM"],"answer":2,"why":"بيمنع Power On و Migrate وزيادة الـ Reservation لو هتقلل مساحة الطوارئ."},{"q":"5 Hosts متساويين، ونستحمل وقوع 1. النسبة المحجوزة:","options":["20%","25%","33%","50%"],"answer":0,"why":"⁦1 ÷ 5 = 20%⁩."},{"q":"Cluster فيه 3 Hosts. أقصى رقم في Host failures cluster tolerates:","options":["1","3","4","2"],"answer":3,"why":"عدد الـ Hosts ناقص واحد. لازم يفضل واحد على الأقل يشيل."},{"q":"مقاس الـ Slot في الـ RAM بيتحدد من:","options":["متوسط الـ RAM لكل الـ VMs","أكبر Memory Reservation في الـ VMs الشغالة","حجم الـ RAM في الـ Host","أصغر Reservation"],"answer":1,"why":"الأكبر، وعليه الـ overhead. عشان كده VM واحدة كبيرة بتأثر على الكل."},{"q":"الـ Slot مقاسه ⁦2 GHz⁩ و ⁦4 GB⁩. الـ Host فيه ⁦20 GHz⁩ و ⁦16 GB⁩. كام Slot؟","options":["10","14","4","5"],"answer":2,"why":"الـ CPU يكفي 10 خانات، والـ RAM تكفي 4. ناخد الأقل."},{"q":"VM شغالة من غير أي Reservation. في حساب النسبة، الـ CPU بتاعها بيتحسب:","options":["⁦32 MHz⁩","صفر","⁦1 GHz⁩","كل الـ CPU بتاعها"],"answer":0,"why":"⁦32 MHz⁩ للـ CPU، و ⁦0 MB⁩ للـ RAM وعليه الـ overhead."},{"q":"الـ Host اللي متحدد Dedicated failover host:","options":["بياخد أكبر VMs","بيشتغل عليه DRS عادي","لازم يكون الـ Primary","مينفعش تشغلي عليه VM بإيدك"],"answer":3,"why":"بيفضل فاضي للطوارئ: مفيش Power On ولا vMotion عليه."},{"q":"الـ VMs عندك متفاوتة: واحدة حاجزة ⁦64 GB⁩ والباقي ⁦1 GB⁩. أنهي policy هتضيع مساحة أكتر؟","options":["Cluster resource percentage","Slot policy من غير Fixed slot size","الاتنين زي بعض","ولا واحدة"],"answer":1,"why":"الـ Slot هيبقى ⁦64 GB⁩، وكل VM صغيرة هتتحسب خانة كاملة."},{"q":"Performance degradation VMs tolerate = 100% معناها:","options":["مفيش تحذير من البطء","الـ VMs هتقف","محجوز 100% من الـ Cluster","HA مقفول"],"answer":0,"why":"قابلة أي بطء. 0% معناها حذريني من أي بطء."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Edit Cluster Settings | Admission Control","task":"Reconfigure cluster","steps":[{"name":"Host failures cluster tolerates","ask":"عايزين نستحمل وقوع Host واحد من الـ 4.","ok":1,"options":[["0","كده مفيش حجز، ولو Host وقع مفيش ضمان."],["1","مظبوط. مساحة Host واحد هتتحجز."],["4","مينفعش. الأقصى عدد الـ Hosts ناقص واحد، يعني 3."]]},{"name":"Define host failover capacity by","ask":"الـ VMs أحجامها مختلفة جدًا، ومش عايزين Host واقف فاضي.","ok":0,"options":[["Cluster resource Percentage","مظبوط. مش بتتأثر بـ VM واحدة كبيرة."],["Slot Policy (powered-on VMs)","أكبر VM هتكبر مقاس الـ Slot على الكل، وهتضيع مساحة."],["Dedicated failover hosts","دي هتوقف Host كامل، وهم مش عايزين كده."],["Disabled","كده مفيش حجز خالص."]]},{"name":"Reserved failover capacity","ask":"4 Hosts متساويين ونستحمل 1. النسبة اللي المفروض تتحسب؟","ok":2,"options":[["33%","دي بتاعة 3 Hosts."],["50%","دي لو عايزة تستحملي وقوع 2 من 4."],["25%","مظبوط. ⁦1 ÷ 4⁩."]]},{"name":"Override calculated failover capacity","ask":"ممكن نزود Hosts الشهر الجاي. نكتب النسبة بإيدينا؟","ok":1,"options":[["Checked","كده هتفضل 25% حتى لو زودتي Hosts، ولازم تفتكري تغيريها."],["Unchecked","مظبوط. الـ vCenter هيعيد الحساب لوحده."]]}],"summary":[["Host failures cluster tolerates","1"],["Policy","Cluster resource Percentage"],["Reserved","25% CPU, 25% Memory"],["Override","No"]],"done":"لو أي Host وقع، فيه مكان محجوز للـ VMs بتاعته."}</script>
+<script src="app.js"></script>
+</body>
+</html>

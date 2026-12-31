@@ -161,3 +161,15 @@ fieldset button.wrong { border-color: var(--wrong); background: var(--wrong-bg);
   .group .state { grid-column: 2; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .chip { transition: none; } }
+
+/* Lesson 74 capacity bar */
+.capacity { display: flex; height: 2.4rem; margin-block: 1rem .5rem; border: 2px solid var(--line); border-radius: .6rem; overflow: hidden; }
+.capacity i { flex: 0 1 0; transition: flex-grow .25s; }
+.capacity i[hidden] { display: none; }
+.capacity-key { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .9rem; color: var(--soft); }
+.capacity-key i { display: inline-block; width: .9rem; height: .9rem; margin-inline-end: .35rem; border: 1px solid var(--line); border-radius: .2rem; vertical-align: middle; }
+.capacity .used, .capacity-key .used { background: var(--compute); }
+.capacity .new, .capacity-key .new { background: var(--accent); }
+.capacity .free, .capacity-key .free { background: var(--card); }
+.capacity .kept, .capacity-key .kept { background: repeating-linear-gradient(45deg, var(--storage) 0 5px, var(--storage-bg) 5px 11px); }
+@media (prefers-reduced-motion: reduce) { .capacity i { transition: none; } }
