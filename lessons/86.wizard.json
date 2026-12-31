@@ -1,0 +1,97 @@
+{
+ "title": "Create VM Storage Policy",
+ "task": "Build a RAID 10 policy",
+ "steps": [
+  {
+   "name": "Failures to tolerate",
+   "ask": "أول نص في RAID 10: النسخ.",
+   "ok": 0,
+   "options": [
+    [
+     "1 failure - RAID-1 (Mirroring)",
+     "مظبوط. دي النسختين."
+    ],
+    [
+     "1 failure - RAID-5",
+     "محتاج All-Flash و 4 Hosts، ومش ده RAID 10."
+    ],
+    [
+     "No data redundancy",
+     "كده مفيش نسخ خالص."
+    ]
+   ]
+  },
+  {
+   "name": "Disk stripes per object",
+   "ask": "تاني نص: القسمة على الهاردات.",
+   "ok": 1,
+   "options": [
+    [
+     "1",
+     "يعني من غير قسمة. ده RAID 1 بس."
+    ],
+    [
+     "2",
+     "مظبوط. كل نسخة هتتقسم على هاردين."
+    ],
+    [
+     "0",
+     "أقل رقم 1."
+    ]
+   ]
+  },
+  {
+   "name": "Object space reservation",
+   "ask": "مش عايزة تحجزي مساحة من الأول.",
+   "ok": 2,
+   "options": [
+    [
+     "Thick provisioning",
+     "هيحجز 200 جيجا لـ VM حجمها 100."
+    ],
+    [
+     "50% reservation",
+     "هيحجز 100 جيجا."
+    ],
+    [
+     "Thin provisioning",
+     "مظبوط. بياخد على قد الاستعمال."
+    ]
+   ]
+  },
+  {
+   "name": "Force provisioning",
+   "ask": "تشغليه؟",
+   "ok": 0,
+   "options": [
+    [
+     "Off",
+     "مظبوط. لو الـ policy مش متحققة، تعرفي من الأول."
+    ],
+    [
+     "On",
+     "ممكن الـ VM تتعمل من غير الحماية اللي طلبتيها."
+    ]
+   ]
+  }
+ ],
+ "summary": [
+  [
+   "Failures to tolerate",
+   "1, RAID-1"
+  ],
+  [
+   "Disk stripes",
+   "2"
+  ],
+  [
+   "Reservation",
+   "Thin"
+  ],
+  [
+   "Force provisioning",
+   "Off"
+  ]
+ ],
+ "done": "دي RAID 10: نسختين، وكل نسخة متقسمة على هاردين."
+}

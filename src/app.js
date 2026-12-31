@@ -527,6 +527,21 @@ function policy(root) {
   });
 }
 
+/* Lesson 86: how many lost disks does each RAID type survive? */
+function raid(root) {
+  const why = {
+    r0: ['البيانات راحت. مفيش نسخة ولا Parity.', 'البيانات راحت. مفيش نسخة ولا Parity.'],
+    r1: ['عايشة. النسخة التانية كاملة.', 'النسختين راحوا. البيانات راحت.'],
+    r10: ['عايشة. الجزء ده ليه نسخة.', 'على حسب الحظ: لو الاتنين نسخ لنفس الجزء، البيانات تروح. متعتمديش عليه.'],
+    r5: ['عايشة. الـ Parity بترجع الجزء الضايع.', 'راحت. Parity واحدة ترجع جزء واحد بس.'],
+    r6: ['عايشة. ولسه تستحمل هارد كمان.', 'عايشة. عندك 2 Parity.'],
+  };
+  picker(root, 'raid', [
+    ['type', 'النوع', [['r0', 'RAID 0'], ['r1', 'RAID 1'], ['r10', 'RAID 10'], ['r5', 'RAID 5'], ['r6', 'RAID 6']]],
+    ['lost', 'كام هارد وقع؟', [['1', 'واحد'], ['2', 'اتنين في نفس الوقت']]],
+  ], ({ type, lost }) => [type === 'r6' || (type !== 'r0' && lost === '1'), why[type][lost - 1]]);
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -563,7 +578,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

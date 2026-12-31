@@ -1,0 +1,10 @@
+Topic: vSAN VM storage policies in detail: RAID types, host requirements, advanced rules, capacity (vSphere 7.0).
+RAID 0 striping (fast, no protection). RAID 1 mirroring (200% space). RAID 10 mirrored stripes (best performance, 200%). RAID 5 one parity (tolerates 1, slower writes). RAID 6 two parities (tolerates 2, slowest writes).
+Minimum hosts: RAID-1 FTT1 3 (the slide says 2, which is only the special 2-node design with an outside witness), RAID-5 FTT1 4, RAID-1 FTT2 5, RAID-6 FTT2 6, RAID-1 FTT3 7. RAID-1 formula: 2 x FTT + 1. RAID 5/6 need all-flash and vSAN Advanced edition or higher.
+Default vSAN policy: mirroring, cannot be deleted, can be modified.
+Storage rules tab: encryption, space efficiency, storage tier (they select a matching datastore, they do not turn the feature on).
+Advanced rules: disk stripes per object (1 to 12), IOPS limit (0 = none), object space reservation (thin 0, 25% 50 GB, 50% 100 GB, 75% 150 GB, thick 200 GB for a 100 GB VM on RAID-1), flash read cache reservation (hybrid only), disable object checksum, force provisioning.
+RAID 10 is made with RAID-1 plus 2 or more stripes.
+Capacity: Monitor > vSAN > Capacity. What if analysis: 232.47 GB free is 116.23 GB with the default policy. Oversubscription in the demo: 49.33 GB of 239.98 GB, 0.21x.
+Analogy used: keeping the numbers 5 and 3 with friends: one number each (RAID 0), both numbers each (RAID 1), a third friend keeps the sum 8 so a lost number can be computed (parity, RAID 5).
+Next lesson: 87, vSAN Fault Domains.

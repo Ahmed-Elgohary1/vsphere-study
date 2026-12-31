@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>86 - vSAN VM Storage Policies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=jRNJxdpl3qs" target="_blank" rel="noopener">الفيديو على YouTube (27:41)</a></header>
+<main data-lesson="86">
+<p class="num">فيديو 86</p>
+<h1>vSAN VM Storage Policies</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">أنواع الـ RAID</a></li><li><a href="#s3">كل نوع محتاج كام Host؟</a></li><li><a href="#s4">الـ Default Policy</a></li><li><a href="#s5">باقي اختيارات الـ Policy</a></li><li><a href="#s6">فاضل مساحة قد إيه فعلًا؟</a></li><li><a href="#s7">جربي: هارد وقع، البيانات عايشة؟</a></li><li><a href="#s8">جربي بنفسك</a></li><li><a href="#s9">الشروط</a></li><li><a href="#s10">كلمات مهمة</a></li><li><a href="#s11">خلي بالك</a></li><li><a href="#s12">اختبري نفسك</a></li><li><a href="#s13">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>عندك رقمين مهمين: <strong dir="ltr">5</strong> و <strong dir="ltr">3</strong>. عايزة تحفظيهم عند صحابك، ومحدش يضيع منك.</p>
+<p><strong>كل صاحبة معاها رقم.</strong> سريعة، ومفيش ورق زيادة. بس لو واحدة ضيعت ورقتها، الرقم راح.</p>
+<svg class="draw" viewBox="0 0 360 112" role="img" aria-label="كل صاحبة معاها رقم واحد، واللي ضاع راح"><g class="who compute"><circle cx="280" cy="7" r="7.5"/><path d="M269 40v-11a11 11 0 0 1 22 0v11z"/></g><text x="280" y="84" class="b">5</text><text x="280" y="104" class="s">صاحبة</text><g class="who compute"><circle cx="150" cy="7" r="7.5"/><path d="M139 40v-11a11 11 0 0 1 22 0v11z"/></g><text x="150" y="84" class="b">3</text><text x="150" y="104" class="s">صاحبة تانية</text><g class="no"><circle cx="188" cy="80" r="10"/><path d="M184 76l8 8m0-8l-8 8"/></g><text x="70" y="60" class="bad">الـ 3 راح</text></svg>
+
+<p><strong>كل صاحبة معاها الرقمين.</strong> واحدة ضيعت؟ التانية معاها كله. بس كتبتي ضعف الورق.</p>
+<svg class="draw" viewBox="0 0 360 112" role="img" aria-label="كل صاحبة معاها الرقمين، والتانية تكفي"><g class="who compute"><circle cx="280" cy="7" r="7.5"/><path d="M269 40v-11a11 11 0 0 1 22 0v11z"/></g><text x="280" y="84" class="b">5 و 3</text><text x="280" y="104" class="s">صاحبة</text><g class="who compute"><circle cx="150" cy="7" r="7.5"/><path d="M139 40v-11a11 11 0 0 1 22 0v11z"/></g><text x="150" y="84" class="b">5 و 3</text><text x="150" y="104" class="s">صاحبة تانية</text><g class="no"><circle cx="196" cy="80" r="10"/><path d="M192 76l8 8m0-8l-8 8"/></g><g class="yes"><circle cx="326" cy="80" r="10"/><path d="M321 80l4 4l6-7"/></g><text x="70" y="60" class="compute">كله موجود</text></svg>
+
+<p><strong>الحل الذكي:</strong> صاحبة تالتة معاها <strong>المجموع</strong>، 8. الـ 3 ضاع؟ 8 ناقص 5 يبقى 3. رجع!</p>
+<svg class="draw" viewBox="0 0 360 140" role="img" aria-label="التالتة معاها المجموع وبيرجع الرقم الضايع"><g class="who compute"><circle cx="300" cy="7" r="7.5"/><path d="M289 40v-11a11 11 0 0 1 22 0v11z"/></g><text x="300" y="84" class="b">5</text><text x="300" y="104" class="s">صاحبة</text><g class="who compute"><circle cx="180" cy="7" r="7.5"/><path d="M169 40v-11a11 11 0 0 1 22 0v11z"/></g><text x="180" y="84" class="b">3</text><text x="180" y="104" class="s">صاحبة تانية</text><g class="who compute"><circle cx="60" cy="7" r="7.5"/><path d="M49 40v-11a11 11 0 0 1 22 0v11z"/></g><text x="60" y="84" class="b">8</text><text x="60" y="104" class="s">معاها المجموع</text><g class="no"><circle cx="214" cy="80" r="10"/><path d="M210 76l8 8m0-8l-8 8"/></g><text x="180" y="130" class="compute">8 ناقص 5 يبقى 3</text></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>كل واحدة معاها رقم</td>
+<td><strong dir="ltr">RAID 0</strong> (Striping)</td>
+</tr>
+<tr>
+<td>كل واحدة معاها الرقمين</td>
+<td><strong dir="ltr">RAID 1</strong> (Mirroring)</td>
+</tr>
+<tr>
+<td>المجموع</td>
+<td><strong dir="ltr">Parity</strong></td>
+</tr>
+<tr>
+<td>رقمين ومعاهم المجموع</td>
+<td><strong dir="ltr">RAID 5</strong></td>
+</tr>
+<tr>
+<td>رقمين ومعاهم حسبتين مختلفتين</td>
+<td><strong dir="ltr">RAID 6</strong></td>
+</tr>
+</tbody></table></div>
+<div class="note key"><b>الدرس كله في جملة</b>
+كل نوع RAID بيختار بين 3 حاجات: <b>السرعة، والأمان، والمساحة</b>. وإنتي بتختاري لكل VM من الـ <b>Storage Policy</b>.</div>
+
+<h2 id="s2">أنواع الـ RAID</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=jRNJxdpl3qs&t=112s" target="_blank" rel="noopener">▶ 1:52</a> الخمس أنواع اللي في الدرس:</p>
+<a class="shot" href="img/86/01-types.webp" target="_blank"><img src="img/86/01-types.webp" alt="أنواع الـ RAID في vSAN" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>بيعمل إيه</th>
+<th>بيستحمل ضياع</th>
+<th>العيب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">RAID 0</strong></td>
+<td>يقسم البيانات على الهاردات</td>
+<td>ولا هارد</td>
+<td>هارد يروح، كله يروح</td>
+</tr>
+<tr>
+<td><strong dir="ltr">RAID 1</strong></td>
+<td>نسخة كاملة</td>
+<td>1</td>
+<td>ضعف المساحة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">RAID 10</strong></td>
+<td>يقسم، وكل جزء ليه نسخة</td>
+<td>1 أكيد</td>
+<td>ضعف المساحة وغالي</td>
+</tr>
+<tr>
+<td><strong dir="ltr">RAID 5</strong></td>
+<td>يقسم ومعاه Parity واحدة</td>
+<td>1</td>
+<td>الكتابة أبطأ</td>
+</tr>
+<tr>
+<td><strong dir="ltr">RAID 6</strong></td>
+<td>يقسم ومعاه 2 Parity</td>
+<td>2</td>
+<td>الكتابة أبطأ من الكل</td>
+</tr>
+</tbody></table></div>
+<p><strong>ليه الكتابة أبطأ في 5 و 6؟</strong> زي المثال: كل ما رقم يتغير، لازم تحسبي المجموع من جديد وتكتبيه. في RAID 6 بتحسبي حسبتين.</p>
+<h2 id="s3">كل نوع محتاج كام Host؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=jRNJxdpl3qs&t=360s" target="_blank" rel="noopener">▶ 6:00</a> الجدول ده مهم جدًا للامتحان:</p>
+<a class="shot" href="img/86/02-hosts.webp" target="_blank"><img src="img/86/02-hosts.webp" alt="عدد الـ Hosts لكل نوع" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>FTT</th>
+<th>أقل عدد Hosts</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">RAID-1</strong> (الـ default)</td>
+<td>1</td>
+<td>3 (في الـ slide مكتوب 2)</td>
+</tr>
+<tr>
+<td><strong dir="ltr">RAID-5</strong></td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td><strong dir="ltr">RAID-1</strong></td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td><strong dir="ltr">RAID-6</strong></td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr>
+<td><strong dir="ltr">RAID-1</strong></td>
+<td>3</td>
+<td>7</td>
+</tr>
+</tbody></table></div>
+<div class="note"><b>2 ولا 3؟</b>
+النسختين نفسهم محتاجين 2 Hosts. بس لازم <b>Witness</b> في مكان تالت (درس 85). فالـ Cluster العادي محتاج <b>3</b>. الـ 2 بس بتنفع في تصميم خاص اسمه <bdi dir="ltr">2-node</bdi>، والـ Witness فيه بيبقى بره الـ Cluster.</div>
+
+<p><strong>طريقة حفظ RAID-1:</strong> اضربي الـ FTT في 2 وزودي 1. يعني FTT 2 يبقى 5، و FTT 3 يبقى 7.</p>
+<h3>3 ملاحظات</h3>
+<a class="shot" href="img/86/03-notes.webp" target="_blank"><img src="img/86/03-notes.webp" alt="ملاحظات على RAID 5 و 6" loading="lazy"></a>
+<ol>
+<li><strong dir="ltr">FTT = 0</strong> ممكن تخسري بيانات الـ VM لو حصل عطل.</li>
+<li><strong>RAID 5 و 6</strong> محتاجين <strong dir="ltr">All-Flash</strong>.</li>
+<li><strong>RAID 5 و 6</strong> محتاجين رخصة <strong dir="ltr">vSAN Advanced</strong> أو أعلى.</li>
+</ol>
+<h2 id="s4">الـ Default Policy</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=jRNJxdpl3qs&t=645s" target="_blank" rel="noopener">▶ 10:45</a> اسمها <strong dir="ltr">vSAN Default Storage Policy</strong>:</p>
+<ul>
+<li>بتستعمل <strong dir="ltr">Mirroring</strong>، يعني RAID-1.</li>
+<li><strong>ماينفعش</strong> تتمسح.</li>
+<li><strong>ينفع</strong> تتعدل. بس الأحسن تعملي واحدة جديدة وتسيبيها زي ما هي.</li>
+</ul>
+<p>VM مختارتيش ليها policy؟ بتاخد الـ policy بتاعة الـ datastore، وهي دي في العادي.</p>
+<h2 id="s5">باقي اختيارات الـ Policy</h2>
+<p>في درس 85 شفنا تاب <strong dir="ltr">Availability</strong>. باقي تابين مهمين.</p>
+<h3>Storage rules</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=jRNJxdpl3qs&t=785s" target="_blank" rel="noopener">▶ 13:05</a> هنا بتطلبي مواصفات في الـ vSAN نفسه:</p>
+<a class="shot" href="img/86/04-storage-rules.webp" target="_blank"><img src="img/86/04-storage-rules.webp" alt="تاب Storage rules" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>يعني إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Encryption services</strong></td>
+<td>البيانات متشفرة على الهارد ولا لأ</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Space efficiency</strong></td>
+<td>ضغط، وحذف المتكرر</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Storage tier</strong></td>
+<td>All flash ولا Hybrid</td>
+</tr>
+</tbody></table></div>
+<p>سيبيها <strong dir="ltr">No preference</strong> لو مش فارقة. الاختيار هنا <strong>مش بيشغل</strong> الخاصية. هو بس بيقول: &quot;عايزة datastore فيه الخاصية دي&quot;.</p>
+<h3>Advanced Policy Rules</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=jRNJxdpl3qs&t=950s" target="_blank" rel="noopener">▶ 15:50</a> دي للحالات الخاصة. في العادي سيبيها زي ما هي:</p>
+<a class="shot" href="img/86/05-advanced.webp" target="_blank"><img src="img/86/05-advanced.webp" alt="تاب Advanced Policy Rules" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>يعني إيه</th>
+<th>الـ default</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Number of disk stripes per object</strong></td>
+<td>يقسم كل نسخة على كام هارد</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong dir="ltr">IOPS limit for object</strong></td>
+<td>أقصى سرعة للهارد، عشان VM متاكلش حق الباقي</td>
+<td>0، يعني من غير حد</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Object space reservation</strong></td>
+<td>يحجز مساحة من الأول ولا لأ</td>
+<td>Thin</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Flash read cache reservation</strong></td>
+<td>يحجز cache للقراءة، في Hybrid بس</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Disable object checksum</strong></td>
+<td>يقفل فحص سلامة البيانات</td>
+<td>مقفول، سيبيه</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Force provisioning</strong></td>
+<td>يعمل الـ VM حتى لو الـ policy مش متحققة</td>
+<td>مقفول، سيبيه</td>
+</tr>
+</tbody></table></div>
+<h3>RAID 10 فين؟</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=jRNJxdpl3qs&t=1120s" target="_blank" rel="noopener">▶ 18:40</a> مفيش اختيار اسمه RAID 10. بتعمليه بحاجتين مع بعض:</p>
+<ol>
+<li><strong dir="ltr">Failures to tolerate</strong>: RAID-1، دي النسخ.</li>
+<li><strong dir="ltr">Number of disk stripes</strong>: 2 أو أكتر، دي القسمة.</li>
+</ol>
+<a class="shot" href="img/86/06-stripes.webp" target="_blank"><img src="img/86/06-stripes.webp" alt="عدد الـ stripes من 1 لـ 12" loading="lazy"></a>
+<h3>Object space reservation</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=jRNJxdpl3qs&t=980s" target="_blank" rel="noopener">▶ 16:20</a> VM حجمها ⁦100 GB⁩ على RAID-1، والشاشة بتحسبلك المحجوز من الأول:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>المحجوز</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Thin provisioning</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong dir="ltr">25% reservation</strong></td>
+<td>⁦50 GB⁩</td>
+</tr>
+<tr>
+<td><strong dir="ltr">50% reservation</strong></td>
+<td>⁦100 GB⁩</td>
+</tr>
+<tr>
+<td><strong dir="ltr">75% reservation</strong></td>
+<td>⁦150 GB⁩</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Thick provisioning</strong></td>
+<td>⁦200 GB⁩</td>
+</tr>
+</tbody></table></div>
+<p>الأرقام مضروبة في 2 عشان RAID-1 بنسختين.</p>
+<h2 id="s6">فاضل مساحة قد إيه فعلًا؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=jRNJxdpl3qs&t=1370s" target="_blank" rel="noopener">▶ 22:50</a> من الـ Cluster: <strong dir="ltr">Monitor</strong>، وبعدها <strong dir="ltr">vSAN</strong>، وبعدها <strong dir="ltr">Capacity</strong>.</p>
+<p>الفاضي على الهاردات <strong dir="ltr">⁦232.47 GB⁩</strong>. بس تقدري تحطي VMs بقد إيه؟ ده شغل <strong dir="ltr">What if analysis</strong>: اختاري الـ policy، وهو يحسب.</p>
+<p>مع الـ default، <strong dir="ltr">⁦116.23 GB⁩</strong> بس:</p>
+<a class="shot" href="img/86/07-default.webp" target="_blank"><img src="img/86/07-default.webp" alt="What if مع الـ default policy" loading="lazy"></a>
+<p>ومع policy من غير نسخ، <strong dir="ltr">⁦232.47 GB⁩</strong> كلها:</p>
+<a class="shot" href="img/86/08-raid0.webp" target="_blank"><img src="img/86/08-raid0.webp" alt="What if مع No redundancy" loading="lazy"></a>
+<div class="note key"><b>متتخضيش من الرقم الكبير</b>
+الـ datastore بيوريكي المساحة الخام. اللي ينفعك فعلًا هو رقم <b>What if analysis</b>.</div>
+
+<h3>Oversubscription</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=jRNJxdpl3qs&t=1530s" target="_blank" rel="noopener">▶ 25:30</a> كل الهاردات Thin، يعني بتكبر مع الاستعمال. السؤال: <strong>لو كلها اتملت، المساحة تكفي؟</strong></p>
+<a class="shot" href="img/86/09-oversub.webp" target="_blank"><img src="img/86/09-oversub.webp" alt="Oversubscription" loading="lazy"></a>
+<p>هنا المطلوب ⁦49.33 GB⁩ من ⁦239.98 GB⁩، يعني <strong dir="ltr">0.21x</strong>. أمان. لو الرقم عدى <strong dir="ltr">1x</strong>، يبقى وعدتي بمساحة مش عندك.</p>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح. الدرس ده مكتوب من شاشات الفيديو وتوثيق VMware، فممكن المهندس يكون قال تفاصيل زيادة بصوته. اسمعي الفيديو كمان.</p>
+
+<h2 id="s7">جربي: هارد وقع، البيانات عايشة؟</h2>
+<div data-widget="raid"></div>
+
+<h2 id="s8">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> database سريعة ومهمة، على vSAN نوعه Hybrid وفيه 3 Hosts. عايزة RAID 10.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s9">الشروط</h2>
+<ul>
+<li><strong dir="ltr">RAID-5</strong>: 4 Hosts و All-Flash ورخصة Advanced.</li>
+<li><strong dir="ltr">RAID-6</strong>: 6 Hosts و All-Flash ورخصة Advanced.</li>
+<li><strong dir="ltr">RAID-10</strong>: هاردات capacity كفاية لعدد الـ stripes في كل نسخة.</li>
+</ul>
+<h2 id="s10">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Striping</strong></td>
+<td>تقسيم البيانات على كذا هارد</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Mirroring</strong></td>
+<td>نسخة كاملة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Parity</strong></td>
+<td>المجموع اللي بيرجع الجزء الضايع</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Erasure Coding</strong></td>
+<td>اسم RAID-5 و RAID-6 في vSAN</td>
+</tr>
+<tr>
+<td><strong dir="ltr">IOPS</strong></td>
+<td>كام عملية قراءة أو كتابة في الثانية</td>
+</tr>
+<tr>
+<td><strong dir="ltr">What if analysis</strong></td>
+<td>المساحة الفعلية مع policy معينة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Oversubscription</strong></td>
+<td>اللي وعدتي بيه مقابل اللي عندك</td>
+</tr>
+</tbody></table></div>
+<h2 id="s11">خلي بالك</h2>
+<ul>
+<li><strong>RAID 0 مش أمان.</strong> الاسم فيه RAID، بس مفيش أي حماية.</li>
+<li><strong>RAID 5 أوفر، مش أسرع.</strong> الكتابة فيه أبطأ من RAID 1.</li>
+<li><strong>RAID 6 مش ضعف RAID 5 في المساحة.</strong> ⁦100 GB⁩ بياخدوا 150 بدل 133.</li>
+<li><strong dir="ltr">Force provisioning</strong> ممكن يعمل VM من غير حماية وإنتي مش واخدة بالك.</li>
+</ul>
+<h2 id="s12">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s13">مراجعة ليلة الامتحان</h2>
+<ol>
+<li><strong dir="ltr">RAID 0</strong> سرعة من غير حماية. <strong dir="ltr">RAID 1</strong> نسخة. <strong dir="ltr">RAID 10</strong> الاتنين.</li>
+<li><strong dir="ltr">RAID 5</strong> بيستحمل 1. <strong dir="ltr">RAID 6</strong> بيستحمل 2.</li>
+<li>الـ Hosts: RAID-5 محتاج <strong dir="ltr">4</strong>، و RAID-6 محتاج <strong dir="ltr">6</strong>، و RAID-1 محتاج <strong>3 أو 5 أو 7</strong>.</li>
+<li>RAID 5 و 6: <strong dir="ltr">All-Flash</strong> ورخصة <strong dir="ltr">Advanced</strong>.</li>
+<li>الـ default policy: Mirroring، <strong>تتعدل ومتتمسحش</strong>.</li>
+<li>RAID 10 = RAID-1 ومعاه <strong dir="ltr">stripes</strong> أكتر من 1.</li>
+<li>المساحة الفعلية: <strong dir="ltr">Monitor</strong>، وبعدها <strong dir="ltr">vSAN</strong>، وبعدها <strong dir="ltr">Capacity</strong>.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: vSAN Fault Domains (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2086%3A%20vSAN%20VM%20Storage%20Policies.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F86.html%0ATopic%3A%20vSAN%20VM%20storage%20policies%20in%20detail%3A%20RAID%20types%2C%20host%20requirements%2C%20advanced%20rules%2C%20capacity%20(vSphere%207.0).%0ARAID%200%20striping%20(fast%2C%20no%20protection).%20RAID%201%20mirroring%20(200%25%20space).%20RAID%2010%20mirrored%20stripes%20(best%20performance%2C%20200%25).%20RAID%205%20one%20parity%20(tolerates%201%2C%20slower%20writes).%20RAID%206%20two%20parities%20(tolerates%202%2C%20slowest%20writes).%0AMinimum%20hosts%3A%20RAID-1%20FTT1%203%20(the%20slide%20says%202%2C%20which%20is%20only%20the%20special%202-node%20design%20with%20an%20outside%20witness)%2C%20RAID-5%20FTT1%204%2C%20RAID-1%20FTT2%205%2C%20RAID-6%20FTT2%206%2C%20RAID-1%20FTT3%207.%20RAID-1%20formula%3A%202%20x%20FTT%20%2B%201.%20RAID%205%2F6%20need%20all-flash%20and%20vSAN%20Advanced%20edition%20or%20higher.%0ADefault%20vSAN%20policy%3A%20mirroring%2C%20cannot%20be%20deleted%2C%20can%20be%20modified.%0AStorage%20rules%20tab%3A%20encryption%2C%20space%20efficiency%2C%20storage%20tier%20(they%20select%20a%20matching%20datastore%2C%20they%20do%20not%20turn%20the%20feature%20on).%0AAdvanced%20rules%3A%20disk%20stripes%20per%20object%20(1%20to%2012)%2C%20IOPS%20limit%20(0%20%3D%20none)%2C%20object%20space%20reservation%20(thin%200%2C%2025%25%2050%20GB%2C%2050%25%20100%20GB%2C%2075%25%20150%20GB%2C%20thick%20200%20GB%20for%20a%20100%20GB%20VM%20on%20RAID-1)%2C%20flash%20read%20cache%20reservation%20(hybrid%20only)%2C%20disable%20object%20checksum%2C%20force%20provisioning.%0ARAID%2010%20is%20made%20with%20RAID-1%20plus%202%20or%20more%20stripes.%0ACapacity%3A%20Monitor%20%3E%20vSAN%20%3E%20Capacity.%20What%20if%20analysis%3A%20232.47%20GB%20free%20is%20116.23%20GB%20with%20the%20default%20policy.%20Oversubscription%20in%20the%20demo%3A%2049.33%20GB%20of%20239.98%20GB%2C%200.21x.%0AAnalogy%20used%3A%20keeping%20the%20numbers%205%20and%203%20with%20friends%3A%20one%20number%20each%20(RAID%200)%2C%20both%20numbers%20each%20(RAID%201)%2C%20a%20third%20friend%20keeps%20the%20sum%208%20so%20a%20lost%20number%20can%20be%20computed%20(parity%2C%20RAID%205).%0ANext%20lesson%3A%2087%2C%20vSAN%20Fault%20Domains.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 86: vSAN VM Storage Policies.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/86.html
+Topic: vSAN VM storage policies in detail: RAID types, host requirements, advanced rules, capacity (vSphere 7.0).
+RAID 0 striping (fast, no protection). RAID 1 mirroring (200% space). RAID 10 mirrored stripes (best performance, 200%). RAID 5 one parity (tolerates 1, slower writes). RAID 6 two parities (tolerates 2, slowest writes).
+Minimum hosts: RAID-1 FTT1 3 (the slide says 2, which is only the special 2-node design with an outside witness), RAID-5 FTT1 4, RAID-1 FTT2 5, RAID-6 FTT2 6, RAID-1 FTT3 7. RAID-1 formula: 2 x FTT + 1. RAID 5/6 need all-flash and vSAN Advanced edition or higher.
+Default vSAN policy: mirroring, cannot be deleted, can be modified.
+Storage rules tab: encryption, space efficiency, storage tier (they select a matching datastore, they do not turn the feature on).
+Advanced rules: disk stripes per object (1 to 12), IOPS limit (0 = none), object space reservation (thin 0, 25% 50 GB, 50% 100 GB, 75% 150 GB, thick 200 GB for a 100 GB VM on RAID-1), flash read cache reservation (hybrid only), disable object checksum, force provisioning.
+RAID 10 is made with RAID-1 plus 2 or more stripes.
+Capacity: Monitor &gt; vSAN &gt; Capacity. What if analysis: 232.47 GB free is 116.23 GB with the default policy. Oversubscription in the demo: 49.33 GB of 239.98 GB, 0.21x.
+Analogy used: keeping the numbers 5 and 3 with friends: one number each (RAID 0), both numbers each (RAID 1), a third friend keeps the sum 8 so a lost number can be computed (parity, RAID 5).
+Next lesson: 87, vSAN Fault Domains.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"أنهي نوع مفيش فيه أي حماية؟","options":["RAID 1","RAID 0","RAID 5","RAID 6"],"answer":1,"why":"بيقسم بس. هارد يروح، البيانات كلها تروح."},{"q":"الـ Parity لازمتها إيه؟","options":["تسرع الكتابة","تشفر البيانات","ترجع الجزء اللي ضاع","تكبر الـ datastore"],"answer":2,"why":"زي المجموع: تعرفي منه الرقم الناقص."},{"q":"RAID-6 محتاج كام Host على الأقل؟","options":["6","4","3","5"],"answer":0,"why":"وبيستحمل عطلين."},{"q":"RAID-1 مع FTT 2. كام Host؟","options":["3","4","6","5"],"answer":3,"why":"اضربي 2 في 2 وزودي 1."},{"q":"عندك Hybrid وفيه 4 Hosts. RAID-5 ينفع؟","options":["أيوه، عدد الـ Hosts كفاية","لأ، محتاج All-Flash","أيوه، لو DRS شغال","لأ، محتاج 7 Hosts"],"answer":1,"why":"وكمان رخصة Advanced."},{"q":"إزاي تعملي RAID 10؟","options":["تختاريه من القايمة","RAID-5 ومعاه Thick","RAID-1 ومعاه 2 stripes أو أكتر","FTT 0 ومعاه checksum"],"answer":2,"why":"نسخ ومعاها قسمة."},{"q":"الـ vSAN Default Storage Policy؟","options":["تتعدل ومتتمسحش","تتمسح ومتتعدلش","تتعدل وتتمسح","لا تتعدل ولا تتمسح"],"answer":0,"why":"والأحسن تعملي واحدة جديدة بدل ما تعدليها."},{"q":"الفاضي ⁦200 GB⁩، والـ policy هي الـ default. هتحطي VMs بقد إيه تقريبًا؟","options":["⁦200 GB⁩","⁦150 GB⁩","⁦133 GB⁩","⁦100 GB⁩"],"answer":3,"why":"كل حاجة بتتكتب مرتين. What if analysis بيحسبها."},{"q":"VM واحدة بتاكل سرعة الـ storage من الباقي. تستعملي إيه؟","options":["Force provisioning","IOPS limit for object","Disable object checksum","Thick provisioning"],"answer":1,"why":"بيحط حد أقصى للسرعة."},{"q":"Oversubscription طلع 1.5x. يعني إيه؟","options":["الـ vSAN أسرع مرة ونص","عندك مساحة زيادة","لو كل الهاردات اتملت، المساحة مش هتكفي","فيه نسخة ناقصة"],"answer":2,"why":"وعدتي بمساحة أكبر من اللي عندك."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Create VM Storage Policy","task":"Build a RAID 10 policy","steps":[{"name":"Failures to tolerate","ask":"أول نص في RAID 10: النسخ.","ok":0,"options":[["1 failure - RAID-1 (Mirroring)","مظبوط. دي النسختين."],["1 failure - RAID-5","محتاج All-Flash و 4 Hosts، ومش ده RAID 10."],["No data redundancy","كده مفيش نسخ خالص."]]},{"name":"Disk stripes per object","ask":"تاني نص: القسمة على الهاردات.","ok":1,"options":[["1","يعني من غير قسمة. ده RAID 1 بس."],["2","مظبوط. كل نسخة هتتقسم على هاردين."],["0","أقل رقم 1."]]},{"name":"Object space reservation","ask":"مش عايزة تحجزي مساحة من الأول.","ok":2,"options":[["Thick provisioning","هيحجز 200 جيجا لـ VM حجمها 100."],["50% reservation","هيحجز 100 جيجا."],["Thin provisioning","مظبوط. بياخد على قد الاستعمال."]]},{"name":"Force provisioning","ask":"تشغليه؟","ok":0,"options":[["Off","مظبوط. لو الـ policy مش متحققة، تعرفي من الأول."],["On","ممكن الـ VM تتعمل من غير الحماية اللي طلبتيها."]]}],"summary":[["Failures to tolerate","1, RAID-1"],["Disk stripes","2"],["Reservation","Thin"],["Force provisioning","Off"]],"done":"دي RAID 10: نسختين، وكل نسخة متقسمة على هاردين."}</script>
+<script src="app.js?v=998d44a6"></script>
+</body>
+</html>
