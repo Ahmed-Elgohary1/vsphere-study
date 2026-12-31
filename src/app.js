@@ -345,6 +345,29 @@ function watch(root) {
   show();
 }
 
+/* Lesson 76: is the database ready when the application VM starts? */
+function order(root) {
+  const pick = { db: 'highest', when: 'resources', tools: 'yes' };
+  const say = el('p', { class: 'say', 'aria-live': 'polite' });
+  const show = () => {
+    const [ok, text] = pick.db === 'medium' ? [false, 'مفيش ترتيب. الاتنين Medium، فهيقوموا مع بعض، والبرنامج ممكن يسبق.']
+      : pick.when === 'resources' ? [false, 'الـ database بدأت الأول، بس HA مستناش. البرنامج هيبدأ على طول والـ database لسه بتقوم.']
+      : pick.when === 'power' ? [false, 'أحسن شوية. الـ database اشتغلت، بس الـ OS بتاعها لسه بيحمل لما البرنامج يبدأ.']
+      : pick.tools === 'yes' ? [true, 'هيلاقيها. البرنامج مش هيبدأ غير لما الـ OS بتاع الـ database يقوم. ولو الـ database بتاخد وقت بعدها، زودي Additional delay.']
+      : [false, 'هيتأخر جدًا. مفيش VMware Tools تبعت النبض، فـ HA هيستنى لحد الـ timeout، يعني 10 دقايق، وبعدها يكمل.'];
+    say.className = 'say ' + (ok ? 'right' : 'wrong');
+    say.textContent = text;
+  };
+  for (const [key, title, options] of [
+    ['db', 'درجة الـ database', [['highest', 'Highest'], ['medium', 'Medium']]],
+    ['when', 'نبدأ اللي بعدها لما', [['resources', 'Resources allocated'], ['power', 'Powered On'], ['guest', 'Guest Heartbeats']]],
+    ['tools', 'VMware Tools على الـ database', [['yes', 'متسطبة'], ['no', 'مش متسطبة']]],
+  ]) root.append(el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map(([value, text]) =>
+    el('label', {}, el('input', { type: 'radio', name: 'order-' + key, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text)))));
+  root.append(say);
+  show();
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -381,7 +404,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

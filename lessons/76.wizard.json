@@ -1,0 +1,24 @@
+{
+ "title": "Add VM Override | Cairo-Cluster",
+ "task": "Reconfigure cluster",
+ "steps": [
+  {"name": "Select a VM", "ask": "الـ Cluster كله Medium. نعمل Override لأنهي VM؟", "ok": 0, "options": [
+   ["DB01", "مظبوط. ارفعي الـ database، والبرنامج يفضل Medium بعدها."],
+   ["ERP-App01", "لو رفعتي البرنامج، هيقوم قبل الـ database. عكس المطلوب."],
+   ["All VMs", "لو كلهم زي بعض، مفيش ترتيب."]]},
+  {"name": "VM Restart Priority", "ask": "درجة الـ database؟", "ok": 1, "options": [
+   ["Medium", "زي البرنامج، يبقى مفيش ترتيب بينهم."],
+   ["Highest", "مظبوط. أول مجموعة تقوم."],
+   ["Lowest", "كده هتقوم آخر واحدة."]]},
+  {"name": "Start next priority VMs when", "ask": "البرنامج يبدأ إمتى؟ VMware Tools متسطبة على الـ database.", "ok": 2, "options": [
+   ["Resources allocated", "ده معناه إن فيه مكان بس. الـ database لسه مقامتش."],
+   ["Powered On", "الـ VM اشتغلت، بس الـ OS لسه بيحمل."],
+   ["Guest Heartbeats detected", "مظبوط. كده الـ OS قام فعلًا."]]},
+  {"name": "Additional delay", "ask": "بعد ما الـ OS يقوم، الـ database نفسها بتاخد حوالي 45 ثانية.", "ok": 1, "options": [
+   ["0", "البرنامج هيبدأ والـ database لسه بتفتح."],
+   ["60", "مظبوط. وقت كفاية وزيادة شوية."],
+   ["3600", "ساعة انتظار، والشغل واقف من غير داعي."]]}
+ ],
+ "summary": [["VM", "DB01"], ["VM Restart Priority", "Highest"], ["Start next priority VMs when", "Guest Heartbeats detected"], ["Additional delay", "60 seconds"]],
+ "done": "الـ database هتقوم الأول، وبعدها بدقيقة البرنامج يبدأ ويلاقيها."
+}
