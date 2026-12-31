@@ -14,7 +14,7 @@
 <main data-lesson="76">
 <p class="num">فيديو 76</p>
 <h1>vSphere HA: VM Restart Priority و VM Overrides</h1>
-<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">الترتيب: Restart Priority</a></li><li><a href="#s3">الشرط: نبدأ المجموعة اللي بعدها إمتى؟</a></li><li><a href="#s4">جربي: البرنامج هيلاقي الـ database؟</a></li><li><a href="#s5">الاستثناءات: VM Overrides</a></li><li><a href="#s6">الـ Demo</a></li><li><a href="#s7">جربي بنفسك</a></li><li><a href="#s8">الشروط</a></li><li><a href="#s9">كلمات مهمة</a></li><li><a href="#s10">خلي بالك</a></li><li><a href="#s11">اختبري نفسك</a></li><li><a href="#s12">مراجعة ليلة الامتحان</a></li></ol></nav>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">ليه الترتيب مهم؟</a></li><li><a href="#s3">الترتيب: Restart Priority</a></li><li><a href="#s4">الشرط: نبدأ المجموعة اللي بعدها إمتى؟</a></li><li><a href="#s5">جربي: البرنامج هيلاقي الـ database؟</a></li><li><a href="#s6">الاستثناءات: VM Overrides</a></li><li><a href="#s7">الـ Demo</a></li><li><a href="#s8">جربي بنفسك</a></li><li><a href="#s9">الشروط</a></li><li><a href="#s10">كلمات مهمة</a></li><li><a href="#s11">خلي بالك</a></li><li><a href="#s12">اختبري نفسك</a></li><li><a href="#s13">مراجعة ليلة الامتحان</a></li></ol></nav>
 <h2 id="s1">الفكرة في دقيقة</h2>
 <p>النور قطع ورجع. وعايزة تتفرجي على Netflix.</p>
 <p><strong>التلفزيون فتح قبل الراوتر؟</strong> هيقولك مفيش نت.</p>
@@ -51,7 +51,16 @@
 <div class="note key"><b>الدرس كله في جملة</b>
 <b>VM Restart Priority</b> بيحدد مين يقوم الأول، و<b>الشرط</b> بيحدد إمتى نبدأ باللي بعده، و<b>VM Overrides</b> بيخلي VM معينة تختلف عن باقي الـ Cluster.</div>
 
-<h2 id="s2">الترتيب: Restart Priority</h2>
+<h2 id="s2">ليه الترتيب مهم؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=dX8Dswncfe0&t=80s" target="_blank" rel="noopener">▶ 1:20</a> من غير ترتيب، كل الـ VMs بتقوم مع بعض. وده بيعمل مشكلتين:</p>
+<ol>
+<li><strong>حمل كبير</strong> على الـ Hosts الباقية في نفس اللحظة.</li>
+<li><strong>برامج بتعتمد على بعض</strong> بتقوم بالترتيب الغلط. المهندس قابلها زمان مع سيرفرات الميل Exchange.</li>
+</ol>
+<div class="note"><b>عطل بيخدع</b>
+الـ VM شغالة، والـ Windows قام، بس <b>البرنامج نفسه مش شغال</b> <a class="stamp" href="https://www.youtube.com/watch?v=dX8Dswncfe0&t=415s" target="_blank" rel="noopener">▶ 6:55</a>. لو ده حصل بعد عطل Host، اسألي: هل قام قبل الحاجة اللي بيعتمد عليها؟</div>
+
+<h2 id="s3">الترتيب: Restart Priority</h2>
 <p>فيه <strong>5 درجات</strong>:</p>
 <ol class="flow">
 <li><b>Highest</b><span>اللي الكل محتاجه: DNS و Active Directory والـ database.</span></li>
@@ -62,7 +71,9 @@
 </ol>
 
 <p>لو سبتي كل الـ VMs على <strong dir="ltr">Medium</strong>، يبقى مفيش ترتيب. كلهم مجموعة واحدة.</p>
-<h2 id="s3">الشرط: نبدأ المجموعة اللي بعدها إمتى؟</h2>
+<p>والـ VMs اللي على <strong>نفس الدرجة</strong> بتقوم <strong>مع بعض</strong> <a class="stamp" href="https://www.youtube.com/watch?v=dX8Dswncfe0&t=1150s" target="_blank" rel="noopener">▶ 19:10</a>. الترتيب بين الدرجات، مش جواها.</p>
+<p>وفيه اختيار سادس، <strong dir="ltr">Disabled</strong>: الـ VM دي متقومش خالص لو الـ Host وقع <a class="stamp" href="https://www.youtube.com/watch?v=dX8Dswncfe0&t=365s" target="_blank" rel="noopener">▶ 6:05</a>. نادر حد يحتاجه.</p>
+<h2 id="s4">الشرط: نبدأ المجموعة اللي بعدها إمتى؟</h2>
 <p>الترتيب لوحده <strong>مش كفاية</strong>. لازم تقولي لـ HA: يستنى إيه من المجموعة الأولى قبل ما يبدأ التانية؟</p>
 <div class="scroll"><table>
 <thead>
@@ -97,16 +108,20 @@
 <div class="note"><b>الـ default ضعيف</b>
 Resources allocated بيحصل بسرعة جدًا. يعني البرنامج ممكن يبدأ والـ database لسه الـ Windows بتاعها بيحمل.</div>
 
+<div class="note key"><b>تختاري إيه في الشغل؟</b>
+المهندس بيرشح <b>Guest Heartbeats detected</b> <a class="stamp" href="https://www.youtube.com/watch?v=dX8Dswncfe0&t=585s" target="_blank" rel="noopener">▶ 9:45</a>. <b>Powered On</b> مش كفاية: الـ VM ممكن تنور والـ OS فيه مشكلة. و <b>App Heartbeats</b> أضمن، بس بياخد وقت أطول.</div>
+
 <h3>ومعاهم رقمين</h3>
 <ul>
 <li><strong dir="ltr">Additional delay</strong>: بعد ما الشرط يتحقق، استني كمان كام ثانية. الـ default <strong dir="ltr">0</strong>. مفيد لو الـ database بتاخد وقت بعد ما الـ OS يقوم.</li>
 <li><strong dir="ltr">VM restart priority condition timeout</strong>: لو الشرط <strong>متحققش</strong>، استني لحد كام ثانية وبعدها كملي. الـ default <strong>600 ثانية</strong>، يعني 10 دقايق.</li>
 </ul>
-<h2 id="s4">جربي: البرنامج هيلاقي الـ database؟</h2>
+<p><strong>مثال المهندس:</strong> الـ delay <strong>60 ثانية</strong>. والـ timeout نزله لـ <strong>120 ثانية</strong>، لأن 10 دقايق كتير <a class="stamp" href="https://www.youtube.com/watch?v=dX8Dswncfe0&t=860s" target="_blank" rel="noopener">▶ 14:20</a>.</p>
+<h2 id="s5">جربي: البرنامج هيلاقي الـ database؟</h2>
 <p>عندك VM للبرنامج على <strong dir="ltr">Medium</strong>، و VM للـ database. الـ Host وقع. اختاري الإعدادات:</p>
 <div data-widget="order"></div>
 
-<h2 id="s5">الاستثناءات: VM Overrides</h2>
+<h2 id="s6">الاستثناءات: VM Overrides</h2>
 <p>إعدادات الـ Cluster بتمشي على <strong>كل</strong> الـ VMs. الـ <strong dir="ltr">VM Override</strong> معناه: &quot;الـ VM دي ليها إعداد لوحدها&quot;.</p>
 <p>تقدري تغيري لـ VM واحدة:</p>
 <ul>
@@ -117,7 +132,8 @@ Resources allocated بيحصل بسرعة جدًا. يعني البرنامج م
 <li><strong dir="ltr">DRS automation level</strong>، لو الـ DRS شغال.</li>
 </ul>
 <p><strong>مثال:</strong> سيرفر معين لما يعمل reset لوحده بيبوظ داتا. تسيبي <strong dir="ltr">VM Monitoring</strong> شغال للكل، وتعملي Override للسيرفر ده بس وتخليه <strong dir="ltr">Disabled</strong>.</p>
-<h2 id="s6">الـ Demo</h2>
+<p><strong>والعكس ينفع</strong> <a class="stamp" href="https://www.youtube.com/watch?v=dX8Dswncfe0&t=1045s" target="_blank" rel="noopener">▶ 17:25</a>: المراقبة مقفولة للـ Cluster كله، وتشغليها لـ VM واحدة بس.</p>
+<h2 id="s7">الـ Demo</h2>
 <p>دوسي على أي صورة تكبر.</p>
 <ol>
 <li><p><a class="stamp" href="https://www.youtube.com/watch?v=dX8Dswncfe0&t=60s" target="_blank" rel="noopener">▶ 1:00</a> الـ slide: الـ 5 درجات والـ 4 شروط في صورة واحدة. احفظي دي.</p>
@@ -150,19 +166,19 @@ Resources allocated بيحصل بسرعة جدًا. يعني البرنامج م
 <div class="note"><b>لقطة ذكية: دوري على المشكلة</b>
 الشرط هنا <b>Guest Heartbeats detected</b>، واللي بيبعت النبض هو VMware Tools. في فيديو 72 شفنا إن CentOS <b>مش متسطب عليها VMware Tools</b>. لو لسه كده، HA هيستناها لحد الـ timeout قبل ما يبدأ سيرفرات الـ ERP. الحل: سطبي الـ Tools عليها، أو اختاري لها شرط تاني.</div>
 
-<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح. الفيديو مالوش عنوان في الـ playlist، فالعنوان من عندنا. الدرس ده مكتوب من شاشات الفيديو وتوثيق VMware، فممكن المهندس يكون قال تفاصيل زيادة بصوته. اسمعي الفيديو كمان.</p>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح. الفيديو مالوش عنوان في الـ playlist، فالعنوان من عندنا.</p>
 
-<h2 id="s7">جربي بنفسك</h2>
+<h2 id="s8">جربي بنفسك</h2>
 <p><strong>المطلوب:</strong> برنامج ERP محتاج الـ database <code>DB01</code>. لو الـ Host وقع، لازم الـ database تكون قامت الأول.</p>
 <div data-widget="wizard"></div>
 
-<h2 id="s8">الشروط</h2>
+<h2 id="s9">الشروط</h2>
 <ul>
 <li><strong dir="ltr">vSphere HA</strong> شغال، و <strong dir="ltr">Host Failure Response</strong> على <strong dir="ltr">Restart VMs</strong>.</li>
 <li><strong dir="ltr">VMware Tools</strong> لو الشرط Guest Heartbeats.</li>
 <li>برنامج بيبعت heartbeat لو الشرط App Heartbeats.</li>
 </ul>
-<h2 id="s9">كلمات مهمة</h2>
+<h2 id="s10">كلمات مهمة</h2>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -191,18 +207,19 @@ Resources allocated بيحصل بسرعة جدًا. يعني البرنامج م
 <td>إعداد خاص لـ VM واحدة</td>
 </tr>
 </tbody></table></div>
-<h2 id="s10">خلي بالك</h2>
+<h2 id="s11">خلي بالك</h2>
 <ul>
+<li><strong>مش مشهورة، بس بتنقذ</strong> <a class="stamp" href="https://www.youtube.com/watch?v=dX8Dswncfe0&t=1195s" target="_blank" rel="noopener">▶ 19:55</a>. المهندس بيقول إنك هتقابليها في الـ data centers الكبيرة.</li>
 <li><strong>الـ Priority مش ضمان.</strong> لو الـ timeout خلص، HA بيكمل للمجموعة اللي بعدها حتى لو الأولى مقامتش.</li>
 <li>لو محتاجة ترتيب <strong>إجباري</strong>، فيه <strong dir="ltr">VM-to-VM rules</strong> في <strong dir="ltr">VM/Host Rules</strong>، ودي مفيهاش timeout.</li>
 <li><strong>متخليش كله Highest.</strong> لو الكل مهم، يبقى مفيش ترتيب.</li>
 <li><strong>الـ Priority مش أداء.</strong> ملهاش علاقة بسرعة الـ VM أو نصيبها من الـ CPU. دي للترتيب وقت العطل بس.</li>
 <li><strong>الـ Override بيكسب</strong> إعداد الـ Cluster. لو VM بتتصرف غريب، بصي في VM Overrides.</li>
 </ul>
-<h2 id="s11">اختبري نفسك</h2>
+<h2 id="s12">اختبري نفسك</h2>
 <div data-widget="quiz"></div>
 
-<h2 id="s12">مراجعة ليلة الامتحان</h2>
+<h2 id="s13">مراجعة ليلة الامتحان</h2>
 <ol>
 <li><strong>5 درجات:</strong> Highest, High, Medium, Low, Lowest. الـ default هو <strong dir="ltr">Medium</strong>.</li>
 <li><strong>4 شروط:</strong> Resources allocated, Powered On, Guest Heartbeats, App Heartbeats. الـ default هو <strong>الأول</strong>.</li>
@@ -214,7 +231,7 @@ Resources allocated بيحصل بسرعة جدًا. يعني البرنامج م
 <footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="77.html">الدرس الجاي: vSphere DRS</a></footer>
 </main>
 <div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
-<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2076%3A%20vSphere%20HA%3A%20VM%20Restart%20Priority%20%D9%88%20VM%20Overrides.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F76.html%0ATopic%3A%20vSphere%20HA%20VM%20Restart%20Priority%20and%20VM%20Overrides%20(vSphere%207.0).%0AFive%20priorities%3A%20Highest%2C%20High%2C%20Medium%20(default)%2C%20Low%2C%20Lowest.%0ACondition%20before%20the%20next%20priority%20group%20starts%3A%20Resources%20allocated%20(default)%2C%20Powered%20On%2C%20Guest%20Heartbeats%20detected%20(needs%20VMware%20Tools)%2C%20App%20Heartbeats%20detected.%20Additional%20delay%20default%200%20s%3B%20condition%20timeout%20default%20600%20s%2C%20after%20which%20HA%20continues%20anyway.%20Priority%20is%20a%20soft%20order%3B%20VM-to-VM%20rules%20are%20a%20hard%20dependency%20with%20no%20timeout.%0AVM%20Overrides%20(Configure%20%3E%20VM%20Overrides%20%3E%20Add)%20change%20restart%20priority%2C%20condition%2C%20delay%2C%20timeout%2C%20isolation%20response%2C%20PDL%2FAPD%20response%2C%20VM%20Monitoring%20and%20DRS%20automation%20level%20for%20single%20VMs.%0ADemo%3A%20Cairo-Cluster%20default%20stays%20Medium%3B%20DB01-CL%20and%20CentOS%20set%20to%20Highest%2C%20ERP-App01%20and%20ERP-App01-CI%20set%20to%20High%2C%20all%20with%20Guest%20Heartbeats%20detected.%20CentOS%20had%20no%20VMware%20Tools%20in%20lesson%2072%2C%20so%20HA%20would%20wait%20for%20the%20timeout.%0AAnalogy%20used%3A%20power%20comes%20back%20after%20a%20cut%3A%20the%20router%20(database)%20must%20start%20before%20the%20TV%20(application)%2C%20or%20the%20TV%20says%20there%20is%20no%20internet.%0ANext%20lesson%3A%2077%2C%20vSphere%20DRS.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 76: vSphere HA: VM Restart Priority و VM Overrides.
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2076%3A%20vSphere%20HA%3A%20VM%20Restart%20Priority%20%D9%88%20VM%20Overrides.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F76.html%0ATopic%3A%20vSphere%20HA%20VM%20Restart%20Priority%20and%20VM%20Overrides%20(vSphere%207.0).%0AFive%20priorities%3A%20Highest%2C%20High%2C%20Medium%20(default)%2C%20Low%2C%20Lowest.%0ACondition%20before%20the%20next%20priority%20group%20starts%3A%20Resources%20allocated%20(default)%2C%20Powered%20On%2C%20Guest%20Heartbeats%20detected%20(needs%20VMware%20Tools)%2C%20App%20Heartbeats%20detected.%20Additional%20delay%20default%200%20s%3B%20condition%20timeout%20default%20600%20s%2C%20after%20which%20HA%20continues%20anyway.%20Priority%20is%20a%20soft%20order%3B%20VM-to-VM%20rules%20are%20a%20hard%20dependency%20with%20no%20timeout.%0AVM%20Overrides%20(Configure%20%3E%20VM%20Overrides%20%3E%20Add)%20change%20restart%20priority%2C%20condition%2C%20delay%2C%20timeout%2C%20isolation%20response%2C%20PDL%2FAPD%20response%2C%20VM%20Monitoring%20and%20DRS%20automation%20level%20for%20single%20VMs.%0ADemo%3A%20Cairo-Cluster%20default%20stays%20Medium%3B%20DB01-CL%20and%20CentOS%20set%20to%20Highest%2C%20ERP-App01%20and%20ERP-App01-CI%20set%20to%20High%2C%20all%20with%20Guest%20Heartbeats%20detected.%20CentOS%20had%20no%20VMware%20Tools%20in%20lesson%2072%2C%20so%20HA%20would%20wait%20for%20the%20timeout.%0AFrom%20the%20instructor's%20speech%3A%20without%20an%20order%20all%20VMs%20start%20together%2C%20which%20loads%20the%20surviving%20hosts%20and%20breaks%20applications%20that%20depend%20on%20each%20other%20(the%20VM%20is%20up%20but%20its%20service%20is%20not).%20VMs%20with%20the%20same%20priority%20start%20together.%20A%20Disabled%20choice%20means%20the%20VM%20is%20not%20restarted.%20He%20recommends%20Guest%20Heartbeats%20detected%3B%20App%20Heartbeats%20is%20surest%20but%20slow.%20His%20example%3A%20delay%2060%20s%2C%20timeout%20lowered%20to%20120%20s.%20Overrides%20also%20work%20the%20other%20way%3A%20monitoring%20off%20for%20the%20cluster%2C%20on%20for%20one%20VM.%20Rarely%20used%2C%20but%20valuable%20in%20big%20data%20centers.%0AAnalogy%20used%3A%20power%20comes%20back%20after%20a%20cut%3A%20the%20router%20(database)%20must%20start%20before%20the%20TV%20(application)%2C%20or%20the%20TV%20says%20there%20is%20no%20internet.%0ANext%20lesson%3A%2077%2C%20vSphere%20DRS.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 76: vSphere HA: VM Restart Priority و VM Overrides.
 Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
 
 Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/76.html
@@ -223,6 +240,7 @@ Five priorities: Highest, High, Medium (default), Low, Lowest.
 Condition before the next priority group starts: Resources allocated (default), Powered On, Guest Heartbeats detected (needs VMware Tools), App Heartbeats detected. Additional delay default 0 s; condition timeout default 600 s, after which HA continues anyway. Priority is a soft order; VM-to-VM rules are a hard dependency with no timeout.
 VM Overrides (Configure &gt; VM Overrides &gt; Add) change restart priority, condition, delay, timeout, isolation response, PDL/APD response, VM Monitoring and DRS automation level for single VMs.
 Demo: Cairo-Cluster default stays Medium; DB01-CL and CentOS set to Highest, ERP-App01 and ERP-App01-CI set to High, all with Guest Heartbeats detected. CentOS had no VMware Tools in lesson 72, so HA would wait for the timeout.
+From the instructor's speech: without an order all VMs start together, which loads the surviving hosts and breaks applications that depend on each other (the VM is up but its service is not). VMs with the same priority start together. A Disabled choice means the VM is not restarted. He recommends Guest Heartbeats detected; App Heartbeats is surest but slow. His example: delay 60 s, timeout lowered to 120 s. Overrides also work the other way: monitoring off for the cluster, on for one VM. Rarely used, but valuable in big data centers.
 Analogy used: power comes back after a cut: the router (database) must start before the TV (application), or the TV says there is no internet.
 Next lesson: 77, vSphere DRS.
 
