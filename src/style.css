@@ -58,6 +58,27 @@ thead th { background: var(--accent-bg); }
 .shot { display: block; margin: .6rem 0 1.4rem; }
 .shot img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
 
+/* Drawings of the opening stories (src/draw.mjs) */
+.draw { display: block; width: 100%; max-width: 480px; height: auto; margin: 1.4rem auto; }
+.draw text { font-size: 13px; text-anchor: middle; direction: rtl; fill: var(--ink); }
+.draw .b { font-weight: 600; } .draw .s { font-size: 12px; fill: var(--soft); }
+.draw .compute { fill: var(--compute); } .draw .storage { fill: var(--storage); } .draw .accent { fill: var(--accent); }
+.draw .room { fill: var(--card); stroke: var(--line); stroke-width: 1.5; }
+.draw .store { fill: var(--storage-bg); stroke: var(--storage); } .draw .team { fill: var(--compute-bg); stroke: var(--compute); }
+.draw .hot { fill: var(--wrong-bg); stroke: var(--wrong); } .draw .off { fill: var(--line); } .draw .keep { stroke: var(--accent); stroke-dasharray: 6 4; }
+.draw .who { fill: var(--compute); } .draw .boss { fill: var(--accent); } .draw .who.bad { fill: var(--wrong); } .draw .gone { opacity: .3; }
+.draw .desk { fill: var(--soft); } .draw .cab rect { fill: var(--storage-bg); } .draw .cab { stroke: var(--storage); stroke-width: 1.5; }
+.draw .arrow { stroke: var(--compute); stroke-width: 2.5; } .draw .arrow .tip { fill: var(--compute); stroke: none; }
+.draw .arrow.bad { stroke: var(--wrong); stroke-dasharray: 5 4; } .draw .arrow.bad .tip { fill: var(--wrong); }
+.draw .arrow.store { fill: none; stroke: var(--storage); } .draw .arrow.store .tip { fill: var(--storage); }
+.draw .no circle { fill: var(--wrong); } .draw .yes circle { fill: var(--right); } .draw .no path, .draw .yes path { fill: none; stroke: var(--card); stroke-width: 2.5; }
+.draw .say-box { fill: var(--accent-bg); } .draw .icon { fill: var(--soft); } .draw .icon.red { fill: var(--wrong); } .draw .icon.paper { fill: var(--card); stroke: var(--soft); stroke-width: 1.5; }
+.draw .line { fill: none; stroke: var(--soft); stroke-width: 3; } .draw .paper .line { stroke-width: 1.5; }
+.draw .split { stroke: var(--line); stroke-dasharray: 4 4; } .draw .door { stroke: var(--storage); stroke-width: 4; } .draw .road { stroke: var(--wrong); stroke-width: 4; stroke-dasharray: 8 5; }
+.draw .hop { fill: none; stroke: var(--compute); stroke-width: 2.5; } .draw .key { fill: none; stroke: var(--storage); stroke-width: 2.5; } .draw .moon { fill: var(--soft); }
+@media (prefers-reduced-motion: no-preference) { .draw .moves { animation: moves 5s ease-in-out infinite; } }
+@keyframes moves { 0%, 20% { transform: translate(var(--dx), var(--dy)); opacity: 1; } 55%, 92% { transform: none; opacity: 1; } 97% { transform: none; opacity: 0; } 98% { transform: translate(var(--dx), var(--dy)); opacity: 0; } 100% { transform: translate(var(--dx), var(--dy)); opacity: 1; } }
+
 /* Ask Claude button, always in reach */
 .ask { position: fixed; bottom: 1rem; left: 1rem; z-index: 3; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; max-width: calc(100% - 2rem); }
 .ask .btn { border-radius: 999px; box-shadow: 0 3px 14px rgb(0 0 0 / .25); }

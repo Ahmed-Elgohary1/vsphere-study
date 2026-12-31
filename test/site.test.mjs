@@ -38,6 +38,7 @@ for (const n of lessons) {
   test(`lesson ${n}: page is built and linked`, () => {
     const html = read(`docs/${n}.html`);
     assert.ok(!/\[\[\d+:/.test(html), 'unprocessed timestamp');
+    assert.match(html, /<svg class="draw"[^>]+aria-label="[^"]+"/, 'the opening story needs a drawing in src/draw.mjs');
     for (const [, id] of html.matchAll(/href="#(s\d+)"/g)) assert.ok(html.includes(`id="${id}"`));
     for (const [, alt, src] of read(`lessons/${n}.md`).matchAll(/!\[(.*?)\]\((.+?)\)/g)) {
       assert.ok(alt, `missing description: ${src}`);
