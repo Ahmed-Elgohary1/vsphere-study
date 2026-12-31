@@ -5,6 +5,7 @@ Simplified Egyptian Arabic lessons that follow Eng. Ebrahim Aldesouky's
 
 - `lessons/NN.md`: the lesson. `[[2:15]]` becomes a link to that moment in the video.
 - `lessons/NN.quiz.json`: its questions. `answer` is the index of the right option; options are shuffled on the page.
+- `lessons/NN.context.txt`: short English summary the "Ask Claude" button puts in a new chat.
 - `lessons/course.json`: the list of videos.
 - `docs/`: the built site. Don't edit it by hand.
 

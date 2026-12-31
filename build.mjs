@@ -35,6 +35,15 @@ const stamps = (md, id) =>
   md.replace(/\[\[(\d+):(\d\d)\]\]/g, (_, m, s) =>
     `<a class="stamp" href="https://www.youtube.com/watch?v=${id}&t=${+m * 60 + +s}s" target="_blank" rel="noopener">▶ ${m}:${s}</a>`);
 
+// The text a new Claude chat starts with. English keeps the link short; the reply is asked for in Egyptian Arabic.
+const chatPrompt = (v) => `I'm studying VMware vSphere 7 for an exam and have a question about lesson ${v.n}: ${nameOf(v)}.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/${v.n}.html
+${read(`lessons/${v.n}.context.txt`).trim()}
+
+سؤالي: `;
+
 for (const v of videos.filter((v) => hasLesson(v.n))) {
   const quiz = JSON.parse(read(`lessons/${v.n}.quiz.json`));
   const toc = [];
@@ -51,6 +60,7 @@ for (const v of videos.filter((v) => hasLesson(v.n))) {
       ? `<a class="btn" href="${next.n}.html">الدرس الجاي: ${esc(nameOf(next))}</a>`
       : `<p class="muted">الدرس الجاي: ${esc(nameOf(next))} (لسه بيتجهز)</p>`
     : '';
+  const prompt = chatPrompt(v);
   const body = `<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">الفيديو على YouTube (${v.duration})</a></header>
 <main data-lesson="${v.n}">
 <p class="num">فيديو ${v.n}</p>
@@ -58,7 +68,9 @@ for (const v of videos.filter((v) => hasLesson(v.n))) {
 <nav class="toc" aria-label="محتويات الدرس"><ol>${toc.map((t, i) => `<li><a href="#s${i + 1}">${t}</a></li>`).join('')}</ol></nav>
 ${html}
 <footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button>${nextHtml}</footer>
-</main>`;
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=${encodeURIComponent(prompt)}" data-prompt="${esc(prompt)}" target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>`;
   const data = JSON.stringify(quiz).replace(/</g, '\\u003c');
   writeFileSync(here(`docs/${v.n}.html`), page(`${v.n} - ${nameOf(v)}`, body,
     `<script type="application/json" id="quiz-data">${data}</script>\n<script src="app.js"></script>`));

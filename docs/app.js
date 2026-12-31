@@ -175,3 +175,9 @@ if (progress) {
   });
   progress.textContent = `خلصتي ${n} من ${ready.length} دروس جاهزة. التقدم بيتحفظ على الجهاز ده بس.`;
 }
+
+/* The link itself carries the lesson context; the clipboard copy is a fallback if the chat opens empty. */
+const ask = document.getElementById('ask');
+ask?.addEventListener('click', () => {
+  navigator.clipboard?.writeText(ask.dataset.prompt).then(() => { document.getElementById('ask-note').hidden = false; }, () => {});
+});

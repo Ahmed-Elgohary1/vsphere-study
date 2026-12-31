@@ -42,6 +42,16 @@ for (const n of lessons) {
   });
 }
 
+for (const n of lessons) {
+  test(`lesson ${n}: Claude link carries the lesson context`, () => {
+    const href = read(`docs/${n}.html`).match(/id="ask" href="([^"]+)"/)[1];
+    const url = new URL(href);
+    assert.equal(url.origin + url.pathname, 'https://claude.ai/new');
+    assert.ok(url.searchParams.get('q').includes(read(`lessons/${n}.context.txt`).trim()));
+    assert.ok(href.length < 6000, `link too long: ${href.length}`);
+  });
+}
+
 test('site assets exist', () => {
   for (const f of ['style.css', 'app.js', '.nojekyll']) assert.ok(existsSync(new URL(`docs/${f}`, root)), f);
 });
