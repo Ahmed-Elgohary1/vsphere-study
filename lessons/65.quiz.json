@@ -1,0 +1,62 @@
+[
+  {
+    "q": "عايزة تنقلي VM شغالة لـ Host تاني و Datastore تانية في خطوة واحدة. تختاري إيه؟",
+    "options": ["Change compute resource only", "Change storage only", "Change both compute resource and storage", "Cross vCenter Server export"],
+    "answer": 2,
+    "why": "ده الاختيار الوحيد اللي بيغير الـ Host والـ Datastore مع بعض جوه نفس الـ vCenter."
+  },
+  {
+    "q": "في الـ wizard اخترتي Host رقم 112. الـ Datastores اللي هتظهر في الخطوة اللي بعدها هي:",
+    "options": ["كل الـ Datastores في الـ Datacenter", "الـ Datastores اللي Host 112 شايفها", "الـ Datastores المشتركة بس", "الـ Datastore الحالية بتاعة الـ VM بس"],
+    "answer": 1,
+    "why": "القايمة بتتبني على الـ Host اللي اخترتيه، سواء Datastores محلية أو مشتركة."
+  },
+  {
+    "q": "الـ VM على local datastore في Host A، و Host B مش شايف الـ Datastore دي. عايزة تنقليها لـ Host B وهي شغالة. تعملي إيه؟",
+    "options": ["Change compute resource only", "مستحيل من غير ما تقفلي الـ VM", "Change storage only", "Change both compute resource and storage"],
+    "answer": 3,
+    "why": "لو غيرتي الـ Host بس، Host B مش هيوصل للـ disk. لما تنقلي الاتنين، الـ disk بيتنسخ لـ Datastore يقدر Host B يشوفها."
+  },
+  {
+    "q": "أنهي جزء غالبًا بياخد أطول وقت في النقل ده؟",
+    "options": ["نسخ الـ disk", "نسخ الـ RAM", "التحويل للـ Host الجديد", "الـ Compatibility check"],
+    "answer": 0,
+    "why": "الـ disk في الغالب أكبر بكتير من الـ RAM، فنسخه بياخد أطول وقت."
+  },
+  {
+    "q": "المهندس سايب ping -t شغال على الـ VM طول النقل. ليه؟",
+    "options": ["عشان يسرع النقل", "عشان الـ vMotion محتاج ping", "عشان يتأكد إن الـ VM لسه بترد وقت النقل", "عشان يعرف الـ Datastore الجديدة"],
+    "answer": 2,
+    "why": "طول ما الردود بتيجي، يبقى الـ VM شغالة ومتاحة على الشبكة."
+  },
+  {
+    "q": "نقلتي VM من Host 111 لـ 112 ومن SAN-DS15 لـ SAN-DS20. إيه اللي هيحصل لعنوان الـ IP بتاعها؟",
+    "options": ["هيبقى IP الـ Host 112", "هيفضل زي ما هو", "هيتمسح ولازم تكتبيه تاني", "هيتغير لأن الـ Datastore اتغيرت"],
+    "answer": 1,
+    "why": "الـ IP متسجل جوه نظام التشغيل بتاع الـ VM، والنقل مش بيغيره. بس لازم الشبكة الجديدة تكون مناسبة."
+  },
+  {
+    "q": "أنهي حاجة مش شرط لما بتنقلي الـ Host والـ Datastore مع بعض؟",
+    "options": ["Shared storage بين الاتنين Hosts", "vMotion network", "مساحة كافية في الـ Datastore الجديدة", "CPU متوافق"],
+    "answer": 0,
+    "why": "الـ disk نفسه بيتنسخ، فمش لازم الاتنين Hosts يكونوا شايفين نفس الـ Datastore."
+  },
+  {
+    "q": "عندك Datastore قربت تتملي، والـ Host شغال كويس ومش عايزة تغيريه. الأنسب:",
+    "options": ["Change compute resource only", "Change both compute resource and storage", "Clone", "Change storage only"],
+    "answer": 3,
+    "why": "المشكلة في التخزين بس، فـ Storage vMotion كفاية. مفيش داعي تغيري الـ Host."
+  },
+  {
+    "q": "خطوة Select vMotion priority: الاختيار High priority معناه إيه؟",
+    "options": ["الـ VM هتاخد CPU أكتر على طول", "عملية النقل ليها أولوية أعلى في الـ CPU فممكن تخلص أسرع", "الـ VM هتشتغل قبل غيرها بعد أي restart", "النقل هيتشفر"],
+    "answer": 1,
+    "why": "الأولوية دي لعملية النقل نفسها، مش لأداء الـ VM بعد كده."
+  },
+  {
+    "q": "بعد ما النقل خلص بنجاح، عندك كام نسخة شغالة من الـ VM؟",
+    "options": ["اتنين، القديمة والجديدة", "اتنين، بس القديمة مقفولة", "واحدة في المكان الجديد", "واحدة في المكان القديم لحد ما تمسحيها"],
+    "answer": 2,
+    "why": "Migration معناها نقل. لو عايزة نسختين، ده Clone."
+  }
+]

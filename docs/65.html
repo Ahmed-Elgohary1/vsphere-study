@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>65 - VM Migration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=q58NrrPyu7s" target="_blank" rel="noopener">الفيديو على YouTube (9:53)</a></header>
+<main data-lesson="65">
+<p class="num">فيديو 65</p>
+<h1>VM Migration</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">شوفيها بتتحرك</a></li><li><a href="#s3">أنواع النقل الأربعة</a></li><li><a href="#s4">إيه اللي بيحصل من جوه؟</a></li><li><a href="#s5">الـ Demo خطوة بخطوة</a></li><li><a href="#s6">جربي بنفسك</a></li><li><a href="#s7">الشروط قبل ما تنقلي</a></li><li><a href="#s8">كلمات مهمة</a></li><li><a href="#s9">خلي بالك</a></li><li><a href="#s10">اختبري نفسك</a></li><li><a href="#s11">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>تخيلي موظفة في شركة ليها حاجتين:</p>
+<ul>
+<li><strong>مكتب</strong> بتشتغل عليه.</li>
+<li><strong>دولاب ملفات</strong> فيه كل ورقها.</li>
+</ul>
+<p>الـ VM بالظبط زي الموظفة دي. المكتب هو الـ <strong>Host</strong>، يعني السيرفر اللي بيديها CPU و RAM. والدولاب هو الـ <strong>Datastore</strong>، يعني المكان اللي متخزن عليه الـ disk بتاعها.</p>
+<p>في الفيديوهات اللي فاتت نقلنا حاجة واحدة كل مرة: يا المكتب، يا الدولاب. النهارده هننقل <strong>الاتنين في خطوة واحدة</strong>، والموظفة لسه بترد على التليفون ومفيش عميل حس بحاجة.</p>
+<div class="note key"><b>الدرس كله في جملة</b>
+الاختيار التالت في شاشة Migrate اسمه <b>Change both compute resource and storage</b>، وبيغير الـ Host والـ Datastore مع بعض والـ VM شغالة.</div>
+
+<h2 id="s2">شوفيها بتتحرك</h2>
+<p>دوسي على كل نوع وركزي: إيه اللي اتنقل، وإيه اللي فضل مكانه؟</p>
+<div data-widget="sim"></div>
+
+<h2 id="s3">أنواع النقل الأربعة</h2>
+<p>أول شاشة في الـ Migrate wizard بتسألك عايزة تغيري إيه. <a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=15s" target="_blank" rel="noopener">▶ 0:15</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>بيتغير إيه</th>
+<th>اسمه والـ VM شغالة</th>
+<th>في مثال الموظفة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Change compute resource only</td>
+<td>الـ Host بس</td>
+<td>vMotion</td>
+<td>غيرت المكتب، والدولاب مكانه</td>
+</tr>
+<tr>
+<td>Change storage only</td>
+<td>الـ Datastore بس</td>
+<td>Storage vMotion</td>
+<td>نفس المكتب، والدولاب اتنقل</td>
+</tr>
+<tr>
+<td><strong>Change both compute resource and storage</strong></td>
+<td><strong>الاتنين</strong></td>
+<td>vMotion + Storage vMotion</td>
+<td><strong>نقلت المكتب والدولاب</strong></td>
+</tr>
+<tr>
+<td>Cross vCenter Server export</td>
+<td>بتروح لـ vCenter تاني مش مربوط بنفس الـ SSO domain</td>
+<td>نقل بين اتنين vCenter</td>
+<td>راحت فرع تاني بإدارة تانية</td>
+</tr>
+</tbody></table></div>
+<p>درس النهارده عن الصف التالت بس.</p>
+<h3>هنحتاجه إمتى؟</h3>
+<p><strong>مثال 1: سيرفر وستوردج جداد.</strong> الشركة اشترت Host جديد و Datastore جديدة. بدل ما تعملي vMotion وبعدها Storage vMotion، بتنقلي مرة واحدة.</p>
+<p><strong>مثال 2: الـ Host الجديد مش شايف الـ Datastore القديمة.</strong> لو حاولتي تنقلي الـ Host بس، الـ Compatibility check هيطلع خطأ ومش هيكمل، لأن الـ Host الجديد مش هيعرف يوصل للـ disk. زي موظفة رايحة مبنى جديد ودولابها مقفول عليه في المبنى القديم. هنا لازم تنقلي الاتنين.</p>
+<p><strong>مثال 3: صيانة.</strong> عايزة تفضي Host و Datastore قبل ما تشتغلي عليهم، ومن غير ما توقفي الخدمة.</p>
+<h2 id="s4">إيه اللي بيحصل من جوه؟</h2>
+<p>لما بتدوسي Finish، الموضوع بيمشي كده:</p>
+<ol class="flow">
+<li><b>فحص</b><span>vCenter بيتأكد إن الـ Host الجديد مناسب وإن الـ Datastore فيها مساحة.</span></li>
+<li><b>نسخ الـ disk</b><span>أطول مرحلة. الـ VM شغالة، وأي كتابة جديدة بتوصل للنسخة الجديدة كمان.</span></li>
+<li><b>نسخ الـ RAM</b><span>الذاكرة بتتنسخ للـ Host الجديد، وبعدها اللي اتغير منها أثناء النسخ.</span></li>
+<li><b>التحويل</b><span>لحظة قصيرة جدًا، والـ VM تكمل من المكان الجديد.</span></li>
+<li><b>تنضيف</b><span>النسخة القديمة بتتمسح من المكان القديم.</span></li>
+</ol>
+
+<h3>ليه نقل الـ disk أبطأ من نقل الـ RAM؟</h3>
+<p>مثال بأرقام من عندي للتوضيح: VM عندها <bdi dir="ltr"><b>8 GB</b></bdi> RAM و <bdi dir="ltr"><b>100 GB</b></bdi> على الـ disk، والشبكة بتنقل حوالي <bdi dir="ltr"><b>1 GB</b></bdi> في الثانية.</p>
+<div class="bars" role="img" aria-label="الذاكرة حوالي 8 ثواني، والديسك حوالي 100 ثانية">
+<div><span>RAM: حوالي 8 ثواني</span><i class="compute" style="width:8%"></i></div>
+<div><span>Disk: حوالي 100 ثانية</span><i class="storage" style="width:100%"></i></div>
+</div>
+
+<p>المهندس قال إن مفيش رقم ثابت للوقت. <a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=360s" target="_blank" rel="noopener">▶ 6:00</a> بيعتمد على:</p>
+<ul>
+<li>حجم الـ disk.</li>
+<li>سرعة الشبكة والستوردج.</li>
+<li>عدد النقلات اللي شغالة في نفس الوقت. كل ما زادت، كل واحدة بتبطأ.</li>
+</ul>
+<h2 id="s5">الـ Demo خطوة بخطوة</h2>
+<p>ده الوضع في الفيديو قبل وبعد:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>قبل</th>
+<th>بعد</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الـ VM</td>
+<td><code>CentOS</code></td>
+<td><code>CentOS</code></td>
+</tr>
+<tr>
+<td>الـ Host</td>
+<td><code>192.168.100.111</code></td>
+<td><code>192.168.100.112</code></td>
+</tr>
+<tr>
+<td>الـ Datastore</td>
+<td><code>SAN-DS15</code></td>
+<td><code>SAN-DS20</code></td>
+</tr>
+<tr>
+<td>الشبكة</td>
+<td><code>VM Network</code></td>
+<td><code>VM Network</code> (زي ما هي)</td>
+</tr>
+</tbody></table></div>
+<ol>
+<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=90s" target="_blank" rel="noopener">▶ 1:30</a> بيفتح تبويب <strong>Datastores</strong> بتاع الـ VM ويتأكد إنها على <code>SAN-DS15</code>.</li>
+<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=120s" target="_blank" rel="noopener">▶ 2:00</a> بيبص على الـ Host <code>112</code> ويشوف الـ Datastores اللي هو شايفها: <code>datastore1</code> و <code>SAN-DS15</code> و <code>SAN-DS20</code>.</li>
+<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=135s" target="_blank" rel="noopener">▶ 2:15</a> بيفتح <strong>Migrate</strong> ويختار <strong>Change both compute resource and storage</strong>.</li>
+<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=165s" target="_blank" rel="noopener">▶ 2:45</a> <strong>Select a compute resource:</strong> بيختار <code>192.168.100.112</code>، وتحت تظهر <em>Compatibility checks succeeded</em>.</li>
+<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=195s" target="_blank" rel="noopener">▶ 3:15</a> <strong>Select storage:</strong> القايمة فيها الـ Datastores اللي الـ Host <strong>اللي اخترناه</strong> شايفها. بيختار <code>SAN-DS20</code> ويسيب الـ disk format على <em>Same format as source</em>.</li>
+<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=240s" target="_blank" rel="noopener">▶ 4:00</a> <strong>Select networks:</strong> بيسيبها على <code>VM Network</code>.</li>
+<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=300s" target="_blank" rel="noopener">▶ 5:00</a> <strong>Select vMotion priority:</strong> بيسيبها على <em>High priority (recommended)</em>.</li>
+<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=315s" target="_blank" rel="noopener">▶ 5:15</a> <strong>Ready to complete:</strong> بيراجع الملخص ويدوس <strong>Finish</strong>.</li>
+<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=405s" target="_blank" rel="noopener">▶ 6:45</a> بيبص على <code>ping -t</code> اللي شغال على الـ VM، والردود لسه بتيجي.</li>
+<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=540s" target="_blank" rel="noopener">▶ 9:00</a> الـ Task بقت <em>Completed</em>، والـ VM ظهرت تحت <code>112</code> وعلى <code>SAN-DS20</code>.</li>
+</ol>
+<div class="note"><b>ليه الـ Host قبل الـ Datastore؟</b>
+عشان كل Host بيشوف Datastores معينة. لما تختاري الـ Host الأول، vCenter يعرف يعرض عليكي الأماكن اللي تنفع. زي ما بتختاري الشقة قبل ما تختاري الدولاب هيتحط في أنهي أوضة.</div>
+
+<h2 id="s6">جربي بنفسك</h2>
+<p>نفس الـ Demo، بس إنتي اللي بتختاري. <strong>المطلوب:</strong> انقلي <code>CentOS</code> من <code>111</code> و <code>SAN-DS15</code> إلى <code>112</code> و <code>SAN-DS20</code>.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s7">الشروط قبل ما تنقلي</h2>
+<ul>
+<li>الـ <strong>vMotion network</strong> متظبطة على الـ Host القديم والجديد (VMkernel adapter عليه خدمة vMotion).</li>
+<li>الـ CPU في الـ Host الجديد متوافق مع القديم. هنشوف حل اختلاف الأجيال في فيديو 81 (EVC).</li>
+<li>الـ Host الجديد <strong>شايف</strong> الـ Datastore الجديدة.</li>
+<li>الـ Datastore الجديدة فيها <strong>مساحة كافية</strong>.</li>
+<li>الشبكة اللي الـ VM عليها موجودة عند الـ Host الجديد، أو بتختاري بديل ليها.</li>
+</ul>
+<div class="note good"><b>مش شرط Shared Storage</b>
+في vMotion العادي الاتنين Hosts لازم يشوفوا نفس الـ Datastore. لكن لما بتنقلي الاتنين مع بعض، الـ disk بيتنسخ للمكان الجديد، فمش لازم يكون فيه Datastore مشتركة. ده بالظبط موضوع فيديو 66: Shared Nothing vMotion.</div>
+
+<h2 id="s8">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Compute resource</strong></td>
+<td>المكان اللي هيشغل الـ VM: Host أو Cluster أو Resource Pool أو vApp</td>
+</tr>
+<tr>
+<td><strong>Datastore</strong></td>
+<td>مساحة التخزين اللي عليها ملفات الـ VM</td>
+</tr>
+<tr>
+<td><strong>Local datastore</strong></td>
+<td>تخزين جوه Host واحد، وغالبًا هو بس اللي شايفه (زي <code>datastore1</code>)</td>
+</tr>
+<tr>
+<td><strong>Shared datastore</strong></td>
+<td>تخزين أكتر من Host شايفه (زي SAN)</td>
+</tr>
+<tr>
+<td><strong>Compatibility check</strong></td>
+<td>فحص vCenter بيعمله قبل النقل عشان يقولك هينفع ولا لأ</td>
+</tr>
+<tr>
+<td><strong>Disk format</strong></td>
+<td>طريقة حجز مساحة الـ disk: Thin أو Thick</td>
+</tr>
+<tr>
+<td><strong>vMotion priority</strong></td>
+<td>أولوية النقل في استخدام الـ CPU</td>
+</tr>
+<tr>
+<td><strong>Relocate virtual machine</strong></td>
+<td>اسم الـ Task اللي هتشوفيه تحت في Recent Tasks</td>
+</tr>
+</tbody></table></div>
+<h2 id="s9">خلي بالك</h2>
+<ul>
+<li><strong>&quot;Zero downtime&quot; مش معناها صفر حرفيًا.</strong> فيه توقف لحظي وقت التحويل، بس قصير لدرجة إن المستخدم مش بيحس بيه. في الامتحان الإجابة: من غير downtime.</li>
+<li><strong>الـ IP مش بيتغير.</strong> اللي اتغير هو الـ Host والـ Datastore، مش إعدادات الـ VM من جوه.</li>
+<li><strong>ده نقل، مش نسخ.</strong> بعد ما يخلص بيبقى عندك VM واحدة بس في المكان الجديد. لو عايزة نسخة تانية، ده اسمه Clone.</li>
+<li><strong>الـ High priority بيسرع النقل، مش الـ VM.</strong></li>
+<li><strong>خطوة vMotion priority بتظهر والـ VM شغالة.</strong> لو مقفولة، يبقى ده Cold Migration ومفيش RAM تتنقل.</li>
+</ul>
+<h2 id="s10">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s11">مراجعة ليلة الامتحان</h2>
+<ol>
+<li>Host بس = <strong>vMotion</strong>. Datastore بس = <strong>Storage vMotion</strong>. الاتنين = <strong>Change both</strong>.</li>
+<li>الترتيب: النوع، ثم Host، ثم Datastore، ثم Network، ثم Priority، ثم Finish.</li>
+<li>قايمة الـ Datastores بتعتمد على الـ Host اللي اخترتيه.</li>
+<li>مش محتاجة Shared Storage، بس محتاجة vMotion network و CPU متوافق ومساحة.</li>
+<li>أطول جزء هو نسخ الـ disk، والـ VM شغالة طول الوقت ده.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: Shared Nothing vSphere vMotion (لسه بيتجهز)</p></footer>
+</main>
+<script type="application/json" id="quiz-data">[{"q":"عايزة تنقلي VM شغالة لـ Host تاني و Datastore تانية في خطوة واحدة. تختاري إيه؟","options":["Change compute resource only","Change storage only","Change both compute resource and storage","Cross vCenter Server export"],"answer":2,"why":"ده الاختيار الوحيد اللي بيغير الـ Host والـ Datastore مع بعض جوه نفس الـ vCenter."},{"q":"في الـ wizard اخترتي Host رقم 112. الـ Datastores اللي هتظهر في الخطوة اللي بعدها هي:","options":["كل الـ Datastores في الـ Datacenter","الـ Datastores اللي Host 112 شايفها","الـ Datastores المشتركة بس","الـ Datastore الحالية بتاعة الـ VM بس"],"answer":1,"why":"القايمة بتتبني على الـ Host اللي اخترتيه، سواء Datastores محلية أو مشتركة."},{"q":"الـ VM على local datastore في Host A، و Host B مش شايف الـ Datastore دي. عايزة تنقليها لـ Host B وهي شغالة. تعملي إيه؟","options":["Change compute resource only","مستحيل من غير ما تقفلي الـ VM","Change storage only","Change both compute resource and storage"],"answer":3,"why":"لو غيرتي الـ Host بس، Host B مش هيوصل للـ disk. لما تنقلي الاتنين، الـ disk بيتنسخ لـ Datastore يقدر Host B يشوفها."},{"q":"أنهي جزء غالبًا بياخد أطول وقت في النقل ده؟","options":["نسخ الـ disk","نسخ الـ RAM","التحويل للـ Host الجديد","الـ Compatibility check"],"answer":0,"why":"الـ disk في الغالب أكبر بكتير من الـ RAM، فنسخه بياخد أطول وقت."},{"q":"المهندس سايب ping -t شغال على الـ VM طول النقل. ليه؟","options":["عشان يسرع النقل","عشان الـ vMotion محتاج ping","عشان يتأكد إن الـ VM لسه بترد وقت النقل","عشان يعرف الـ Datastore الجديدة"],"answer":2,"why":"طول ما الردود بتيجي، يبقى الـ VM شغالة ومتاحة على الشبكة."},{"q":"نقلتي VM من Host 111 لـ 112 ومن SAN-DS15 لـ SAN-DS20. إيه اللي هيحصل لعنوان الـ IP بتاعها؟","options":["هيبقى IP الـ Host 112","هيفضل زي ما هو","هيتمسح ولازم تكتبيه تاني","هيتغير لأن الـ Datastore اتغيرت"],"answer":1,"why":"الـ IP متسجل جوه نظام التشغيل بتاع الـ VM، والنقل مش بيغيره. بس لازم الشبكة الجديدة تكون مناسبة."},{"q":"أنهي حاجة مش شرط لما بتنقلي الـ Host والـ Datastore مع بعض؟","options":["Shared storage بين الاتنين Hosts","vMotion network","مساحة كافية في الـ Datastore الجديدة","CPU متوافق"],"answer":0,"why":"الـ disk نفسه بيتنسخ، فمش لازم الاتنين Hosts يكونوا شايفين نفس الـ Datastore."},{"q":"عندك Datastore قربت تتملي، والـ Host شغال كويس ومش عايزة تغيريه. الأنسب:","options":["Change compute resource only","Change both compute resource and storage","Clone","Change storage only"],"answer":3,"why":"المشكلة في التخزين بس، فـ Storage vMotion كفاية. مفيش داعي تغيري الـ Host."},{"q":"خطوة Select vMotion priority: الاختيار High priority معناه إيه؟","options":["الـ VM هتاخد CPU أكتر على طول","عملية النقل ليها أولوية أعلى في الـ CPU فممكن تخلص أسرع","الـ VM هتشتغل قبل غيرها بعد أي restart","النقل هيتشفر"],"answer":1,"why":"الأولوية دي لعملية النقل نفسها، مش لأداء الـ VM بعد كده."},{"q":"بعد ما النقل خلص بنجاح، عندك كام نسخة شغالة من الـ VM؟","options":["اتنين، القديمة والجديدة","اتنين، بس القديمة مقفولة","واحدة في المكان الجديد","واحدة في المكان القديم لحد ما تمسحيها"],"answer":2,"why":"Migration معناها نقل. لو عايزة نسختين، ده Clone."}]</script>
+<script src="app.js"></script>
+</body>
+</html>

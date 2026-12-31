@@ -1,0 +1,81 @@
+// Turns lessons/NN.md + lessons/NN.quiz.json into static pages in docs/ (served by GitHub Pages).
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from 'node:fs';
+import { marked } from 'marked';
+
+const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
+const here = (p) => new URL(p, import.meta.url);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const course = JSON.parse(read('lessons/course.json'));
+const videos = course.flatMap((g) => g.videos);
+const hasLesson = (n) => existsSync(here(`lessons/${n}.md`));
+const nameOf = (v) => v.title ?? `محاضرة ${v.n}`;
+
+mkdirSync(here('docs/'), { recursive: true });
+
+const page = (title, body, scripts = '') => `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+${body}
+${scripts}
+</body>
+</html>
+`;
+
+// [[2:15]] becomes a link that opens the video at that second.
+const stamps = (md, id) =>
+  md.replace(/\[\[(\d+):(\d\d)\]\]/g, (_, m, s) =>
+    `<a class="stamp" href="https://www.youtube.com/watch?v=${id}&t=${+m * 60 + +s}s" target="_blank" rel="noopener">▶ ${m}:${s}</a>`);
+
+for (const v of videos.filter((v) => hasLesson(v.n))) {
+  const quiz = JSON.parse(read(`lessons/${v.n}.quiz.json`));
+  const toc = [];
+  let html = marked.parse(stamps(read(`lessons/${v.n}.md`), v.id));
+  html = html.replace(/<h2>(.*?)<\/h2>/g, (_, t) => {
+    toc.push(t);
+    return `<h2 id="s${toc.length}">${t}</h2>`;
+  });
+  html = html.replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>');
+  const next = videos.find((x) => x.n === v.n + 1);
+  const nextHtml = next
+    ? hasLesson(next.n)
+      ? `<a class="btn" href="${next.n}.html">الدرس الجاي: ${esc(nameOf(next))}</a>`
+      : `<p class="muted">الدرس الجاي: ${esc(nameOf(next))} (لسه بيتجهز)</p>`
+    : '';
+  const body = `<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">الفيديو على YouTube (${v.duration})</a></header>
+<main data-lesson="${v.n}">
+<p class="num">فيديو ${v.n}</p>
+<h1>${esc(nameOf(v))}</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol>${toc.map((t, i) => `<li><a href="#s${i + 1}">${t}</a></li>`).join('')}</ol></nav>
+${html}
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button>${nextHtml}</footer>
+</main>`;
+  const data = JSON.stringify(quiz).replace(/</g, '\\u003c');
+  writeFileSync(here(`docs/${v.n}.html`), page(`${v.n} - ${nameOf(v)}`, body,
+    `<script type="application/json" id="quiz-data">${data}</script>\n<script src="app.js"></script>`));
+}
+
+const list = course.map((g) => `<section class="group"><h2>${esc(g.title)}</h2><ul>${g.videos.map((v) => {
+  const inner = `<span class="n">${v.n}</span><span class="t">${esc(nameOf(v))}</span>`;
+  return hasLesson(v.n)
+    ? `<li class="ready" data-n="${v.n}"><a href="${v.n}.html">${inner}<span class="state">ابدئي</span></a></li>`
+    : `<li><a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">${inner}<span class="state">الفيديو بس (${v.duration})</span></a></li>`;
+}).join('')}</ul></section>`).join('\n');
+writeFileSync(here('docs/index.html'), page('مذاكرة VMware vSphere 7', `<main class="home">
+<h1>مذاكرة VMware vSphere 7</h1>
+<p class="lead">شرح مبسط لكورس المهندس إبراهيم الدسوقي، من فيديو 65 لحد 127. كل درس فيه شرح ورسومات وتجربة عملية وأسئلة.</p>
+<p id="progress" class="muted"></p>
+${list}
+</main>`, '<script src="app.js"></script>'));
+
+for (const f of ['style.css', 'app.js']) copyFileSync(here(`src/${f}`), here(`docs/${f}`));
+writeFileSync(here('docs/.nojekyll'), '');
+console.log(`Built ${videos.filter((v) => hasLesson(v.n)).length} lesson(s), ${videos.length} videos listed.`);

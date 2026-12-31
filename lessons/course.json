@@ -1,0 +1,440 @@
+[
+ {
+  "title": "نقل الـ VMs (Migration)",
+  "videos": [
+   {
+    "n": 65,
+    "id": "q58NrrPyu7s",
+    "duration": "9:53",
+    "title": "VM Migration"
+   },
+   {
+    "n": 66,
+    "id": "HaD7rNvAEGc",
+    "duration": "13:23",
+    "title": "Shared Nothing vSphere vMotion"
+   },
+   {
+    "n": 67,
+    "id": "jyUhvwGNdls",
+    "duration": "37:04",
+    "title": null
+   }
+  ]
+ },
+ {
+  "title": "Cluster و High Availability",
+  "videos": [
+   {
+    "n": 68,
+    "id": "zViqMCez7pc",
+    "duration": "22:11",
+    "title": "vSphere Cluster"
+   },
+   {
+    "n": 69,
+    "id": "XLwV30PdYBI",
+    "duration": "26:34",
+    "title": "vSphere HA Overview"
+   },
+   {
+    "n": 70,
+    "id": "St8r_YjdZ8M",
+    "duration": "33:30",
+    "title": "vSphere HA Failure Scenarios"
+   },
+   {
+    "n": 71,
+    "id": "qF3YXJxtl_s",
+    "duration": "36:55",
+    "title": "vSphere HA Configurations"
+   },
+   {
+    "n": 72,
+    "id": "BdkM6lN7u6g",
+    "duration": "26:18",
+    "title": "vSphere HA Demo"
+   },
+   {
+    "n": 73,
+    "id": "7vsoQ24v6Vk",
+    "duration": "24:14",
+    "title": null
+   },
+   {
+    "n": 74,
+    "id": "rgHoqi6FJCI",
+    "duration": "20:01",
+    "title": "vSphere HA Admission Control"
+   },
+   {
+    "n": 75,
+    "id": "klQplxHdWJM",
+    "duration": "24:29",
+    "title": "vSphere HA VM Monitoring"
+   },
+   {
+    "n": 76,
+    "id": "dX8Dswncfe0",
+    "duration": "20:17",
+    "title": null
+   }
+  ]
+ },
+ {
+  "title": "DRS و vCLS و EVC",
+  "videos": [
+   {
+    "n": 77,
+    "id": "wgmqr4IJQUo",
+    "duration": "26:55",
+    "title": "vSphere DRS"
+   },
+   {
+    "n": 78,
+    "id": "p84ysXvcyEE",
+    "duration": "29:50",
+    "title": "vSphere DRS Demo"
+   },
+   {
+    "n": 79,
+    "id": "TwrHpjmJYpQ",
+    "duration": "26:10",
+    "title": null
+   },
+   {
+    "n": 80,
+    "id": "jhuWgR-TJn0",
+    "duration": "21:47",
+    "title": "vSphere Cluster Services (vCLS)"
+   },
+   {
+    "n": 81,
+    "id": "MkOxEOLliYI",
+    "duration": "21:57",
+    "title": "Enhanced vMotion Compatibility"
+   }
+  ]
+ },
+ {
+  "title": "vSAN",
+  "videos": [
+   {
+    "n": 82,
+    "id": "kDLi1FdM_wQ",
+    "duration": "36:30",
+    "title": "vSAN Overview"
+   },
+   {
+    "n": 83,
+    "id": "H7pfEFvZQC8",
+    "duration": "17:23",
+    "title": null
+   },
+   {
+    "n": 84,
+    "id": "ZN5tM6Nrcrk",
+    "duration": "26:52",
+    "title": "Configure vSAN Datastore"
+   },
+   {
+    "n": 85,
+    "id": "84m59hn6d44",
+    "duration": "30:44",
+    "title": "vSAN Object Based Storage"
+   },
+   {
+    "n": 86,
+    "id": "jRNJxdpl3qs",
+    "duration": "27:41",
+    "title": "vSAN VM Storage Policies"
+   },
+   {
+    "n": 87,
+    "id": "KURvE9cDxeI",
+    "duration": "10:26",
+    "title": "vSAN Fault Domains"
+   }
+  ]
+ },
+ {
+  "title": "Storage DRS",
+  "videos": [
+   {
+    "n": 88,
+    "id": "l8oUKglCujM",
+    "duration": "27:37",
+    "title": "Storage DRS (sDRS)"
+   },
+   {
+    "n": 89,
+    "id": "mQh0ynGgS_Y",
+    "duration": "14:22",
+    "title": "sDRS Anti Affinity Rules"
+   }
+  ]
+ },
+ {
+  "title": "Snapshots و Fault Tolerance",
+  "videos": [
+   {
+    "n": 90,
+    "id": "FDVRLNep0Nw",
+    "duration": "38:51",
+    "title": "VM Snapshots"
+   },
+   {
+    "n": 91,
+    "id": "UT2U-SNvvqo",
+    "duration": "17:50",
+    "title": "Quiesced Snapshots"
+   },
+   {
+    "n": 92,
+    "id": "2qFuop9AxBU",
+    "duration": "34:28",
+    "title": "vSphere Fault Tolerance (FT)"
+   }
+  ]
+ },
+ {
+  "title": "التحديثات (Lifecycle Manager) وما بعدها",
+  "videos": [
+   {
+    "n": 93,
+    "id": "KR5fHVzHR2g",
+    "duration": "17:45",
+    "title": "vCenter Server Update Planner"
+   },
+   {
+    "n": 94,
+    "id": "Lph8XU265_8",
+    "duration": "39:05",
+    "title": "vSphere Lifecycle Manager (vLCM)"
+   },
+   {
+    "n": 95,
+    "id": "0Kbnn7Zn2ZQ",
+    "duration": "34:10",
+    "title": "vLCM: Creating Baselines to Update ESXi"
+   },
+   {
+    "n": 96,
+    "id": "LdDU2HD1Gto",
+    "duration": "24:27",
+    "title": null
+   },
+   {
+    "n": 97,
+    "id": "8dsJsz2Fipo",
+    "duration": "22:30",
+    "title": null
+   },
+   {
+    "n": 98,
+    "id": "K99aVQEYKhk",
+    "duration": "19:27",
+    "title": null
+   },
+   {
+    "n": 99,
+    "id": "rbH4MpN-1nc",
+    "duration": "29:40",
+    "title": null
+   }
+  ]
+ },
+ {
+  "title": "Users و Roles وما بعدها",
+  "videos": [
+   {
+    "n": 100,
+    "id": "n48JFB7jgeg",
+    "duration": "25:16",
+    "title": "ESXi Users and Roles"
+   },
+   {
+    "n": 101,
+    "id": "WvLvcsG9xTk",
+    "duration": "16:37",
+    "title": null
+   },
+   {
+    "n": 102,
+    "id": "DgxSdLt7KSM",
+    "duration": "34:19",
+    "title": null
+   },
+   {
+    "n": 103,
+    "id": "MAyJ4JIXB5Q",
+    "duration": "24:15",
+    "title": null
+   },
+   {
+    "n": 104,
+    "id": "Ge5LAVp-jEk",
+    "duration": "31:23",
+    "title": null
+   },
+   {
+    "n": 105,
+    "id": "CA4aWT8-w1Y",
+    "duration": "18:11",
+    "title": null
+   },
+   {
+    "n": 106,
+    "id": "RtFjpgvfJXo",
+    "duration": "18:37",
+    "title": null
+   },
+   {
+    "n": 107,
+    "id": "x5OYxhle0po",
+    "duration": "35:17",
+    "title": null
+   },
+   {
+    "n": 108,
+    "id": "GuquV3oWIg4",
+    "duration": "28:34",
+    "title": null
+   }
+  ]
+ },
+ {
+  "title": "Host Profiles و Scheduled Tasks وما بعدها",
+  "videos": [
+   {
+    "n": 109,
+    "id": "ew17lonisQE",
+    "duration": "38:13",
+    "title": "vSphere Host Profiles"
+   },
+   {
+    "n": 110,
+    "id": "MBXuJ3ZiadI",
+    "duration": "22:05",
+    "title": null
+   },
+   {
+    "n": 111,
+    "id": "iD76EMdwI6k",
+    "duration": "17:07",
+    "title": null
+   },
+   {
+    "n": 112,
+    "id": "xWWnXB_Amo8",
+    "duration": "17:58",
+    "title": "Creating vSphere Scheduled Task"
+   },
+   {
+    "n": 113,
+    "id": "dtprJ_IDcz8",
+    "duration": "29:29",
+    "title": null
+   },
+   {
+    "n": 114,
+    "id": "4gNvHJ6n9T0",
+    "duration": "30:25",
+    "title": null
+   }
+  ]
+ },
+ {
+  "title": "Monitoring و Alarms",
+  "videos": [
+   {
+    "n": 115,
+    "id": "YpazmZM4QQQ",
+    "duration": "19:08",
+    "title": "vSphere Monitoring and Performance"
+   },
+   {
+    "n": 116,
+    "id": "6s-rK7Zmk8k",
+    "duration": "17:19",
+    "title": "Using Alarms"
+   }
+  ]
+ },
+ {
+  "title": "توزيع الموارد (Resource Pools و vApp)",
+  "videos": [
+   {
+    "n": 117,
+    "id": "9ZpJxj6w6ac",
+    "duration": "31:01",
+    "title": "Reservations, Limits and Shares"
+   },
+   {
+    "n": 118,
+    "id": "i4x-X6VM6Z4",
+    "duration": "23:09",
+    "title": "Managing Resource Pools"
+   },
+   {
+    "n": 119,
+    "id": "tFvhC8yB8yw",
+    "duration": "15:51",
+    "title": null
+   },
+   {
+    "n": 120,
+    "id": "Sv4PJ5AxHlM",
+    "duration": "20:53",
+    "title": "Managing vApp"
+   }
+  ]
+ },
+ {
+  "title": "vCenter HA و Linked Mode والتراخيص والختام",
+  "videos": [
+   {
+    "n": 121,
+    "id": "6czw88Wb5CE",
+    "duration": "40:23",
+    "title": "vCenter Server High Availability"
+   },
+   {
+    "n": 122,
+    "id": "AJAi3rns4t4",
+    "duration": "22:40",
+    "title": "vCenter Enhanced Linked Mode"
+   },
+   {
+    "n": 123,
+    "id": "2JS80m_Yb_4",
+    "duration": "24:01",
+    "title": null
+   },
+   {
+    "n": 124,
+    "id": "5UoSfsZ07SQ",
+    "duration": "35:35",
+    "title": null
+   },
+   {
+    "n": 125,
+    "id": "TyIm-eNmyJo",
+    "duration": "46:43",
+    "title": "vSphere Editions and Licensing"
+   },
+   {
+    "n": 126,
+    "id": "Jd9Zuu5xs-4",
+    "duration": "13:47",
+    "title": "Conclusion & Next Steps"
+   },
+   {
+    "n": 127,
+    "id": "kVgbslzg3Eo",
+    "duration": "16:18",
+    "title": "General Discussion"
+   }
+  ]
+ }
+]

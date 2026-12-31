@@ -1,0 +1,177 @@
+// Progress lives only in this browser (localStorage).
+const store = {
+  get(n) { try { return JSON.parse(localStorage.getItem('lesson-' + n)) || {}; } catch { return {}; } },
+  set(n, patch) { try { localStorage.setItem('lesson-' + n, JSON.stringify({ ...store.get(n), ...patch })); } catch { /* private mode */ } },
+};
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v);
+  e.append(...kids);
+  return e;
+};
+const lesson = document.querySelector('main')?.dataset.lesson;
+
+/* What moves in each migration type */
+function sim(root) {
+  const modes = [
+    ['vMotion', 'الـ Host بس', 1, 0, 'اللي اتنقل: الـ CPU والـ RAM. الـ disk فضل مكانه، عشان كده لازم Host 112 يكون شايف نفس الـ Datastore.'],
+    ['Storage vMotion', 'الـ Datastore بس', 0, 1, 'اللي اتنقل: الـ disk. الـ VM لسه شغالة على نفس الـ Host.'],
+    ['Change both', 'الاتنين (درس النهارده)', 1, 1, 'الاتنين اتنقلوا في عملية واحدة: الـ VM بقت على Host 112 والـ disk بتاعها على SAN-DS20.'],
+  ];
+  const stage = el('div', { class: 'stage', dir: 'ltr' });
+  stage.innerHTML = `<div class="box host a"><b>Host 111</b></div><div class="box host b"><b>Host 112</b></div>
+    <div class="box ds a"><b>SAN-DS15</b></div><div class="box ds b"><b>SAN-DS20</b></div>
+    <div class="chip compute">CPU + RAM</div><div class="chip storage">Disk</div>`;
+  const say = el('p', { class: 'say', 'aria-live': 'polite' }, 'ده الوضع قبل النقل: الـ VM شغالة على Host 111 والـ disk على SAN-DS15.');
+  const buttons = el('div', { class: 'choices' });
+  const [chipC, chipS] = stage.querySelectorAll('.chip');
+  const all = [];
+  let timer;
+  modes.forEach(([name, sub, c, s, text]) => {
+    const b = el('button', { type: 'button', 'aria-pressed': 'false', onclick() {
+      clearTimeout(timer);
+      all.forEach((x) => x.setAttribute('aria-pressed', x === b));
+      chipC.classList.remove('moved'); chipS.classList.remove('moved');
+      say.textContent = 'بيتنقل...';
+      timer = setTimeout(() => {
+        chipS.classList.toggle('moved', !!s); chipC.classList.toggle('moved', !!c);
+        say.textContent = text;
+      }, 700);
+    } }, el('b', { dir: 'ltr' }, name), el('span', {}, sub));
+    all.push(b); buttons.append(b);
+  });
+  root.append(buttons, stage, say);
+}
+
+/* Practice version of the vSphere Migrate wizard */
+function wizard(root) {
+  const steps = [
+    { name: 'Select a migration type', ask: 'عايزين نغير الـ Host والـ Datastore مع بعض.', ok: 2, options: [
+      ['Change compute resource only', 'ده هيغير الـ Host بس، والـ disk هيفضل على SAN-DS15.'],
+      ['Change storage only', 'ده هيغير الـ Datastore بس، والـ VM هتفضل على Host 111.'],
+      ['Change both compute resource and storage', 'مظبوط. كده هيظهرلك خطوة للـ Host وخطوة للـ Datastore.'],
+      ['Cross vCenter Server export', 'ده لنقل الـ VM لـ vCenter تاني، وإحنا جوه نفس الـ vCenter.']] },
+    { name: 'Select a compute resource', ask: 'هننقل لأنهي Host؟', ok: 1, options: [
+      ['192.168.100.111', 'ده الـ Host اللي الـ VM عليه دلوقتي.'],
+      ['192.168.100.112', 'مظبوط. Compatibility checks succeeded.'],
+      ['192.168.100.113', 'Host موجود فعلًا، بس المطلوب 112.']] },
+    { name: 'Select storage', ask: 'دي الـ Datastores اللي Host 112 شايفها. هنختار أنهي؟', ok: 2, options: [
+      ['datastore1 (20.34 GB free)', 'هتنفع من ناحية المساحة، بس المطلوب SAN-DS20.'],
+      ['SAN-DS15 (10.22 GB free)', 'دي الـ Datastore الحالية، يعني الـ disk مش هيتنقل.'],
+      ['SAN-DS20 (18.2 GB free)', 'مظبوط، وفيها مساحة كافية.']] },
+    { name: 'Select networks', ask: 'الـ VM على VM Network، والشبكة دي موجودة عند Host 112.', ok: 0, options: [
+      ['VM Network', 'مظبوط. نفس الشبكة، فالـ VM هتفضل متوصلة عادي.']] },
+    { name: 'Select vMotion priority', ask: 'هنمشي على الاختيار اللي VMware بتنصح بيه.', ok: 0, options: [
+      ['Schedule vMotion with high priority (recommended)', 'مظبوط. النقل ممكن يخلص أسرع.'],
+      ['Schedule normal vMotion', 'بيشتغل، بس النقل ممكن ياخد وقت أطول. المطلوب الـ recommended.']] },
+  ];
+  let at = 0;
+  const side = el('ol', { class: 'wsteps' });
+  const pane = el('div', { class: 'wpane' });
+  root.append(el('div', { class: 'wizard', dir: 'ltr' }, el('div', { class: 'wtitle' }, 'Migrate | CentOS'), side, pane));
+  const names = [...steps.map((s) => s.name), 'Ready to complete'];
+
+  function draw(focus) {
+    side.replaceChildren(...names.map((n, i) => el('li', { value: i + 1, class: i < at ? 'past' : i === at ? 'now' : '' }, n)));
+    pane.replaceChildren();
+    if (at === steps.length) return summary(focus);
+    const s = steps[at];
+    const say = el('p', { class: 'say', dir: 'rtl', 'aria-live': 'polite' });
+    const next = el('button', { type: 'button', class: 'btn', disabled: '', onclick() { at++; draw(true); } }, 'NEXT');
+    const heading = el('p', { class: 'wname', tabindex: '-1' }, s.name);
+    const opts = s.options.map(([label, reply], i) => el('label', {},
+      el('input', { type: 'radio', name: 'w' + at, onchange() {
+        say.textContent = reply;
+        say.className = 'say ' + (i === s.ok ? 'right' : 'wrong');
+        next.disabled = i !== s.ok;
+      } }), el('span', {}, label)));
+    pane.append(heading, el('p', { dir: 'rtl' }, s.ask), ...opts, say, el('div', { class: 'wnav' }, next));
+    if (focus) heading.focus({ preventScroll: true });
+  }
+  function summary(focus) {
+    const rows = [['Migration Type', 'Change compute resource and storage'], ['Virtual Machine', 'CentOS'], ['Host', '192.168.100.112'],
+      ['vMotion Priority', 'High'], ['Storage', 'SAN-DS20'], ['Disk Format', 'Same format as source'], ['Networks', 'No network reassignments']];
+    const table = el('table', {}, el('tbody', {}, ...rows.map(([k, v]) => el('tr', {}, el('th', { scope: 'row' }, k), el('td', {}, v)))));
+    const heading = el('p', { class: 'wname', tabindex: '-1' }, 'Ready to complete');
+    const out = el('div', { 'aria-live': 'polite' });
+    const finish = el('button', { type: 'button', class: 'btn', onclick() {
+      finish.disabled = true;
+      const bar = el('i');
+      const label = el('p', {}, 'Relocate virtual machine: 0%');
+      out.append(label, el('div', { class: 'bar' }, bar));
+      let p = 0;
+      const t = setInterval(() => {
+        p = Math.min(100, p + 5);
+        bar.style.width = p + '%';
+        label.textContent = `Relocate virtual machine: ${p}%`;
+        if (p < 100) return;
+        clearInterval(t);
+        label.textContent = 'Relocate virtual machine: Completed';
+        out.append(el('p', { class: 'say right', dir: 'rtl' }, 'برافو! CentOS بقت على Host 112 و SAN-DS20، وفضلت شغالة طول النقل.'),
+          el('button', { type: 'button', class: 'btn ghost', onclick() { at = 0; draw(true); } }, 'من الأول'));
+      }, 120);
+    } }, 'FINISH');
+    pane.append(heading, el('div', { class: 'scroll' }, table), el('div', { class: 'wnav' }, finish), out);
+    if (focus) heading.focus({ preventScroll: true });
+  }
+  draw(false);
+}
+
+/* Scored quiz; options are shuffled on every attempt */
+function quiz(root) {
+  const data = JSON.parse(document.getElementById('quiz-data').textContent);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function start() {
+    let right = 0, answered = 0;
+    const score = el('div', { class: 'score', 'aria-live': 'polite' });
+    const best = store.get(lesson).best;
+    score.textContent = best == null ? `${data.length} أسئلة. اختاري إجابة وهتشوفي السبب على طول.` : `أحسن نتيجة ليكي: ${best} من ${data.length}`;
+    const cards = data.map((item, n) => {
+      const why = el('p', { class: 'say', 'aria-live': 'polite' });
+      const btns = shuffle(item.options.map((text, i) => ({ text, ok: i === item.answer }))).map((o) => {
+        const b = el('button', { type: 'button', dir: 'auto', onclick() {
+          btns.forEach((x) => { x.b.disabled = true; if (x.ok) x.b.classList.add('right'); });
+          if (o.ok) right++; else b.classList.add('wrong');
+          answered++;
+          why.className = 'say ' + (o.ok ? 'right' : 'wrong');
+          why.textContent = (o.ok ? 'صح. ' : 'مش دي. ') + item.why;
+          score.textContent = `${right} صح من ${answered}`;
+          if (answered === data.length) finish();
+        } }, o.text);
+        return { b, ok: o.ok };
+      });
+      return el('fieldset', {}, el('legend', {}, `${n + 1}. ${item.q}`), ...btns.map((x) => x.b), why);
+    });
+    function finish() {
+      store.set(lesson, { best: Math.max(right, store.get(lesson).best ?? 0) });
+      const msg = right >= data.length * 0.8 ? 'ممتاز، إنتي فاهمة الدرس.' : 'راجعي أسباب الأسئلة اللي غلطتي فيها، وبعدين جربي تاني.';
+      root.append(el('div', { class: 'note key' }, el('b', {}, `النتيجة: ${right} من ${data.length}`), msg),
+        el('button', { type: 'button', class: 'btn', onclick() { start(); root.scrollIntoView(); } }, 'أعيد الاختبار'));
+    }
+    root.replaceChildren(score, ...cards);
+  }
+  start();
+}
+
+const widgets = { sim, wizard, quiz };
+document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
+
+const done = document.getElementById('done');
+if (done) {
+  const show = () => { const d = !!store.get(lesson).done; done.textContent = d ? 'الدرس خلص ✓' : 'خلصت الدرس ده'; done.setAttribute('aria-pressed', d); };
+  done.addEventListener('click', () => { store.set(lesson, { done: !store.get(lesson).done }); show(); });
+  show();
+}
+
+const progress = document.getElementById('progress');
+if (progress) {
+  const ready = [...document.querySelectorAll('.ready')];
+  let n = 0;
+  ready.forEach((li) => {
+    const s = store.get(li.dataset.n);
+    if (s.done) { n++; li.classList.add('finished'); }
+    const bits = [s.done && 'خلص ✓', s.best != null && `أحسن نتيجة ${s.best}`].filter(Boolean);
+    if (bits.length) li.querySelector('.state').textContent = bits.join('، ');
+  });
+  progress.textContent = `خلصتي ${n} من ${ready.length} دروس جاهزة. التقدم بيتحفظ على الجهاز ده بس.`;
+}
