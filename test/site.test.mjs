@@ -9,6 +9,8 @@ const files = readdirSync(new URL('lessons/', root));
 const lessons = files.filter((f) => /^\d+\.md$/.test(f)).map((f) => parseInt(f));
 const videos = JSON.parse(read('lessons/course.json')).flatMap((g) => g.videos);
 
+test('app.js parses', () => { new Function(read('src/app.js')); });
+
 test('course lists videos 65 to 127 once each', () => {
   assert.deepEqual(videos.map((v) => v.n), Array.from({ length: 63 }, (_, i) => i + 65));
   assert.equal(new Set(videos.map((v) => v.id)).size, 63);

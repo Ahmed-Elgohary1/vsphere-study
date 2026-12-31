@@ -1,0 +1,23 @@
+{
+ "title": "Create VM/Host Rule | Cairo-Cluster",
+ "task": "Reconfigure cluster",
+ "steps": [
+  {"name": "Configure", "ask": "نفتح أنهي صفحة في الـ Cluster؟", "ok": 1, "options": [
+   ["VM Overrides", "دي لإعداد مختلف لـ VM واحدة، زي فيديو 78."],
+   ["VM/Host Rules", "مظبوط. وبعدها Add."],
+   ["VM/Host Groups", "دي محتاجينها لو هنربط VMs بـ Hosts معينة. هنا مش محتاجين."]]},
+  {"name": "Type", "ask": "السيرفرين نفس الموقع، ولازم واحد يفضل شغال لو Host وقع.", "ok": 2, "options": [
+   ["Keep Virtual Machines Together", "كده لو الـ Host وقع، الاتنين يقعوا مع بعض."],
+   ["Virtual Machines to Hosts", "دي بتحدد أنهي Hosts، بس مش بتضمن إنهم متفرقين."],
+   ["Separate Virtual Machines", "مظبوط. كل واحد على Host."]]},
+  {"name": "Members", "ask": "نضيف مين؟", "ok": 0, "options": [
+   ["Web-01 and Web-02", "مظبوط. الاتنين في نفس الـ Rule."],
+   ["Web-01 only", "واحدة لوحدها هتتفرق عن مين؟ لازم اتنين على الأقل."],
+   ["All VMs", "كده محتاجة Host لكل VM، وده مش هينفع."]]},
+  {"name": "Enable rule", "ask": "آخر حاجة قبل OK.", "ok": 0, "options": [
+   ["Checked", "مظبوط. DRS هيبدأ يفرقهم في ثواني."],
+   ["Unchecked", "الـ Rule هتتحفظ، بس مش هتتطبق."]]}
+ ],
+ "summary": [["Name", "Web-Servers"], ["Type", "Separate Virtual Machines"], ["Members", "Web-01, Web-02"], ["Enable rule", "Yes"]],
+ "done": "كل سيرفر على Host لوحده. لو واحد وقع، التاني شايل الموقع."
+}

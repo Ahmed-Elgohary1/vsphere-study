@@ -410,27 +410,40 @@ function balance(root) {
 }
 
 /* Lesson 78: can DRS move this VM? */
-function canmove(root) {
-  const pick = { disk: 'shared', vmotion: 'on', level: 'none' };
+function picker(root, name, groups, judge) {
+  const pick = Object.fromEntries(groups.map(([key, , options]) => [key, options[0][0]]));
   const say = el('p', { class: 'say', 'aria-live': 'polite' });
-  const show = () => {
-    const { disk, vmotion, level } = pick;
-    const [ok, text] = level === 'off' ? [false, 'لأ، ومش هيقترح كمان. إنتي قلتي له يسيبها.']
-      : disk === 'local' ? [false, 'لأ. الـ Host التاني مش شايف ملفاتها. زي ABCWSQL01 في الـ demo.']
-        : vmotion === 'off' ? [false, 'لأ. من غير vMotion مفيش نقل لـ VM شغالة.']
-          : level === 'manual' ? [false, 'مش لوحده. هيكتب اقتراح في Recommendations ويستنى موافقتك.']
-            : [true, 'أيوه، هينقلها وهي شغالة. زي CentOS و Mail-SRV01 في الـ demo.'];
-    say.className = 'say ' + (ok ? 'right' : 'wrong');
-    say.textContent = text;
-  };
-  for (const [key, title, options] of [
+  const show = () => { const [ok, text] = judge(pick); say.className = 'say ' + (ok ? 'right' : 'wrong'); say.textContent = text; };
+  for (const [key, title, options] of groups) root.append(el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map(([value, text]) =>
+    el('label', {}, el('input', { type: 'radio', name: `${name}-${key}`, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text)))));
+  root.append(say);
+  show();
+}
+
+function canmove(root) {
+  picker(root, 'canmove', [
     ['disk', 'ملفات الـ VM', [['shared', 'Shared storage'], ['local', 'Local datastore']]],
     ['vmotion', 'vMotion على الـ Hosts', [['on', 'شغال'], ['off', 'مش شغال']]],
     ['level', 'VM Override', [['none', 'مفيش'], ['manual', 'Manual'], ['off', 'Disabled']]],
-  ]) root.append(el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map(([value, text]) =>
-    el('label', {}, el('input', { type: 'radio', name: 'canmove-' + key, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text)))));
-  root.append(say);
-  show();
+  ], ({ disk, vmotion, level }) => level === 'off' ? [false, 'لأ، ومش هيقترح كمان. إنتي قلتي له يسيبها.']
+      : disk === 'local' ? [false, 'لأ. الـ Host التاني مش شايف ملفاتها. زي ABCWSQL01 في الـ demo.']
+        : vmotion === 'off' ? [false, 'لأ. من غير vMotion مفيش نقل لـ VM شغالة.']
+          : level === 'manual' ? [false, 'مش لوحده. هيكتب اقتراح في Recommendations ويستنى موافقتك.']
+            : [true, 'أيوه، هينقلها وهي شغالة. زي CentOS و Mail-SRV01 في الـ demo.']);
+}
+
+/* Lesson 79: where a VM starts under each VM-Host rule. The host group is 111 and 112; 113 is outside it. */
+function rules(root) {
+  picker(root, 'rules', [
+    ['rule', 'العلاقة', [['must', 'Must run'], ['should', 'Should run'], ['mustnot', 'Must Not run'], ['shouldnot', 'Should Not run']]],
+    ['up', 'الـ Hosts الشغالة', [['all', 'كلهم'], ['out', '113 بس'], ['in', '111 و 112 بس']]],
+  ], ({ rule, up }) => {
+    const inside = rule === 'must' || rule === 'should';
+    const wanted = inside ? 'على 111 أو 112' : 'على 113';
+    if (up === 'all' || (up === 'in') === inside) return [true, `هتقوم ${wanted}، زي ما الـ Rule عايزة.`];
+    return rule.startsWith('must') ? [false, `مش هتقوم. الـ Rule إجبارية، وHA كمان بيحترمها.`]
+      : [true, `هتقوم ${inside ? 'على 113' : 'على 111 أو 112'}. مش المفضل، بس أحسن ما تفضل واقفة.`];
+  });
 }
 
 /* Scored quiz; options are shuffled on every attempt */
@@ -469,7 +482,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

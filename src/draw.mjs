@@ -25,6 +25,8 @@ const bus = (x, y, n, c = '') => `<g class="lap ${c}"><rect x="${x - 50}" y="${y
 // One supermarket checkout, cashier on the right; queue() puts its customers in line.
 const lane = (y, name, c = '') => room(10, y, 340, 56, '', c) + (c === 'off' ? `<g class="gone">${worker(318, y + 52, 'boss')}</g>` : worker(318, y + 52, 'boss')) + t(42, y + 33, name, 's');
 const queue = (y, n) => Array.from({ length: n }, (_, i) => person(262 - i * 34, y + 50)).join('');
+// Lesson 79: a car with room for people standing at (x ± 25, y - 8).
+const car = (x, y, c = '') => `<g class="lap ${c}"><rect x="${x - 66}" y="${y - 60}" width="132" height="56" rx="14"/><circle class="dot" cx="${x - 38}" cy="${y - 2}" r="8"/><circle class="dot" cx="${x + 38}" cy="${y - 2}" r="8"/></g>`;
 // Lesson 65: two drives above two laptops. The file ends on drive `at`; the laptop changes or stays.
 const drives = (at) => cloud(270, 40) + cloud(90, 40) + t(337, 30, 'Drive 1', 's') + t(24, 30, 'Drive 2', 's') + (at === 1 ? file(270, 56) : `<g class="gone">${file(270, 56)}</g>` + arrow(216, 40, 144, 40, 'store') + moves(180, 0, file(90, 56)));
 const laptops = (change) => laptop(270, 128, change ? 'gone' : '') + laptop(90, 128, change ? '' : 'gone') + (change ? arrow(216, 104, 144, 104) : '') + t(270, 151, 'لابتوب 1') + t(90, 151, 'لابتوب 2') + (change ? yes(90, 101) : yes(270, 101));
@@ -109,6 +111,16 @@ const scenes = {
     lane(8, 'كاشير 1') + queue(8, 1) + cabinet(214, 58) + t(150, 38, 'حاجتها هنا', 'storage') + lane(72, 'كاشير 2') + `<g class="gone">${queue(72, 1)}</g>` + no(262, 100) + t(150, 105, 'متنفعش هنا')],
   '78c': [194, 'بالليل كاشير 3 مقفول', () =>
     lane(8, 'كاشير 1') + queue(8, 1) + lane(72, 'كاشير 2') + queue(72, 1) + lane(136, 'كاشير 3', 'off') + `<path class="moon" d="M200 148a14 14 0 1 0 10 24a16 16 0 0 1-10-24z"/>` + t(140, 169, 'مقفول بالليل')],
+  '79a': [126, 'كل واحد معاه مفتاح في عربية لوحده', () =>
+    car(270, 76) + person(270, 66, 'boss') + car(90, 76) + person(90, 66, 'boss') + t(270, 108, 'إنتي ومفتاح') + t(90, 108, 'أخوكي ومفتاح')],
+  '79b': [126, 'الأم والبيبي في نفس العربية', () =>
+    car(270, 76) + person(295, 66, 'boss') + person(245, 66, 'boss') + yes(270, 42) + car(90, 76) + t(270, 108, 'الأم والبيبي', 'b') + t(90, 108, 'عربية تانية')],
+  '79c': [126, 'تيتة في العربية اللي فيها تكييف', () =>
+    car(270, 76) + person(270, 66, 'boss') + car(90, 76) + t(270, 108, 'فيها تكييف', 'b') + t(90, 108, 'من غير تكييف')],
+  '79d': [126, 'عربية التكييف عطلت وتيتة ركبت التانية', () =>
+    car(270, 76, 'gone') + no(270, 46) + car(90, 76) + moves(180, 0, person(90, 66, 'boss')) + arrow(200, 44, 160, 44) + t(270, 108, 'عطلت') + t(90, 108, 'تيتة ركبت دي', 'b')],
+  '79e': [126, 'عربية التكييف عطلت وتيتة فضلت في البيت', () =>
+    car(286, 76, 'gone') + no(286, 46) + person(180, 72, 'boss') + arrow(168, 44, 140, 44, 'bad') + car(71, 76) + no(71, 46) + t(286, 108, 'عطلت') + t(180, 108, 'مستنية', 'b') + t(71, 108, 'فاضية')],
 };
 
 export const drawing = (n) => {

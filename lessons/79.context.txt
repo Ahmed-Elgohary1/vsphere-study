@@ -1,0 +1,9 @@
+Topic: vSphere DRS affinity rules, VM/Host Rules and VM/Host Groups (vSphere 7.0).
+Path: Cluster > Configure > VM/Host Rules. Types: Keep Virtual Machines Together (affinity), Separate Virtual Machines (anti-affinity), Virtual Machines to Hosts, Virtual Machines to Virtual Machines (restart order between groups, not covered in the video).
+Demo 1: CentOS and Mail-SRV01 were both on host 113; a Separate rule made DRS move Mail-SRV01 to 112 within seconds.
+Demo 2: a Keep Together rule made DRS move Web-SRV01 from 112 to 113, next to CentOS.
+Demo 3: VM group SQL-VMs (ABCWSQL01, DB01-CL) and host group ESXi-High-CPU (111, 112); the options were explained but the rule was cancelled, not saved.
+Must = required: DRS, HA and DPM never break it, so the VM stays off if the group's hosts are down. Should = preferred, can be broken. Must Not and Should Not are the opposites. The instructor recommends Should.
+Conflicting VM-VM rules: the older wins and the newer is disabled. Defined By: User or System.
+Analogy used: a family trip in two cars (hosts): two people with copies of the flat key ride separately, a mother and baby ride together, and grandma needs the air-conditioned car (should = she takes another car if it breaks, must = she stays home).
+Next lesson: 80, vSphere Cluster Services (vCLS).
