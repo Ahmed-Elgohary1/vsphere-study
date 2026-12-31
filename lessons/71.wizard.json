@@ -1,0 +1,26 @@
+{
+ "title": "Edit Cluster Settings | Cairo-Cluster",
+ "task": "Configuring vSphere HA",
+ "steps": [
+  {"name": "Where is HA?", "ask": "إنتي واقفة على الـ Cluster في تاب Configure. تفتحي إيه؟", "ok": 1, "options": [
+   ["vSphere DRS", "دي ميزة التوزيع، مش HA."],
+   ["vSphere Availability", "مظبوط. إعدادات HA هنا."],
+   ["Quickstart", "ممكن تفعليه من هناك كمان، بس الإعدادات التفصيلية في vSphere Availability."]]},
+  {"name": "vSphere HA", "ask": "عايزين نشغل الحماية.", "ok": 0, "options": [
+   ["On", "مظبوط. الـ agent هيتسطب على كل Host وبعدها الانتخاب."],
+   ["Off", "كده لو Host وقع، الـ VMs هتفضل واقفة."]]},
+  {"name": "Host Failure Response", "ask": "لو Host وقع، نعمل إيه في الـ VMs؟", "ok": 0, "options": [
+   ["Restart VMs", "مظبوط. ده الـ default وده هدف HA."],
+   ["Disabled", "كده HA شغال اسمًا بس ومش هيقوم حاجة."]]},
+  {"name": "Heartbeat datastores", "ask": "ظهر تحذير: 1 أقل من المطلوب 2. الحل الصح في الشغل؟", "ok": 1, "options": [
+   ["das.ignoreInsufficientHbDatastore = true", "ده بيخفي التحذير بس. مقبول في معمل، مش في الشغل."],
+   ["Add a second shared datastore", "مظبوط. كده فيه مكانين للنبض."],
+   ["Turn off vSphere HA", "كده شيلتي الحماية كلها عشان تحذير."]]},
+  {"name": "Check HA State", "ask": "3 Hosts و HA اتفعل صح. تتوقعي تشوفي إيه في عمود HA State؟", "ok": 2, "options": [
+   ["3 Primary", "الـ Primary واحد بس في الـ Cluster لما الشبكة سليمة."],
+   ["3 Secondary", "لازم واحد يتنتخب Primary."],
+   ["1 Primary, 2 Secondary", "مظبوط. الانتخاب خلص."]]}
+ ],
+ "summary": [["vSphere HA", "On"], ["Host Failure Response", "Restart VMs"], ["Heartbeat datastores", "2"], ["Expected state", "1 Primary, 2 Secondary"]],
+ "done": "HA شغال، والنبض ليه مكانين، وعارفة مين الـ Primary."
+}

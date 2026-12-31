@@ -204,6 +204,31 @@ function ha(root) {
   show();
 }
 
+/* Lesson 71: failure, partition or isolation, from the same checks HA makes */
+function beat(root) {
+  const pick = { net: 'no', ds: 'yes', gw: 'yes' };
+  const rows = {};
+  const say = el('p', { class: 'say', 'aria-live': 'polite' });
+  const show = () => {
+    const { net, ds, gw } = pick;
+    rows.ds.hidden = net === 'yes';
+    rows.gw.hidden = net === 'yes' || ds === 'no';
+    const [ok, text] = net === 'yes' ? [true, 'سليم. النبض واصل على الشبكة، فمفيش داعي نبص على الـ Datastore.']
+      : ds === 'no' ? [false, 'Host Failure: ساكت على الشبكة والـ Datastore. الـ VMs هتعمل restart على Host تاني.']
+      : gw === 'yes' ? [false, 'Network Partition: الـ Host شغال وشبكته شغالة، بس مقسوم عن الـ Primary. الـ VMs لسه شغالة عليه.']
+      : [false, 'Network Isolation: الـ Host شغال بس مقطوع عن الكل. الـ VMs بتفضل شغالة عليه في الـ default.'];
+    say.className = 'say ' + (ok ? 'right' : 'wrong');
+    say.textContent = text;
+  };
+  for (const [key, title] of [['net', 'نبض على الشبكة؟'], ['ds', 'نبض على الـ Datastore؟'], ['gw', 'الـ Host واصل للـ isolation address؟']]) {
+    rows[key] = el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...[['yes', 'أيوه'], ['no', 'لأ']].map(([value, text]) =>
+      el('label', {}, el('input', { type: 'radio', name: 'beat-' + key, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text))));
+    root.append(rows[key]);
+  }
+  root.append(say);
+  show();
+}
+
 /* Lesson 73: what HA does when a datastore becomes unreachable, with the lab's settings */
 function apd(root) {
   const groups = {
@@ -271,7 +296,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

@@ -1,0 +1,12 @@
+[
+ {"q":"الـ Network Heartbeat بتاع HA بيمشي في العادي على:","options":["vMotion Network","Management Network","VM Network","Fault Tolerance Network"],"answer":1,"why":"النبض بين الـ Hosts بيمشي على الـ Management Network. ولو vSAN شغال، بيستعمل شبكة الـ vSAN."},
+ {"q":"إمتى الـ Primary بيبص على الـ Datastore Heartbeat؟","options":["طول الوقت بدل الشبكة","لما VM تعمل restart","لما نبض الشبكة من Host يقف","لما الـ vCenter يقع"],"answer":2,"why":"الشبكة الأول. الـ Datastore للتأكد لما الشبكة تسكت."},
+ {"q":"Host مفيش منه نبض على الشبكة ولا على الـ Datastore. ده:","options":["Host Failure","Network Partition","Network Isolation","Admission Control"],"answer":0,"why":"سكت في الاتنين، يبقى وقع، والـ VMs هتقوم على Host تاني."},
+ {"q":"Host مش بيوصل للـ Primary ولا للـ isolation address، بس لسه بيكتب نبضه على الـ Datastore. ده:","options":["Host Failure","Network Partition","PDL","Network Isolation"],"answer":3,"why":"هو شغال بس مقطوع عن الشبكة كلها. لو كان واصل للـ isolation address كان هيبقى partition."},
+ {"q":"الـ isolation address في الـ default هو:","options":["الـ vCenter","الـ default gateway","الـ DNS server","الـ Primary Host"],"answer":1,"why":"الـ Host بيعمل ping للـ gateway عشان يعرف هو اللي مقطوع ولا لأ."},
+ {"q":"HA بيحتاج كام heartbeat datastore لكل Host في الـ default؟","options":["2","1","5","10"],"answer":0,"why":"الـ default اتنين، والحد الأقصى خمسة."},
+ {"q":"ظهر: heartbeat datastores for this host is 1, which is less than required: 2. الحل الصح:","options":["تعملي restart للـ vCenter","تقفلي HA","تضيفي Datastore مشتركة تانية","تضيفي Host رابع"],"answer":2,"why":"المشكلة في عدد الـ Datastores المشتركة. إخفاء التحذير من Advanced Options مش بيحلها."},
+ {"q":"فعلتي HA على 3 Hosts وكله سليم. عمود HA State فيه:","options":["3 Primary","2 Primary و 1 Secondary","3 Secondary","1 Primary و 2 Secondary"],"answer":3,"why":"الانتخاب بيختار واحد بس."},
+ {"q":"Host اتعزل عن الشبكة، والإعدادات كلها default. الـ VMs اللي عليه:","options":["بتفضل شغالة عليه","بتتمسح","بتتنقل بـ vMotion","بتتقفل كلها"],"answer":0,"why":"Response for Host Isolation في الـ default مقفول، فالـ VMs بتكمل على نفس الـ Host."},
+ {"q":"ليه HA مش بيقول إن الـ Host وقع أول ما الشبكة تسكت؟","options":["عشان يستنى إذن الـ vCenter","ممكن تكون الشبكة بس اللي فيها مشكلة والـ VMs شغالة","عشان الـ license","عشان DRS يخلص شغله"],"answer":1,"why":"عشان كده فيه Datastore Heartbeat: بيفرق بين Host واقع و Host مقطوع."}
+]

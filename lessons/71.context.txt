@@ -1,0 +1,6 @@
+Topic: vSphere HA heartbeats and enabling HA (vSphere 7.0).
+Network heartbeats run between primary and secondary hosts on the management network. If they stop, the primary checks datastore heartbeats (default 2 shared datastores per host, maximum 5, not vSAN) before deciding.
+Outcomes: no network and no datastore heartbeat = host failure (VMs restart elsewhere); datastore heartbeat present = network partition (host still reaches the isolation address) or network isolation (host cannot reach it; default isolation address is the default gateway; default response leaves VMs running).
+Demo: Cairo-Cluster with 3 hosts; Configure > vSphere Availability > Edit > turn on vSphere HA; tasks show agent installation and "Waiting for cluster election to complete"; Hosts tab HA State shows 1 Running (Primary) and 2 Connected (Secondary). Warning: "The number of vSphere HA heartbeat datastores for this host is 1, which is less than required: 2"; fix by adding a second shared datastore; das.ignoreInsufficientHbDatastore=true only hides it.
+Analogy used: floor supervisor who phones each office, then checks the attendance book.
+Next lesson: 72, vSphere HA demo.
