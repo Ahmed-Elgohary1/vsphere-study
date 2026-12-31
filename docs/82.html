@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>82 - vSAN Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=kDLi1FdM_wQ" target="_blank" rel="noopener">الفيديو على YouTube (36:30)</a></header>
+<main data-lesson="82">
+<p class="num">فيديو 82</p>
+<h1>vSAN Overview</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">ليه ده مهم؟</a></li><li><a href="#s3">Cache و Capacity</a></li><li><a href="#s4">المساحة بتطلع كام؟</a></li><li><a href="#s5">Disk Group</a></li><li><a href="#s6">الشبكة</a></li><li><a href="#s7">قبل ما تشتري أي حاجة</a></li><li><a href="#s8">الملفات شكلها إيه؟</a></li><li><a href="#s9">جربي: التصميم ده ينفع؟</a></li><li><a href="#s10">جربي بنفسك</a></li><li><a href="#s11">الشروط</a></li><li><a href="#s12">كلمات مهمة</a></li><li><a href="#s13">خلي بالك</a></li><li><a href="#s14">اختبري نفسك</a></li><li><a href="#s15">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>إنتي واتنين أصحابك، كل واحد عنده لابتوب بهارد <strong dir="ltr">⁦500 GB⁩</strong>.</p>
+<p><strong>كل هارد لوحده.</strong> محدش شايف ملفات التاني.</p>
+<svg class="draw" viewBox="0 0 360 114" role="img" aria-label="3 لابتوبات، كل واحد هارده لوحده ومحدش شايف التاني"><g class="lap "><rect x="264" y="20" width="72" height="46" rx="5"/><path d="M254 68h92l-5 7h-82z"/></g><g class="doc"><path d="M289 28h15l7 7v23h-22z"/><path d="M294 41h12M294 47h12M294 53h8"/></g><text x="300" y="100" class="">⁦500 GB⁩</text><g class="lap "><rect x="144" y="20" width="72" height="46" rx="5"/><path d="M134 68h92l-5 7h-82z"/></g><g class="doc"><path d="M169 28h15l7 7v23h-22z"/><path d="M174 41h12M174 47h12M174 53h8"/></g><text x="180" y="100" class="">⁦500 GB⁩</text><g class="lap "><rect x="24" y="20" width="72" height="46" rx="5"/><path d="M14 68h92l-5 7h-82z"/></g><g class="doc"><path d="M49 28h15l7 7v23h-22z"/><path d="M54 41h12M54 47h12M54 53h8"/></g><text x="60" y="100" class="">⁦500 GB⁩</text><g class="no"><circle cx="240" cy="44" r="10"/><path d="M236 40l8 8m0-8l-8 8"/></g><g class="no"><circle cx="120" cy="44" r="10"/><path d="M116 40l8 8m0-8l-8 8"/></g></svg>
+
+<p><strong>جمعتوا الـ 3 هاردات في مساحة واحدة.</strong> كأنه Google Drive بتاعكم، من غير ما تدفعوا لحد. والـ 3 شايفين نفس الملفات.</p>
+<svg class="draw" viewBox="0 0 360 176" role="img" aria-label="الـ 3 هاردات اتجمعوا في مساحة واحدة 1.5 تيرا"><path class="cloud" d="M150 70a17 17 0 0 1-3-34a26 26 0 0 1 48-10a19 19 0 0 1 21 20a13 13 0 0 1-4 24z"/><text x="180" y="52" class="storage">⁦1.5 TB⁩</text><text x="180" y="82" class="b">مساحة واحدة</text><g class="arrow store"><path d="M300 88L241.2 54.9"/><path class="tip" d="M236 52L242.3 61.0L247.0 52.7z"/></g><g class="arrow store"><path d="M60 88L118.8 54.9"/><path class="tip" d="M124 52L113.0 52.7L117.7 61.0z"/></g><g class="lap "><rect x="264" y="92" width="72" height="46" rx="5"/><path d="M254 140h92l-5 7h-82z"/></g><g class="lap "><rect x="144" y="92" width="72" height="46" rx="5"/><path d="M134 140h92l-5 7h-82z"/></g><g class="lap "><rect x="24" y="92" width="72" height="46" rx="5"/><path d="M14 140h92l-5 7h-82z"/></g><g class="yes"><circle cx="300" cy="115" r="10"/><path d="M295 115l4 4l6-7"/></g><g class="yes"><circle cx="180" cy="115" r="10"/><path d="M175 115l4 4l6-7"/></g><g class="yes"><circle cx="60" cy="115" r="10"/><path d="M55 115l4 4l6-7"/></g><text x="180" y="168" class="">الـ 3 شايفين نفس الملفات</text></svg>
+
+<p><strong>طيب والسرعة؟</strong> زي المطبخ: اللي بتستخدميه كل شوية على الرخامة، قريب وسريع. والباقي في المخزن، كبير وأبطأ.</p>
+<svg class="draw" viewBox="0 0 360 134" role="img" aria-label="الرخامة صغيرة وسريعة والمخزن كبير وأبطأ"><g class="who "><circle cx="330" cy="45" r="7.5"/><path d="M319 78v-11a11 11 0 0 1 22 0v11z"/></g><rect class="room team" x="216" y="14" width="80" height="72" rx="8"/><g class="doc"><path d="M245 34h15l7 7v23h-22z"/><path d="M250 47h12M250 53h12M250 59h8"/></g><rect class="room store" x="10" y="14" width="176" height="72" rx="8"/><g class="doc"><path d="M33 34h15l7 7v23h-22z"/><path d="M38 47h12M38 53h12M38 59h8"/></g><g class="doc"><path d="M69 34h15l7 7v23h-22z"/><path d="M74 47h12M74 53h12M74 59h8"/></g><g class="doc"><path d="M105 34h15l7 7v23h-22z"/><path d="M110 47h12M110 53h12M110 59h8"/></g><g class="doc"><path d="M141 34h15l7 7v23h-22z"/><path d="M146 47h12M146 53h12M146 59h8"/></g><text x="256" y="106" class="b">الرخامة</text><text x="256" y="126" class="s">صغيرة وسريعة</text><text x="98" y="106" class="b">المخزن</text><text x="98" y="126" class="s">كبير وأبطأ</text></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>اللابتوب</td>
+<td><strong dir="ltr">Host</strong></td>
+</tr>
+<tr>
+<td>الهارد اللي جواه</td>
+<td><strong dir="ltr">Local disk</strong></td>
+</tr>
+<tr>
+<td>المساحة المشتركة</td>
+<td><strong dir="ltr">vSAN Datastore</strong></td>
+</tr>
+<tr>
+<td>الرخامة</td>
+<td><strong dir="ltr">Cache tier</strong></td>
+</tr>
+<tr>
+<td>المخزن</td>
+<td><strong dir="ltr">Capacity tier</strong></td>
+</tr>
+</tbody></table></div>
+<div class="note key"><b>الدرس كله في جملة</b>
+الـ <b>vSAN</b> بيجمع الهاردات اللي جوه الـ Hosts في <b>Shared datastore</b> واحد، من غير ما تشتري جهاز storage منفصل.</div>
+
+<h2 id="s2">ليه ده مهم؟</h2>
+<p>في كل الدروس اللي فاتت، vMotion و HA و DRS كانوا محتاجين <strong dir="ltr">Shared storage</strong>. والمعتاد إنك تشتري جهاز storage كبير وتوصليه بالـ Hosts.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>جهاز storage منفصل</th>
+<th>vSAN</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الهاردات فين؟</td>
+<td>في جهاز لوحده</td>
+<td>جوه الـ Hosts نفسها</td>
+</tr>
+<tr>
+<td>محتاجة حد متخصص storage؟</td>
+<td>غالبًا</td>
+<td>نفس الـ admin بتاع vSphere</td>
+</tr>
+<tr>
+<td>vMotion و HA و DRS</td>
+<td>شغالين</td>
+<td>شغالين برضو</td>
+</tr>
+</tbody></table></div>
+<p>الفكرة دي اسمها <strong dir="ltr">Software-Defined Storage</strong>. ولما السيرفر الواحد يبقى فيه الـ compute والـ storage مع بعض، ده اسمه <strong dir="ltr">HCI</strong>، اختصار Hyper-Converged Infrastructure <a class="stamp" href="https://www.youtube.com/watch?v=kDLi1FdM_wQ&t=40s" target="_blank" rel="noopener">▶ 0:40</a>. فيه شركات تانية بتعمل نفس الفكرة، زي <strong dir="ltr">Nutanix</strong>.</p>
+<a class="shot" href="img/82/01-layers.webp" target="_blank"><img src="img/82/01-layers.webp" alt="طبقات vSAN من الهاردات لحد الـ VMs" loading="lazy"></a>
+<p>اقري الصورة من تحت لفوق: هاردات الـ 3 Hosts بتتجمع، وتبقى Datastore واحد، وعليه الـ VMs.</p>
+<h2 id="s3">Cache و Capacity</h2>
+<p>كل Host بيشارك بنوعين هاردات <a class="stamp" href="https://www.youtube.com/watch?v=kDLi1FdM_wQ&t=540s" target="_blank" rel="noopener">▶ 9:00</a>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong dir="ltr">Cache tier</strong></th>
+<th><strong dir="ltr">Capacity tier</strong></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>زي</td>
+<td>الرخامة</td>
+<td>المخزن</td>
+</tr>
+<tr>
+<td>شغلته</td>
+<td>السرعة</td>
+<td>يشيل ملفات الـ VMs</td>
+</tr>
+<tr>
+<td>نوعه</td>
+<td><strong>SSD إجباري</strong></td>
+<td>SSD <strong>أو</strong> HDD</td>
+</tr>
+<tr>
+<td>بيتحسب في المساحة؟</td>
+<td><strong>لأ</strong></td>
+<td>أيوه</td>
+</tr>
+</tbody></table></div>
+<p>ونوع الـ Capacity بيحدد اسم الـ vSAN كله:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاسم</th>
+<th>الـ Cache</th>
+<th>الـ Capacity</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Hybrid</strong></td>
+<td>SSD</td>
+<td>HDD</td>
+</tr>
+<tr>
+<td><strong dir="ltr">All-Flash</strong></td>
+<td>SSD</td>
+<td>SSD</td>
+</tr>
+</tbody></table></div>
+<p>الـ All-Flash أسرع، وموجود من <strong dir="ltr">vSAN 6.0</strong>. المهندس قال إن أغلب الناس بقت تختاره، لأن سعر الـ SSD قرب من الـ HDD <a class="stamp" href="https://www.youtube.com/watch?v=kDLi1FdM_wQ&t=1980s" target="_blank" rel="noopener">▶ 33:00</a>.</p>
+<div class="note"><b>ليه الـ HDD بطيء؟</b>
+جواه أسطوانة بتلف. أسرع واحدة 15,000 لفة في الدقيقة، ولو زادت هتسخن جدًا. الـ SSD مفيهوش حاجة بتتحرك <a class="stamp" href="https://www.youtube.com/watch?v=kDLi1FdM_wQ&t=600s" target="_blank" rel="noopener">▶ 10:00</a>.</div>
+
+<h2 id="s4">المساحة بتطلع كام؟</h2>
+<p>مثال المهندس <a class="stamp" href="https://www.youtube.com/watch?v=kDLi1FdM_wQ&t=1500s" target="_blank" rel="noopener">▶ 25:00</a>: 3 Hosts، وكل واحد فيه 4 هاردات capacity، والواحد ⁦500 GB⁩.</p>
+<ol class="flow">
+<li><b>كل Host</b><span>4 هاردات في ⁦500 GB⁩، يعني ⁦2 TB⁩.</span></li>
+<li><b>الـ 3 Hosts</b><span>2 في 3، يعني ⁦6 TB⁩.</span></li>
+<li><b>بعد الـ format</b><span>حوالي ⁦5.9 TB⁩. ده اللي هتشوفيه.</span></li>
+</ol>
+
+<a class="shot" href="img/82/03-datastore.webp" target="_blank"><img src="img/82/03-datastore.webp" alt="Datastore واحد من 3 Hosts" loading="lazy"></a>
+<p>بصي في الصورة: الـ SSD اللي في الـ Cache متحسبش.</p>
+<div class="note"><b>هتقدري تملي الـ ⁦5.9 TB⁩ كلها؟</b>
+لأ. دي نقطة مش في الفيديو: vSAN في العادي بيحفظ <b>نسختين</b> من بيانات الـ VM على 2 Hosts، عشان لو واحد وقع. يعني المساحة الفعلية حوالي النص.</div>
+
+<p><strong>والـ Datastore واحد بس لكل Cluster</strong> <a class="stamp" href="https://www.youtube.com/watch?v=kDLi1FdM_wQ&t=1580s" target="_blank" rel="noopener">▶ 26:20</a>. مينفعش تقسمي الـ ⁦6 TB⁩ على اتنين vSAN datastore.</p>
+<h2 id="s5">Disk Group</h2>
+<p>الهاردات جوه كل Host بتتجمع في مجموعة اسمها <strong dir="ltr">Disk Group</strong> <a class="stamp" href="https://www.youtube.com/watch?v=kDLi1FdM_wQ&t=1640s" target="_blank" rel="noopener">▶ 27:20</a>:</p>
+<ul>
+<li><strong>Cache واحد</strong> بالظبط، ولازم SSD.</li>
+<li>من <strong>1 لـ 7</strong> هاردات Capacity.</li>
+<li>الـ Host الواحد فيه لحد <strong dir="ltr">5</strong> Disk Groups.</li>
+</ul>
+<a class="shot" href="img/82/04-groups.webp" target="_blank"><img src="img/82/04-groups.webp" alt="Disk Groups نوع Flash ونوع Hybrid" loading="lazy"></a>
+<p>ليه تعملي أكتر من مجموعة؟</p>
+<ol>
+<li>عايزة أكتر من 7 هاردات capacity.</li>
+<li>عايزة سرعة أعلى. كل مجموعة ليها Cache لوحدها، يعني 2 Cache بدل واحد.</li>
+</ol>
+<h2 id="s6">الشبكة</h2>
+<p>الهاردات في سيرفرات مختلفة، فلازم تتكلم مع بعض <strong>على الشبكة</strong> <a class="stamp" href="https://www.youtube.com/watch?v=kDLi1FdM_wQ&t=920s" target="_blank" rel="noopener">▶ 15:20</a>.</p>
+<ul>
+<li>كل Host محتاج <strong dir="ltr">VMkernel adapter</strong> متعلم عليه خدمة <strong dir="ltr">vSAN</strong>.</li>
+<li>الأحسن VLAN لوحده.</li>
+<li>ينفع Standard switch أو Distributed switch. المهندس بيفضل الـ Distributed.</li>
+</ul>
+<a class="shot" href="img/82/05-network.webp" target="_blank"><img src="img/82/05-network.webp" alt="شبكة vSAN بين الـ Hosts" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>أقل سرعة شبكة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Hybrid</strong></td>
+<td>⁦1 Gb⁩</td>
+</tr>
+<tr>
+<td><strong dir="ltr">All-Flash</strong></td>
+<td><strong dir="ltr">⁦10 Gb⁩</strong></td>
+</tr>
+</tbody></table></div>
+<h2 id="s7">قبل ما تشتري أي حاجة</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=kDLi1FdM_wQ&t=1200s" target="_blank" rel="noopener">▶ 20:00</a> أهم نصيحة في الدرس: <strong>مش أي هارد أو سيرفر بيدعم vSAN</strong>. المهندس قابل ده بنفسه: السيرفرات جديدة، والهاردات مش مدعومة، والأخطاء فضلت تطلع.</p>
+<p>الحل: موقع <strong dir="ltr">vSAN ReadyNode</strong>. فيه السيرفرات والهاردات المتجربة، ادخليه <strong>قبل</strong> الشراء.</p>
+<a class="shot" href="img/82/02-requirements.webp" target="_blank"><img src="img/82/02-requirements.webp" alt="شروط الـ Host" loading="lazy"></a>
+<p>ولو عايزة حاجة جاهزة خالص، فيه <strong dir="ltr">VxRail</strong> من Dell. السيرفر بينزل وعليه vSAN من الأول.</p>
+<h2 id="s8">الملفات شكلها إيه؟</h2>
+<p>في الـ datastore العادي، هارد الـ VM ملف اسمه VMDK. في vSAN نفس الهارد بيتحفظ كـ <strong dir="ltr">object</strong>. إنتي بتتعاملي معاه عادي، والـ vSAN هو اللي بيوزعه على الـ Hosts.</p>
+<a class="shot" href="img/82/06-object.webp" target="_blank"><img src="img/82/06-object.webp" alt="هارد الـ VM محفوظ كـ object" loading="lazy"></a>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s9">جربي: التصميم ده ينفع؟</h2>
+<p>كل هارد Capacity مساحته ⁦1 TB⁩، وفي كل Host مجموعة واحدة.</p>
+<div data-widget="vsan"></div>
+
+<h2 id="s10">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> شركة عندها 3 سيرفرات، وعايزة أسرع vSAN ممكن.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s11">الشروط</h2>
+<ul>
+<li><strong dir="ltr">3 Hosts</strong> على الأقل، ولحد <strong dir="ltr">64</strong>، وكلهم في Cluster على vCenter.</li>
+<li>في كل Host بيشارك بهاردات: <strong dir="ltr">1 SSD</strong> للـ Cache، و <strong>هارد واحد</strong> على الأقل للـ Capacity.</li>
+<li>الهاردات <strong>فاضية</strong>. vSAN بيعملها format بطريقته.</li>
+<li>شبكة vSAN: <strong dir="ltr">⁦1 Gb⁩</strong> للـ Hybrid، و <strong dir="ltr">⁦10 Gb⁩</strong> للـ All-Flash.</li>
+<li>كارت الهاردات (الـ RAID controller) على <strong dir="ltr">Passthrough</strong> أو <strong dir="ltr">RAID 0</strong>.</li>
+<li>من <strong>8 لـ ⁦32 GB⁩</strong> RAM في كل Host، حسب عدد الهاردات والمجموعات.</li>
+<li><strong dir="ltr">License</strong> خاصة بالـ vSAN، غير بتاعة vSphere.</li>
+</ul>
+<p>مفيش برنامج تنزليه. الـ vSAN موجود جوه ESXi، وبتفعليه من الـ Cluster <a class="stamp" href="https://www.youtube.com/watch?v=kDLi1FdM_wQ&t=360s" target="_blank" rel="noopener">▶ 6:00</a>.</p>
+<h2 id="s12">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">vSAN</strong></td>
+<td>يجمع هاردات الـ Hosts في Datastore واحد</td>
+</tr>
+<tr>
+<td><strong dir="ltr">HCI</strong></td>
+<td>الـ compute والـ storage في نفس السيرفر</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Cache tier</strong></td>
+<td>SSD للسرعة، مش للتخزين</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Capacity tier</strong></td>
+<td>الهاردات اللي عليها ملفات الـ VMs</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Hybrid</strong></td>
+<td>الـ Cache نوعه SSD، والـ Capacity نوعه HDD</td>
+</tr>
+<tr>
+<td><strong dir="ltr">All-Flash</strong></td>
+<td>كله SSD</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Disk Group</strong></td>
+<td>هارد Cache واحد، ومعاه من 1 لـ 7 Capacity</td>
+</tr>
+<tr>
+<td><strong dir="ltr">ReadyNode</strong></td>
+<td>سيرفر متجرب ومدعوم للـ vSAN</td>
+</tr>
+</tbody></table></div>
+<h2 id="s13">خلي بالك</h2>
+<ul>
+<li><strong>هارد ESXi نفسه برة الحسبة.</strong> الهارد اللي عليه النظام مش بيدخل في vSAN.</li>
+<li><strong>الـ Cache مش مساحة.</strong> زودتي SSD للـ Cache؟ المساحة مش هتزيد.</li>
+<li><strong>vSAN غير SAN.</strong> الـ SAN جهاز storage منفصل، والـ vSAN من هاردات الـ Hosts.</li>
+<li><strong>&quot;واحد Cache لكل Host&quot;</strong> اتقالت في الفيديو عن الـ Host اللي فيه مجموعة واحدة. القاعدة الأدق: <strong>واحد لكل Disk Group</strong>.</li>
+</ul>
+<h2 id="s14">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s15">مراجعة ليلة الامتحان</h2>
+<ol>
+<li><strong dir="ltr">vSAN</strong> = هاردات الـ Hosts في <strong>Shared datastore واحد</strong> لكل Cluster.</li>
+<li>من <strong dir="ltr">3</strong> لـ <strong dir="ltr">64</strong> Hosts.</li>
+<li>الـ <strong dir="ltr">Disk Group</strong>: واحد Cache، ومعاه من 1 لـ 7 Capacity. ولحد <strong dir="ltr">5</strong> مجموعات في الـ Host.</li>
+<li>الـ <strong dir="ltr">Cache</strong> لازم SSD، ومش بيتحسب في المساحة.</li>
+<li><strong dir="ltr">Hybrid</strong> أقلها ⁦1 Gb⁩، و <strong dir="ltr">All-Flash</strong> أقلها ⁦10 Gb⁩.</li>
+<li>محتاج <strong dir="ltr">VMkernel</strong> عليه خدمة vSAN، و <strong dir="ltr">License</strong> لوحده.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: محاضرة 83 (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2082%3A%20vSAN%20Overview.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F82.html%0ATopic%3A%20vSAN%20Overview%20(vSphere%207.0).%0AvSAN%20pools%20the%20local%20disks%20of%20ESXi%20hosts%20in%20a%20cluster%20into%20one%20shared%20datastore%2C%20without%20external%20storage%20(software-defined%20storage%2C%20HCI).%20It%20is%20built%20into%20ESXi%2C%20but%20needs%20its%20own%20license.%0ARequirements%3A%20vCenter%20cluster%2C%203%20to%2064%20hosts%3B%20per%20disk%20group%20exactly%201%20SSD%20cache%20plus%201%20to%207%20capacity%20disks%3B%20up%20to%205%20disk%20groups%20per%20host%3B%20empty%20disks%3B%20RAID%20controller%20in%20passthrough%20or%20RAID%200%3B%208%20to%2032%20GB%20RAM%3B%20a%20VMkernel%20adapter%20with%20the%20vSAN%20service%20on%20every%20host%3B%20hardware%20on%20the%20compatibility%20guide%20(vSAN%20ReadyNode).%0AHybrid%20%3D%20SSD%20cache%20%2B%20HDD%20capacity%2C%201%20Gb%20network%20minimum.%20All-flash%20%3D%20SSD%20for%20both%2C%2010%20Gb%20minimum%2C%20since%20vSAN%206.0.%0ACache%20does%20not%20count%20toward%20capacity.%20Example%3A%203%20hosts%20x%204%20x%20500%20GB%20%3D%206%20TB%20raw%2C%20about%205.9%20TB%20shown.%20Usable%20space%20is%20about%20half%20with%20the%20default%20two%20copies%20(added%20note%2C%20not%20in%20the%20video).%0AAlways%20one%20vSAN%20datastore%20per%20cluster.%20VM%20disks%20are%20stored%20as%20objects.%0AAnalogy%20used%3A%20three%20friends%20with%20laptops%20(hosts)%20join%20their%20500%20GB%20disks%20into%20one%20shared%20space%20like%20their%20own%20Google%20Drive%20(vSAN%20datastore)%3B%20a%20kitchen%20counter%20is%20the%20cache%20tier%20and%20the%20storeroom%20is%20the%20capacity%20tier.%0ANext%20lesson%3A%2083.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 82: vSAN Overview.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/82.html
+Topic: vSAN Overview (vSphere 7.0).
+vSAN pools the local disks of ESXi hosts in a cluster into one shared datastore, without external storage (software-defined storage, HCI). It is built into ESXi, but needs its own license.
+Requirements: vCenter cluster, 3 to 64 hosts; per disk group exactly 1 SSD cache plus 1 to 7 capacity disks; up to 5 disk groups per host; empty disks; RAID controller in passthrough or RAID 0; 8 to 32 GB RAM; a VMkernel adapter with the vSAN service on every host; hardware on the compatibility guide (vSAN ReadyNode).
+Hybrid = SSD cache + HDD capacity, 1 Gb network minimum. All-flash = SSD for both, 10 Gb minimum, since vSAN 6.0.
+Cache does not count toward capacity. Example: 3 hosts x 4 x 500 GB = 6 TB raw, about 5.9 TB shown. Usable space is about half with the default two copies (added note, not in the video).
+Always one vSAN datastore per cluster. VM disks are stored as objects.
+Analogy used: three friends with laptops (hosts) join their 500 GB disks into one shared space like their own Google Drive (vSAN datastore); a kitchen counter is the cache tier and the storeroom is the capacity tier.
+Next lesson: 83.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"vSAN بيعمل إيه؟","options":["بياخد backup للـ VMs","بيجمع هاردات الـ Hosts في Datastore مشترك","بيسرع الـ CPU","بيوصل جهاز storage خارجي"],"answer":1,"why":"من غير storage منفصل، وده اللي بيفتح لك vMotion و HA و DRS."},{"q":"أقل عدد Hosts من الدرس؟","options":["1","2","3","5"],"answer":2,"why":"ولحد 64 في الـ Cluster."},{"q":"الـ Cache tier لازم يكون نوعه إيه؟","options":["SSD","HDD","أي حاجة","RAM"],"answer":0,"why":"هو المسؤول عن السرعة. الـ Capacity هو اللي فيه اختيار."},{"q":"4 Hosts، وفي كل واحد: SSD كاش ⁦400 GB⁩، و5 هاردات capacity كل واحد ⁦1 TB⁩. المساحة الخام حوالي كام؟","options":["⁦5 TB⁩","⁦21.6 TB⁩","⁦4 TB⁩","⁦20 TB⁩"],"answer":3,"why":"4 في 5. والـ Cache مش بيتحسب."},{"q":"أكبر عدد هاردات Capacity في الـ Disk Group الواحدة؟","options":["5","7","10","64"],"answer":1,"why":"والـ 5 ده عدد المجموعات في الـ Host."},{"q":"عندك All-Flash. أقل سرعة شبكة؟","options":["⁦100 Mb⁩","⁦1 Gb⁩","⁦10 Gb⁩","مش محتاج شبكة"],"answer":2,"why":"الـ ⁦1 Gb⁩ للـ Hybrid بس."},{"q":"Cache نوعه SSD، و Capacity نوعه HDD. ده اسمه؟","options":["Hybrid","All-Flash","SAN","RAID 0"],"answer":0,"why":"خليط من النوعين."},{"q":"Cluster واحد فيه 6 Hosts على vSAN. كام vSAN datastore؟","options":["6","3","2","1"],"answer":3,"why":"واحد دايمًا، مهما كان عدد الـ Hosts والهاردات."},{"q":"إيه اللي لازم يتعمل على شبكة كل Host؟","options":["Public IP","VMkernel adapter عليه خدمة vSAN","تتقفل شبكة الـ vMotion","ولا حاجة"],"answer":1,"why":"ده الطريق اللي الهاردات بتكلم بعض عليه."},{"q":"تتأكدي إن السيرفر والهارد مدعومين منين؟","options":["DRS History","ESX Agent Manager","vSAN ReadyNode و Compatibility Guide","اسم الـ Cluster"],"answer":2,"why":"وقبل الشراء مش بعده."}]</script>
+<script type="application/json" id="wizard-data">{"title":"vSAN design | 3 hosts","task":"Plan vSAN cluster","steps":[{"name":"Check the hardware","ask":"أول خطوة قبل شراء الهاردات؟","ok":1,"options":[["Buy the cheapest disks","ممكن تطلع مش مدعومة، وتشوفي أخطاء طول الوقت."],["Check vSAN ReadyNode","مظبوط. السيرفر والهارد والـ controller لازم يكونوا في القايمة."],["Install the vSAN software","مفيش برنامج منفصل. موجود جوه ESXi."]]},{"name":"Disk type","ask":"عايزين أسرع حاجة.","ok":0,"options":[["All-Flash","مظبوط. الـ Cache والـ Capacity الاتنين SSD."],["Hybrid","شغال، بس الـ Capacity فيه HDD أبطأ."],["HDD for cache","مينفعش. الـ Cache لازم SSD."]]},{"name":"Disk group","ask":"في كل Host مجموعة واحدة. نحط فيها إيه؟","ok":2,"options":[["2 cache + 6 capacity","المجموعة الواحدة فيها Cache واحد بس."],["1 cache + 9 capacity","آخرها 7 Capacity في المجموعة."],["1 cache + 4 capacity","مظبوط. واحد Cache، والـ Capacity من 1 لـ 7."]]},{"name":"Network","ask":"الشبكة بين الـ Hosts؟","ok":0,"options":[["⁦10 Gb⁩ with a vSAN VMkernel","مظبوط. ده الحد الأدنى للـ All-Flash."],["⁦1 Gb⁩ with a vSAN VMkernel","ده يكفي الـ Hybrid بس."],["⁦10 Gb⁩ without a VMkernel","من غير VMkernel عليه خدمة vSAN، الـ Hosts مش هتشوف هاردات بعض."]]}],"summary":[["Hosts","3 ReadyNodes"],["Type","All-Flash"],["Disk group","1 cache + 4 capacity"],["Network","⁦10 Gb⁩, vSAN VMkernel"]],"done":"تصميم سليم. الـ 3 Hosts هيبان عندهم vSAN Datastore واحد مشترك."}</script>
+<script src="app.js?v=9c3a805f"></script>
+</body>
+</html>

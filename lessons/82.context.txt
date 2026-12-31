@@ -1,0 +1,8 @@
+Topic: vSAN Overview (vSphere 7.0).
+vSAN pools the local disks of ESXi hosts in a cluster into one shared datastore, without external storage (software-defined storage, HCI). It is built into ESXi, but needs its own license.
+Requirements: vCenter cluster, 3 to 64 hosts; per disk group exactly 1 SSD cache plus 1 to 7 capacity disks; up to 5 disk groups per host; empty disks; RAID controller in passthrough or RAID 0; 8 to 32 GB RAM; a VMkernel adapter with the vSAN service on every host; hardware on the compatibility guide (vSAN ReadyNode).
+Hybrid = SSD cache + HDD capacity, 1 Gb network minimum. All-flash = SSD for both, 10 Gb minimum, since vSAN 6.0.
+Cache does not count toward capacity. Example: 3 hosts x 4 x 500 GB = 6 TB raw, about 5.9 TB shown. Usable space is about half with the default two copies (added note, not in the video).
+Always one vSAN datastore per cluster. VM disks are stored as objects.
+Analogy used: three friends with laptops (hosts) join their 500 GB disks into one shared space like their own Google Drive (vSAN datastore); a kitchen counter is the cache tier and the storeroom is the capacity tier.
+Next lesson: 83.

@@ -1,0 +1,24 @@
+{
+ "title": "vSAN design | 3 hosts",
+ "task": "Plan vSAN cluster",
+ "steps": [
+  {"name": "Check the hardware", "ask": "أول خطوة قبل شراء الهاردات؟", "ok": 1, "options": [
+   ["Buy the cheapest disks", "ممكن تطلع مش مدعومة، وتشوفي أخطاء طول الوقت."],
+   ["Check vSAN ReadyNode", "مظبوط. السيرفر والهارد والـ controller لازم يكونوا في القايمة."],
+   ["Install the vSAN software", "مفيش برنامج منفصل. موجود جوه ESXi."]]},
+  {"name": "Disk type", "ask": "عايزين أسرع حاجة.", "ok": 0, "options": [
+   ["All-Flash", "مظبوط. الـ Cache والـ Capacity الاتنين SSD."],
+   ["Hybrid", "شغال، بس الـ Capacity فيه HDD أبطأ."],
+   ["HDD for cache", "مينفعش. الـ Cache لازم SSD."]]},
+  {"name": "Disk group", "ask": "في كل Host مجموعة واحدة. نحط فيها إيه؟", "ok": 2, "options": [
+   ["2 cache + 6 capacity", "المجموعة الواحدة فيها Cache واحد بس."],
+   ["1 cache + 9 capacity", "آخرها 7 Capacity في المجموعة."],
+   ["1 cache + 4 capacity", "مظبوط. واحد Cache، والـ Capacity من 1 لـ 7."]]},
+  {"name": "Network", "ask": "الشبكة بين الـ Hosts؟", "ok": 0, "options": [
+   ["10 Gb with a vSAN VMkernel", "مظبوط. ده الحد الأدنى للـ All-Flash."],
+   ["1 Gb with a vSAN VMkernel", "ده يكفي الـ Hybrid بس."],
+   ["10 Gb without a VMkernel", "من غير VMkernel عليه خدمة vSAN، الـ Hosts مش هتشوف هاردات بعض."]]}
+ ],
+ "summary": [["Hosts", "3 ReadyNodes"], ["Type", "All-Flash"], ["Disk group", "1 cache + 4 capacity"], ["Network", "10 Gb, vSAN VMkernel"]],
+ "done": "تصميم سليم. الـ 3 Hosts هيبان عندهم vSAN Datastore واحد مشترك."
+}

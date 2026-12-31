@@ -1,0 +1,12 @@
+[
+ {"q":"vSAN بيعمل إيه؟","options":["بياخد backup للـ VMs","بيجمع هاردات الـ Hosts في Datastore مشترك","بيسرع الـ CPU","بيوصل جهاز storage خارجي"],"answer":1,"why":"من غير storage منفصل، وده اللي بيفتح لك vMotion و HA و DRS."},
+ {"q":"أقل عدد Hosts من الدرس؟","options":["1","2","3","5"],"answer":2,"why":"ولحد 64 في الـ Cluster."},
+ {"q":"الـ Cache tier لازم يكون نوعه إيه؟","options":["SSD","HDD","أي حاجة","RAM"],"answer":0,"why":"هو المسؤول عن السرعة. الـ Capacity هو اللي فيه اختيار."},
+ {"q":"4 Hosts، وفي كل واحد: SSD كاش 400 GB، و5 هاردات capacity كل واحد 1 TB. المساحة الخام حوالي كام؟","options":["5 TB","21.6 TB","4 TB","20 TB"],"answer":3,"why":"4 في 5. والـ Cache مش بيتحسب."},
+ {"q":"أكبر عدد هاردات Capacity في الـ Disk Group الواحدة؟","options":["5","7","10","64"],"answer":1,"why":"والـ 5 ده عدد المجموعات في الـ Host."},
+ {"q":"عندك All-Flash. أقل سرعة شبكة؟","options":["100 Mb","1 Gb","10 Gb","مش محتاج شبكة"],"answer":2,"why":"الـ 1 Gb للـ Hybrid بس."},
+ {"q":"Cache نوعه SSD، و Capacity نوعه HDD. ده اسمه؟","options":["Hybrid","All-Flash","SAN","RAID 0"],"answer":0,"why":"خليط من النوعين."},
+ {"q":"Cluster واحد فيه 6 Hosts على vSAN. كام vSAN datastore؟","options":["6","3","2","1"],"answer":3,"why":"واحد دايمًا، مهما كان عدد الـ Hosts والهاردات."},
+ {"q":"إيه اللي لازم يتعمل على شبكة كل Host؟","options":["Public IP","VMkernel adapter عليه خدمة vSAN","تتقفل شبكة الـ vMotion","ولا حاجة"],"answer":1,"why":"ده الطريق اللي الهاردات بتكلم بعض عليه."},
+ {"q":"تتأكدي إن السيرفر والهارد مدعومين منين؟","options":["DRS History","ESX Agent Manager","vSAN ReadyNode و Compatibility Guide","اسم الـ Cluster"],"answer":2,"why":"وقبل الشراء مش بعده."}
+]

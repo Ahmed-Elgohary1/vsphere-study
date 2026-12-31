@@ -13,7 +13,7 @@ const hasLesson = (n) => existsSync(here(`lessons/${n}.md`));
 const nameOf = (v) => v.title ?? `محاضرة ${v.n}`;
 
 // "24 GB" and "10 ÷ 2 = 5" would flip inside Arabic text, so they are wrapped in invisible left-to-right marks.
-const ltr = (s) => s.replace(/(?<![\w.])\d+(?:\.\d+)? ?(?:[KMGT]B|[MG]Hz|[MG]bps|ms)\b|\(?\d[\d() −]* ÷ \d+(?: = \d+%?)?/g, '\u2066$&\u2069');
+const ltr = (s) => s.replace(/(?<![\w.])\d+(?:\.\d+)? ?(?:[KMGT][Bb]|[MG]Hz|[MG]bps|ms)\b|\(?\d[\d() −]* ÷ \d+(?: = \d+%?)?/g, '\u2066$&\u2069');
 const ltrText = (html) => html.replace(/<code>[\s\S]*?<\/code>|<[^>]*>|[^<]+/g, (part) => (part[0] === '<' ? part : ltr(part)));
 
 // The address changes whenever the file does, so a phone never pairs a new page with an old cached stylesheet or script.
@@ -67,7 +67,7 @@ for (const v of videos.filter((v) => hasLesson(v.n))) {
   html = html.replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>');
   html = html.replace(/<p>(<img src="([^"]+)"[^>]*)><\/p>/g, '<a class="shot" href="$2" target="_blank">$1 loading="lazy"></a>');
   html = ltrText(html);
-  html = html.replace(/<p>\[\[draw:(\w+)\]\]<\/p>/g, (_, name) => drawing(name));
+  html = html.replace(/<p>\[\[draw:(\w+)\]\]<\/p>/g, (_, name) => ltrText(drawing(name)));
   const next = videos.find((x) => x.n === v.n + 1);
   const nextHtml = next
     ? hasLesson(next.n)

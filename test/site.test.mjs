@@ -67,7 +67,7 @@ for (const n of lessons) {
 test('sizes keep their order inside Arabic text', () => {
   for (const n of lessons) {
     const text = readFileSync(new URL(`docs/${n}.html`, root), 'utf8').replace(/<code>[\s\S]*?<\/code>|<[^>]*>/g, ' ');
-    assert.deepEqual(text.match(/(?<![\w.\u2066])\d+(\.\d+)? ?(GB|MB|MHz|GHz)\b/g), null, `lesson ${n}`);
+    assert.deepEqual(text.match(/(?<![\w.\u2066])\d+(\.\d+)? ?(GB|MB|TB|Gb|Mb|MHz|GHz)\b/g), null, `lesson ${n}`);
   }
 });
 

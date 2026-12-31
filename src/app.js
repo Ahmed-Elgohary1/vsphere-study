@@ -415,7 +415,7 @@ function picker(root, name, groups, judge) {
   const say = el('p', { class: 'say', 'aria-live': 'polite' });
   const show = () => { const [ok, text] = judge(pick); say.className = 'say ' + (ok ? 'right' : 'wrong'); say.textContent = text; };
   for (const [key, title, options] of groups) root.append(el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map(([value, text]) =>
-    el('label', {}, el('input', { type: 'radio', name: `${name}-${key}`, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text)))));
+    el('label', {}, el('input', { type: 'radio', name: `${name}-${key}`, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', { dir: 'auto' }, text)))));
   root.append(say);
   show();
 }
@@ -471,6 +471,19 @@ function evc(root) {
   });
 }
 
+/* Lesson 82: is this vSAN design valid, and how much raw space does it give? */
+function vsan(root) {
+  picker(root, 'vsan', [
+    ['hosts', 'عدد الـ Hosts', [['3', '3'], ['2', '2'], ['5', '5']]],
+    ['disks', 'Capacity في كل Host', [['4', '4'], ['7', '7'], ['8', '8']]],
+    ['type', 'النوع', [['hybrid', 'Hybrid'], ['flash', 'All-Flash']]],
+    ['net', 'الشبكة', [['1', '1 Gb'], ['10', '10 Gb']]],
+  ], ({ hosts, disks, type, net }) => hosts === '2' ? [false, 'لأ. محتاجة 3 Hosts على الأقل.']
+    : disks === '8' ? [false, 'لأ. المجموعة آخرها 7 هاردات. اعملي مجموعة تانية بـ Cache لوحدها.']
+      : type === 'flash' && net === '1' ? [false, 'لأ. الـ All-Flash محتاج شبكة \u206610 Gb\u2069.']
+        : [true, `ينفع. المساحة الخام حوالي ${hosts * disks} تيرا: ${hosts} Hosts في ${disks} هاردات. والـ Cache مش محسوب.`]);
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -507,7 +520,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');
