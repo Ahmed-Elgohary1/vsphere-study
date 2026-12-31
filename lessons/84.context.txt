@@ -1,0 +1,8 @@
+Topic: Configuring a vSAN datastore on a cluster (vSphere 7.0), hands-on.
+Order: 1) on every host add a VMkernel adapter with the vSAN service enabled and its own IP; 2) turn vSphere HA off temporarily (vSAN refuses to turn on while HA is on); 3) Cluster > Configure > vSAN > Services > Configure vSAN; 4) Claim disks; 5) turn HA back on.
+Configuration types: single site (about 95% of cases), two node, stretched (with a witness). Services such as encryption, deduplication and compression are optional; dedup/compression need all-flash.
+Claim disks: group by host; flash can be cache or capacity, HDD only capacity. Lab: 3 hosts, each 20 GB flash cache + 80 GB HDD capacity = 240 GB capacity, 60 GB cache (not counted). Cache guideline from the video: at least about 10% of capacity.
+Result: vsanDatastore, type vSAN, 239.98 GB. It shows 0 until disk groups are created (2-3 minutes in the lab); if it stays 0, check the vSAN VMkernel adapters.
+Disk Management shows disk groups and Health (should be Healthy) and has Add Disks to grow capacity online. License: Configure > Licensing > vSAN Cluster, per CPU up to 32 cores, 60-day evaluation.
+Analogy used: three neighbours build one shared storeroom: open a corridor between the flats (vSAN VMkernel network), switch the alarm off during the work and on again after (HA), each gives a small quick cupboard (cache) and a big one (capacity).
+Next lesson: 85.

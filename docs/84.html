@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>84 - Configure vSAN Datastore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk" target="_blank" rel="noopener">الفيديو على YouTube (26:52)</a></header>
+<main data-lesson="84">
+<p class="num">فيديو 84</p>
+<h1>Configure vSAN Datastore</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">قبل ما تبدئي</a></li><li><a href="#s3">الخطوة 1: شبكة vSAN</a></li><li><a href="#s4">الخطوة 2: اقفلي HA مؤقتًا</a></li><li><a href="#s5">الخطوة 3: Configure vSAN</a></li><li><a href="#s6">الخطوة 4: Claim disks</a></li><li><a href="#s7">النتيجة</a></li><li><a href="#s8">Disk Management: صحة الهاردات</a></li><li><a href="#s9">الـ License</a></li><li><a href="#s10">جربي: الـ vSAN هيشتغل؟</a></li><li><a href="#s11">جربي بنفسك</a></li><li><a href="#s12">الشروط</a></li><li><a href="#s13">كلمات مهمة</a></li><li><a href="#s14">خلي بالك</a></li><li><a href="#s15">اختبري نفسك</a></li><li><a href="#s16">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>3 جيران، كل واحد عنده دولاب صغير ودولاب كبير. وقرروا يعملوا <strong>مخزن واحد مشترك</strong>.</p>
+<p><strong>1. فتحوا طرقة بين الشقق.</strong> من غيرها محدش هيوصل لحاجة التاني.</p>
+<svg class="draw" viewBox="0 0 360 140" role="img" aria-label="3 شقق وبينهم طرقة جديدة"><rect class="room team" x="250" y="10" width="96" height="62" rx="8"/><g class="who "><circle cx="274" cy="21" r="7.5"/><path d="M263 54v-11a11 11 0 0 1 22 0v11z"/></g><text x="312" y="46" class="">شقة 1</text><g class="arrow "><path d="M298 98L298.0 82.0"/><path class="tip" d="M298 76L293.2 85.9L302.8 85.9z"/></g><rect class="room team" x="132" y="10" width="96" height="62" rx="8"/><g class="who "><circle cx="156" cy="21" r="7.5"/><path d="M145 54v-11a11 11 0 0 1 22 0v11z"/></g><text x="194" y="46" class="">شقة 2</text><g class="arrow "><path d="M180 98L180.0 82.0"/><path class="tip" d="M180 76L175.2 85.9L184.8 85.9z"/></g><rect class="room team" x="14" y="10" width="96" height="62" rx="8"/><g class="who "><circle cx="38" cy="21" r="7.5"/><path d="M27 54v-11a11 11 0 0 1 22 0v11z"/></g><text x="76" y="46" class="">شقة 3</text><g class="arrow "><path d="M62 98L62.0 82.0"/><path class="tip" d="M62 76L57.2 85.9L66.8 85.9z"/></g><rect class="room store" x="14" y="100" width="332" height="30" rx="8"/><text x="180" y="120" class="b">الطرقة</text></svg>
+
+<p><strong>2. قفلوا جرس الإنذار وقت الشغل.</strong> عشان ميصرخش من التكسير. وبعد ما خلصوا شغلوه تاني.</p>
+<svg class="draw" viewBox="0 0 360 104" role="img" aria-label="جرس الإنذار مقفول وقت الشغل وبيتشغل بعده"><rect class="room " x="196" y="12" width="150" height="80" rx="8"/><text x="271" y="38" class="b">وقت الشغل</text><g class="no"><circle cx="271" cy="58" r="10"/><path d="M267 54l8 8m0-8l-8 8"/></g><text x="271" y="84" class="bad">الجرس مقفول</text><g class="arrow "><path d="M190 52L176.0 52.0"/><path class="tip" d="M170 52L179.9 56.8L179.9 47.2z"/></g><rect class="room team" x="14" y="12" width="150" height="80" rx="8"/><text x="89" y="38" class="b">بعد الشغل</text><g class="yes"><circle cx="89" cy="58" r="10"/><path d="M84 58l4 4l6-7"/></g><text x="89" y="84" class="compute">الجرس شغال</text></svg>
+
+<p><strong>3. كل واحد قال هيشارك بإيه.</strong> الصغير القريب للحاجات السريعة، والكبير للتخزين.</p>
+<svg class="draw" viewBox="0 0 360 140" role="img" aria-label="كل شقة هتشارك بدولاب صغير سريع ودولاب كبير"><text x="298" y="18" class="b">شقة 1</text><rect class="room team" x="250" y="26" width="96" height="34" rx="8"/><text x="298" y="48" class="s">صغير وسريع</text><rect class="room store" x="250" y="66" width="96" height="66" rx="8"/><text x="298" y="104" class="s">كبير للتخزين</text><text x="180" y="18" class="b">شقة 2</text><rect class="room team" x="132" y="26" width="96" height="34" rx="8"/><text x="180" y="48" class="s">صغير وسريع</text><rect class="room store" x="132" y="66" width="96" height="66" rx="8"/><text x="180" y="104" class="s">كبير للتخزين</text><text x="62" y="18" class="b">شقة 3</text><rect class="room team" x="14" y="26" width="96" height="34" rx="8"/><text x="62" y="48" class="s">صغير وسريع</text><rect class="room store" x="14" y="66" width="96" height="66" rx="8"/><text x="62" y="104" class="s">كبير للتخزين</text></svg>
+
+<p><strong>4. بقى عندهم مخزن واحد.</strong> والـ 3 بيستخدموه.</p>
+<svg class="draw" viewBox="0 0 360 148" role="img" aria-label="مخزن واحد مشترك والـ 3 جيران بيستخدموه"><rect class="room store" x="60" y="10" width="240" height="58" rx="8"/><text x="180" y="34" class="b">المخزن المشترك</text><text x="180" y="56" class="storage">واحد للـ 3</text><g class="who "><circle cx="290" cy="87" r="7.5"/><path d="M279 120v-11a11 11 0 0 1 22 0v11z"/></g><g class="arrow "><path d="M290 100L254.9 75.4"/><path class="tip" d="M250 72L255.4 81.6L260.9 73.8z"/></g><g class="who "><circle cx="180" cy="87" r="7.5"/><path d="M169 120v-11a11 11 0 0 1 22 0v11z"/></g><g class="arrow "><path d="M180 100L180.0 78.0"/><path class="tip" d="M180 72L175.2 81.9L184.8 81.9z"/></g><g class="who "><circle cx="70" cy="87" r="7.5"/><path d="M59 120v-11a11 11 0 0 1 22 0v11z"/></g><g class="arrow "><path d="M70 100L105.1 75.4"/><path class="tip" d="M110 72L99.1 73.8L104.6 81.6z"/></g></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الطرقة</td>
+<td><strong dir="ltr">VMkernel adapter</strong> عليه خدمة vSAN</td>
+</tr>
+<tr>
+<td>جرس الإنذار</td>
+<td><strong dir="ltr">vSphere HA</strong></td>
+</tr>
+<tr>
+<td>الدولاب الصغير</td>
+<td><strong dir="ltr">Cache tier</strong></td>
+</tr>
+<tr>
+<td>الدولاب الكبير</td>
+<td><strong dir="ltr">Capacity tier</strong></td>
+</tr>
+<tr>
+<td>المخزن المشترك</td>
+<td><strong dir="ltr">vsanDatastore</strong></td>
+</tr>
+</tbody></table></div>
+<div class="note key"><b>الدرس كله في جملة</b>
+الترتيب: <b>شبكة vSAN</b> على كل Host، وبعدها <b>اقفلي HA</b>، وبعدها <b>Configure vSAN</b> وتختاري الهاردات، وفي الآخر <b>شغلي HA</b> تاني.</div>
+
+<h2 id="s2">قبل ما تبدئي</h2>
+<p>الـ 3 Hosts جاهزين من درس 83، وفي كل واحد <a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=140s" target="_blank" rel="noopener">▶ 2:20</a>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الهارد</th>
+<th>النوع</th>
+<th>هيبقى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>⁦20 GB⁩</td>
+<td>Flash</td>
+<td><strong dir="ltr">Cache</strong></td>
+</tr>
+<tr>
+<td>⁦80 GB⁩</td>
+<td>HDD</td>
+<td><strong dir="ltr">Capacity</strong></td>
+</tr>
+</tbody></table></div>
+<p>والاتنين <strong dir="ltr">Not Consumed</strong>، لأن vSAN <strong>هيمسح</strong> أي هارد بياخده ويعمله format بطريقته <a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=220s" target="_blank" rel="noopener">▶ 3:40</a>.</p>
+<div class="note"><b>الـ Cache حجمه كام؟</b>
+المهندس نصح بحوالي <b>10%</b> من مساحة الـ Capacity على الأقل <a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=160s" target="_blank" rel="noopener">▶ 2:40</a>. لو أقل هيشتغل، بس الأحسن متقليش عنها.</div>
+
+<h2 id="s3">الخطوة 1: شبكة vSAN</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=280s" target="_blank" rel="noopener">▶ 4:40</a> دي بتتعمل <strong>الأول</strong>. الهاردات بتكلم بعض عليها، ومن غيرها الـ Datastore مش هيشتغل.</p>
+<p>على <strong>كل Host</strong> لوحده <a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=360s" target="_blank" rel="noopener">▶ 6:00</a>:</p>
+<ol class="flow">
+<li><b>افتحي الشاشة</b><span>من الـ Host: Configure، وبعدها VMkernel adapters، وبعدها Add Networking.</span></li>
+<li><b>النوع</b><span>VMkernel Network Adapter، وبعدها اختاري الـ switch.</span></li>
+<li><b>الخدمة</b><span>علمي على vSAN، واكتبي اسم واضح.</span></li>
+<li><b>الـ IP</b><span>عنوان مختلف لكل Host، ومن نفس الشبكة.</span></li>
+</ol>
+
+<a class="shot" href="img/84/01-service.webp" target="_blank"><img src="img/84/01-service.webp" alt="علامة على خدمة vSAN" loading="lazy"></a>
+<p>أهم حاجة هنا هي العلامة على <strong dir="ltr">vSAN</strong>. ولو عندك VLAN مخصوص ليها، اكتبي رقمه في نفس الشاشة.</p>
+<a class="shot" href="img/84/02-vmk.webp" target="_blank"><img src="img/84/02-vmk.webp" alt="الـ VMkernel الجديد في القايمة" loading="lazy"></a>
+<p>عندك 10 Hosts؟ يبقى 10 مرات.</p>
+<h2 id="s4">الخطوة 2: اقفلي HA مؤقتًا</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=660s" target="_blank" rel="noopener">▶ 11:00</a> لو HA شغال، vSAN بيرفض ويقولك <strong dir="ltr">Turn off vSphere HA</strong>.</p>
+<a class="shot" href="img/84/04-ha.webp" target="_blank"><img src="img/84/04-ha.webp" alt="رسالة قفل HA" loading="lazy"></a>
+<p>من الـ Cluster: <strong dir="ltr">Configure</strong>، وبعدها <strong dir="ltr">vSphere Availability</strong>، واقفليه. ومتنسيش ترجعيه في الآخر.</p>
+<h2 id="s5">الخطوة 3: Configure vSAN</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=580s" target="_blank" rel="noopener">▶ 9:40</a> من الـ Cluster: <strong dir="ltr">Configure</strong>، وبعدها <strong dir="ltr">vSAN</strong>، وبعدها <strong dir="ltr">Services</strong>، ودوسي <strong dir="ltr">Configure vSAN</strong>.</p>
+<a class="shot" href="img/84/03-off.webp" target="_blank"><img src="img/84/03-off.webp" alt="زرار Configure vSAN" loading="lazy"></a>
+<h3>نوع الـ Cluster</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=620s" target="_blank" rel="noopener">▶ 10:20</a> المهندس قال إن <strong dir="ltr">Single site</strong> هو حوالي 95% من الشغل.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>معناه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Single site cluster</strong></td>
+<td>كل الـ Hosts في مكان واحد</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Two node cluster</strong></td>
+<td>مكان فيه 2 Hosts بس، وشاهد في مكان تاني</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Stretched cluster</strong></td>
+<td>الـ Hosts في مكانين، وشاهد في مكان تالت</td>
+</tr>
+</tbody></table></div>
+<p>الشاهد اسمه <strong dir="ltr">Witness</strong>. ده Host مش بيشغل VMs، شغلته يحسم لو المكانين مش شايفين بعض.</p>
+<h3>الخدمات الإضافية</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=720s" target="_blank" rel="noopener">▶ 12:00</a> كلها اختيارية، والمهندس سابها زي ما هي. أهم واحدة <strong dir="ltr">Space efficiency</strong>، بتوفر مساحة:</p>
+<ul>
+<li><strong dir="ltr">Compression</strong>: بتضغط البيانات.</li>
+<li><strong dir="ltr">Deduplication</strong>: البيانات المتكررة تتحفظ مرة واحدة.</li>
+</ul>
+<a class="shot" href="img/84/05-space.webp" target="_blank"><img src="img/84/05-space.webp" alt="اختيارات توفير المساحة" loading="lazy"></a>
+<p>الاتنين دول محتاجين <strong dir="ltr">All-Flash</strong>. إحنا Hybrid، فهنسيبها None.</p>
+<h2 id="s6">الخطوة 4: Claim disks</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=780s" target="_blank" rel="noopener">▶ 13:00</a> دي أهم شاشة. بتقولي لكل هارد دوره إيه.</p>
+<ul>
+<li>خلي <strong dir="ltr">Group by</strong> على <strong dir="ltr">Host</strong>، عشان تشوفي هاردات كل Host تحته.</li>
+<li>قدام كل هارد، في عمود <strong dir="ltr">Claim For</strong>، اختاري دوره.</li>
+</ul>
+<a class="shot" href="img/84/06-claim.webp" target="_blank"><img src="img/84/06-claim.webp" alt="اختيار دور كل هارد" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>نوع الهارد</th>
+<th>الاختيارات اللي بتظهر</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Flash</strong></td>
+<td>Cache أو Capacity أو Do not claim</td>
+</tr>
+<tr>
+<td><strong dir="ltr">HDD</strong></td>
+<td>Capacity أو Do not claim</td>
+</tr>
+</tbody></table></div>
+<p>الـ HDD مش هيظهرله Cache أصلًا، لأن الـ Cache لازم Flash <a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=940s" target="_blank" rel="noopener">▶ 15:40</a>.</p>
+<p>لو هاردات الـ Host كلها Flash، <strong>إنتي</strong> اللي بتحددي مين فيهم الـ Cache.</p>
+<p>لما تخلصي الـ 3 Hosts، بصي فوق على المجموع <a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=1000s" target="_blank" rel="noopener">▶ 16:40</a>:</p>
+<a class="shot" href="img/84/07-total.webp" target="_blank"><img src="img/84/07-total.webp" alt="المجموع: 240 للتخزين و 60 للـ Cache" loading="lazy"></a>
+<ul>
+<li><strong dir="ltr">Capacity</strong>: 80 في 3، يعني ⁦240 GB⁩. دي مساحة الـ Datastore.</li>
+<li><strong dir="ltr">Cache</strong>: 20 في 3، يعني ⁦60 GB⁩. دي مش هتظهر في المساحة.</li>
+</ul>
+<h2 id="s7">النتيجة</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=1060s" target="_blank" rel="noopener">▶ 17:40</a> ظهر Datastore جديد اسمه <strong dir="ltr">vsanDatastore</strong>، ونوعه <strong dir="ltr">vSAN</strong>، ومساحته ⁦239.98 GB⁩.</p>
+<a class="shot" href="img/84/08-datastore.webp" target="_blank"><img src="img/84/08-datastore.webp" alt="الـ vsanDatastore ظهر" loading="lazy"></a>
+<p>في الأول المساحة بتبقى <strong>صفر</strong> لحد ما الهاردات تتجهز. في الـ Lab خدت دقيقتين تلاتة.</p>
+<div class="note"><b>فضلت صفر؟</b>
+راجعي الـ <b>VMkernel</b> على كل Host. غالبًا واحد فيهم مش عارف يكلم الباقي <a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=1080s" target="_blank" rel="noopener">▶ 18:00</a>.</div>
+
+<p>بعدها جرب يعمل VM جديدة، واختار <code>vsanDatastore</code> مكان التخزين، واشتغلت عادي <a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=1320s" target="_blank" rel="noopener">▶ 22:00</a>.</p>
+<h2 id="s8">Disk Management: صحة الهاردات</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=1180s" target="_blank" rel="noopener">▶ 19:40</a> من الـ Cluster: <strong dir="ltr">Configure</strong>، وبعدها <strong dir="ltr">vSAN</strong>، وبعدها <strong dir="ltr">Disk Management</strong>.</p>
+<a class="shot" href="img/84/09-health.webp" target="_blank"><img src="img/84/09-health.webp" alt="كل المجموعات Healthy" loading="lazy"></a>
+<p>هنا بتشوفي الـ Disk Group في كل Host، والهاردات اللي فيها. وعمود <strong dir="ltr">Health</strong> لازم يبقى <strong dir="ltr">Healthy</strong>.</p>
+<p><strong>ليه تراجعيها؟</strong> ممكن هارد يعطل والشغل يفضل ماشي، فمحدش ياخد باله <a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=1240s" target="_blank" rel="noopener">▶ 20:40</a>.</p>
+<p>ومن نفس الشاشة، زرار <strong dir="ltr">Add Disks</strong> بيزود المساحة بعدين، من غير ما توقفي الشغل <a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=1280s" target="_blank" rel="noopener">▶ 21:20</a>.</p>
+<h2 id="s9">الـ License</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=1520s" target="_blank" rel="noopener">▶ 25:20</a> من الـ Cluster: <strong dir="ltr">Configure</strong>، وبعدها <strong dir="ltr">Licensing</strong>، وبعدها <strong dir="ltr">vSAN Cluster</strong>.</p>
+<a class="shot" href="img/84/10-license.webp" target="_blank"><img src="img/84/10-license.webp" alt="رخصة vSAN" loading="lazy"></a>
+<ul>
+<li>أول <strong>60 يوم</strong> تجربة ببلاش.</li>
+<li>بتتحسب بعدد الـ <strong dir="ltr">CPUs</strong>. وكل رخصة بتغطي CPU لحد 32 core.</li>
+<li>هنا 3 Hosts، وفي كل واحد 2 CPU، يعني <strong dir="ltr">6</strong>.</li>
+<li>الشاشة دي بتفضل فاضية لحد ما تشغلي vSAN.</li>
+</ul>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s10">جربي: الـ vSAN هيشتغل؟</h2>
+<p>3 Hosts، وفي كل واحد هارد Flash ⁦20 GB⁩، وهارد HDD ⁦80 GB⁩.</p>
+<div data-widget="claim"></div>
+
+<h2 id="s11">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> شغلي vSAN على <code>Cairo-Cluster</code>.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s12">الشروط</h2>
+<ul>
+<li><strong dir="ltr">3 Hosts</strong> على الأقل في الـ Cluster.</li>
+<li><strong dir="ltr">VMkernel</strong> عليه خدمة vSAN على <strong>كل</strong> Host.</li>
+<li>الهاردات <strong>فاضية</strong>، وفي كل Host هارد Flash للـ Cache.</li>
+<li><strong>HA مقفول</strong> وقت التفعيل بس.</li>
+</ul>
+<h2 id="s13">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Claim disks</strong></td>
+<td>تحددي الهاردات اللي vSAN ياخدها ودور كل واحد</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Do not claim</strong></td>
+<td>سيبي الهارد ده برة vSAN</td>
+</tr>
+<tr>
+<td><strong dir="ltr">vsanDatastore</strong></td>
+<td>اسم الـ Datastore اللي بيطلع</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Disk Management</strong></td>
+<td>شاشة الـ Disk Groups وصحة الهاردات</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Deduplication</strong></td>
+<td>المتكرر يتحفظ مرة واحدة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Stretched cluster</strong></td>
+<td>Cluster واحد في مكانين</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Witness</strong></td>
+<td>Host بيحسم لو المكانين اتفصلوا</td>
+</tr>
+</tbody></table></div>
+<h2 id="s14">خلي بالك</h2>
+<ul>
+<li><strong>نسيان HA مقفول</strong> أخطر غلطة هنا. الـ VMs هتفضل من غير حماية.</li>
+<li><strong>VMkernel موجود بس من غير علامة vSAN؟</strong> كأنه مش موجود.</li>
+<li><strong>الـ Host وقع، البيانات راحت؟</strong> لأ. vSAN بيحفظ نسخ على Hosts تانية، وده درس لوحده بعدين <a class="stamp" href="https://www.youtube.com/watch?v=ZN5tM6Nrcrk&t=1460s" target="_blank" rel="noopener">▶ 24:20</a>.</li>
+<li><strong>⁦60 GB⁩ مختفية؟</strong> دي الـ Cache، وده طبيعي.</li>
+</ul>
+<h2 id="s15">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s16">مراجعة ليلة الامتحان</h2>
+<ol>
+<li>الترتيب: <strong dir="ltr">VMkernel</strong> لـ vSAN، ثم <strong>قفل HA</strong>، ثم <strong dir="ltr">Configure vSAN</strong>، ثم <strong dir="ltr">Claim disks</strong>، ثم <strong>تشغيل HA</strong>.</li>
+<li><strong dir="ltr">Flash</strong> ينفع Cache أو Capacity. <strong dir="ltr">HDD</strong> ينفع Capacity بس.</li>
+<li>المساحة من الـ <strong dir="ltr">Capacity</strong> بس.</li>
+<li>المساحة واقفة على <strong>صفر</strong>؟ راجعي الـ VMkernel.</li>
+<li>صحة الهاردات من <strong dir="ltr">Disk Management</strong>.</li>
+<li><strong dir="ltr">Deduplication</strong> و <strong dir="ltr">Compression</strong> محتاجين All-Flash.</li>
+<li>الـ License بعدد الـ <strong dir="ltr">CPUs</strong>، و 60 يوم تجربة.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: vSAN Object Based Storage (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2084%3A%20Configure%20vSAN%20Datastore.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F84.html%0ATopic%3A%20Configuring%20a%20vSAN%20datastore%20on%20a%20cluster%20(vSphere%207.0)%2C%20hands-on.%0AOrder%3A%201)%20on%20every%20host%20add%20a%20VMkernel%20adapter%20with%20the%20vSAN%20service%20enabled%20and%20its%20own%20IP%3B%202)%20turn%20vSphere%20HA%20off%20temporarily%20(vSAN%20refuses%20to%20turn%20on%20while%20HA%20is%20on)%3B%203)%20Cluster%20%3E%20Configure%20%3E%20vSAN%20%3E%20Services%20%3E%20Configure%20vSAN%3B%204)%20Claim%20disks%3B%205)%20turn%20HA%20back%20on.%0AConfiguration%20types%3A%20single%20site%20(about%2095%25%20of%20cases)%2C%20two%20node%2C%20stretched%20(with%20a%20witness).%20Services%20such%20as%20encryption%2C%20deduplication%20and%20compression%20are%20optional%3B%20dedup%2Fcompression%20need%20all-flash.%0AClaim%20disks%3A%20group%20by%20host%3B%20flash%20can%20be%20cache%20or%20capacity%2C%20HDD%20only%20capacity.%20Lab%3A%203%20hosts%2C%20each%2020%20GB%20flash%20cache%20%2B%2080%20GB%20HDD%20capacity%20%3D%20240%20GB%20capacity%2C%2060%20GB%20cache%20(not%20counted).%20Cache%20guideline%20from%20the%20video%3A%20at%20least%20about%2010%25%20of%20capacity.%0AResult%3A%20vsanDatastore%2C%20type%20vSAN%2C%20239.98%20GB.%20It%20shows%200%20until%20disk%20groups%20are%20created%20(2-3%20minutes%20in%20the%20lab)%3B%20if%20it%20stays%200%2C%20check%20the%20vSAN%20VMkernel%20adapters.%0ADisk%20Management%20shows%20disk%20groups%20and%20Health%20(should%20be%20Healthy)%20and%20has%20Add%20Disks%20to%20grow%20capacity%20online.%20License%3A%20Configure%20%3E%20Licensing%20%3E%20vSAN%20Cluster%2C%20per%20CPU%20up%20to%2032%20cores%2C%2060-day%20evaluation.%0AAnalogy%20used%3A%20three%20neighbours%20build%20one%20shared%20storeroom%3A%20open%20a%20corridor%20between%20the%20flats%20(vSAN%20VMkernel%20network)%2C%20switch%20the%20alarm%20off%20during%20the%20work%20and%20on%20again%20after%20(HA)%2C%20each%20gives%20a%20small%20quick%20cupboard%20(cache)%20and%20a%20big%20one%20(capacity).%0ANext%20lesson%3A%2085.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 84: Configure vSAN Datastore.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/84.html
+Topic: Configuring a vSAN datastore on a cluster (vSphere 7.0), hands-on.
+Order: 1) on every host add a VMkernel adapter with the vSAN service enabled and its own IP; 2) turn vSphere HA off temporarily (vSAN refuses to turn on while HA is on); 3) Cluster &gt; Configure &gt; vSAN &gt; Services &gt; Configure vSAN; 4) Claim disks; 5) turn HA back on.
+Configuration types: single site (about 95% of cases), two node, stretched (with a witness). Services such as encryption, deduplication and compression are optional; dedup/compression need all-flash.
+Claim disks: group by host; flash can be cache or capacity, HDD only capacity. Lab: 3 hosts, each 20 GB flash cache + 80 GB HDD capacity = 240 GB capacity, 60 GB cache (not counted). Cache guideline from the video: at least about 10% of capacity.
+Result: vsanDatastore, type vSAN, 239.98 GB. It shows 0 until disk groups are created (2-3 minutes in the lab); if it stays 0, check the vSAN VMkernel adapters.
+Disk Management shows disk groups and Health (should be Healthy) and has Add Disks to grow capacity online. License: Configure &gt; Licensing &gt; vSAN Cluster, per CPU up to 32 cores, 60-day evaluation.
+Analogy used: three neighbours build one shared storeroom: open a corridor between the flats (vSAN VMkernel network), switch the alarm off during the work and on again after (HA), each gives a small quick cupboard (cache) and a big one (capacity).
+Next lesson: 85.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"إيه اللي لازم يتعمل على كل Host قبل تفعيل vSAN؟","options":["VMkernel عليه خدمة vSAN","تسطيب ESXi من جديد","إضافة GPU","قفل vMotion"],"answer":0,"why":"ده طريق الهاردات لبعض. واحد ناقص ممكن يوقف الدنيا."},{"q":"الـ wizard رفض يكمل وطلب قفل حاجة. إيه هي؟","options":["DRS","vSphere HA","vCenter","الـ firewall"],"answer":1,"why":"بيتقفل مؤقتًا ويرجع بعد التفعيل."},{"q":"هارد نوعه HDD. ينفع يبقى إيه؟","options":["Cache بس","Cache أو Capacity","Capacity بس","ولا حاجة"],"answer":2,"why":"الـ Cache لازم Flash."},{"q":"4 Hosts، وفي كل واحد 1 Flash حجمه ⁦50 GB⁩ للـ Cache، و1 HDD حجمه ⁦200 GB⁩. مساحة الـ Datastore حوالي كام؟","options":["⁦1000 GB⁩","⁦200 GB⁩","⁦250 GB⁩","⁦800 GB⁩"],"answer":3,"why":"200 في 4. الـ Cache مش محسوب."},{"q":"بعد التفعيل، الـ vsanDatastore فضل مساحته 0. أول حاجة تراجعيها؟","options":["الـ VMkernel بتاع vSAN على كل Host","اسم الـ Cluster","الـ license","عدد الـ VMs"],"answer":0,"why":"غالبًا Host مش عارف يكلم الباقي."},{"q":"Do not claim معناها إيه؟","options":["امسحي الهارد","سيبي الهارد برة vSAN","خليه Cache","الهارد عطلان"],"answer":1,"why":"مش مجبرة تدي vSAN كل الهاردات."},{"q":"تتأكدي إن هاردات vSAN سليمة منين؟","options":["DRS History","Permissions","Disk Management","Quickstart"],"answer":2,"why":"عمود Health لازم يبقى Healthy."},{"q":"Deduplication محتاجة إيه؟","options":["Hybrid","2 Clusters","HA مقفول دايمًا","All-Flash"],"answer":3,"why":"مش متاحة لو الـ Capacity نوعه HDD."},{"q":"الـ Hosts في مكان واحد. تختاري إيه؟","options":["Stretched cluster","Single site cluster","Two node cluster","HCI Mesh"],"answer":1,"why":"وده أغلب الشغل، حوالي 95% بكلام المهندس."},{"q":"زودتي هاردات جديدة وعايزة تكبري الـ vsanDatastore. تعملي إيه؟","options":["Add Disks من Disk Management","تمسحي vSAN وتعمليه تاني","تعملي vsanDatastore تاني","تقفلي كل الـ VMs"],"answer":0,"why":"بيتضافوا من غير وقف الشغل. وهو Datastore واحد دايمًا."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Cairo-Cluster | Configure vSAN","task":"Turn on vSAN","steps":[{"name":"Network","ask":"أول خطوة على كل Host؟","ok":0,"options":[["Add a VMkernel with the vSAN service","مظبوط. الهاردات هتكلم بعض عليه."],["Add a VM port group","ده لشبكة الـ VMs، مش لـ vSAN."],["Skip, vSAN needs no network","الهاردات في سيرفرات مختلفة، فلازم شبكة."]]},{"name":"vSphere HA","ask":"HA شغال دلوقتي. تعملي إيه؟","ok":1,"options":[["Leave it on","مش هيكمل. هيقولك اقفلي HA."],["Turn it off for now","مظبوط. وترجعيه بعد ما تخلصي."],["Delete the cluster","لأ خالص. قفل HA مؤقتًا يكفي."]]},{"name":"Configuration type","ask":"الـ 3 Hosts في نفس المكان.","ok":0,"options":[["Single site cluster","مظبوط. وده الأشهر."],["Two node vSAN cluster","ده لـ 2 Hosts بس."],["Stretched cluster","ده لما الـ Hosts يبقوا في مكانين."]]},{"name":"Claim disks","ask":"في كل Host هارد ⁦20 GB⁩ Flash وهارد ⁦80 GB⁩ HDD.","ok":2,"options":[["⁦20 GB⁩: Capacity, ⁦80 GB⁩: Cache","الـ HDD مينفعش Cache."],["Both: Capacity","ناقص الـ Cache. هتظهر رسالة خطأ."],["⁦20 GB⁩: Cache, ⁦80 GB⁩: Capacity","مظبوط. Flash للسرعة، و HDD للتخزين."]]},{"name":"After finish","ask":"ظهر vsanDatastore. فاضل إيه؟","ok":1,"options":[["Remove the VMkernel adapters","لأ. vSAN محتاجهم طول الوقت."],["Turn vSphere HA back on","مظبوط. عشان الـ VMs ترجع محمية."],["Format the datastore as VMFS","لأ. vSAN ليه format بتاعه."]]}],"summary":[["Type","Single site cluster"],["Capacity","⁦240 GB⁩"],["Cache","⁦60 GB⁩"],["vSphere HA","Back on"]],"done":"الـ vsanDatastore جاهز، والـ 3 Hosts شايفينه، و HA رجع يشتغل."}</script>
+<script src="app.js?v=71cb3ac0"></script>
+</body>
+</html>

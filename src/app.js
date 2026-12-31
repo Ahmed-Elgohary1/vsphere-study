@@ -497,6 +497,20 @@ function ssd(root) {
           : [true, 'أيوه. الهارد الـ 20 بقى Flash، وينفع Cache لـ vSAN.']);
 }
 
+/* Lesson 84: does turning on vSAN with these choices work? */
+function claim(root) {
+  picker(root, 'claim', [
+    ['ha', 'vSphere HA', [['on', 'On'], ['off', 'Off']]],
+    ['vmk', 'VMkernel لـ vSAN', [['2', 'على 2 Hosts'], ['3', 'على الـ 3']]],
+    ['flash', 'هارد Flash', [['cap', 'Capacity'], ['cache', 'Cache']]],
+    ['hdd', 'هارد HDD', [['none', 'Do not claim'], ['cap', 'Capacity']]],
+  ], ({ ha, vmk, flash, hdd }) => ha === 'on' ? [false, 'لأ. اقفلي HA الأول، وشغليه بعد ما تخلصي.']
+    : flash !== 'cache' ? [false, 'لأ. مفيش Cache. الـ Flash هو الوحيد اللي ينفع.']
+      : hdd !== 'cap' ? [false, 'لأ. فيه Cache، بس مفيش هارد للتخزين.']
+        : vmk === '2' ? [false, 'لأ. فيه Host مش عارف يكلم الباقي، والمساحة ممكن تفضل صفر.']
+          : [true, 'أيوه. ظهر vsanDatastore مساحته حوالي 240 جيجا. دلوقتي شغلي HA تاني.']);
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -533,7 +547,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

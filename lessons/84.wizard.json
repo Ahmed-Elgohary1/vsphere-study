@@ -1,0 +1,28 @@
+{
+ "title": "Cairo-Cluster | Configure vSAN",
+ "task": "Turn on vSAN",
+ "steps": [
+  {"name": "Network", "ask": "أول خطوة على كل Host؟", "ok": 0, "options": [
+   ["Add a VMkernel with the vSAN service", "مظبوط. الهاردات هتكلم بعض عليه."],
+   ["Add a VM port group", "ده لشبكة الـ VMs، مش لـ vSAN."],
+   ["Skip, vSAN needs no network", "الهاردات في سيرفرات مختلفة، فلازم شبكة."]]},
+  {"name": "vSphere HA", "ask": "HA شغال دلوقتي. تعملي إيه؟", "ok": 1, "options": [
+   ["Leave it on", "مش هيكمل. هيقولك اقفلي HA."],
+   ["Turn it off for now", "مظبوط. وترجعيه بعد ما تخلصي."],
+   ["Delete the cluster", "لأ خالص. قفل HA مؤقتًا يكفي."]]},
+  {"name": "Configuration type", "ask": "الـ 3 Hosts في نفس المكان.", "ok": 0, "options": [
+   ["Single site cluster", "مظبوط. وده الأشهر."],
+   ["Two node vSAN cluster", "ده لـ 2 Hosts بس."],
+   ["Stretched cluster", "ده لما الـ Hosts يبقوا في مكانين."]]},
+  {"name": "Claim disks", "ask": "في كل Host هارد 20 GB Flash وهارد 80 GB HDD.", "ok": 2, "options": [
+   ["20 GB: Capacity, 80 GB: Cache", "الـ HDD مينفعش Cache."],
+   ["Both: Capacity", "ناقص الـ Cache. هتظهر رسالة خطأ."],
+   ["20 GB: Cache, 80 GB: Capacity", "مظبوط. Flash للسرعة، و HDD للتخزين."]]},
+  {"name": "After finish", "ask": "ظهر vsanDatastore. فاضل إيه؟", "ok": 1, "options": [
+   ["Remove the VMkernel adapters", "لأ. vSAN محتاجهم طول الوقت."],
+   ["Turn vSphere HA back on", "مظبوط. عشان الـ VMs ترجع محمية."],
+   ["Format the datastore as VMFS", "لأ. vSAN ليه format بتاعه."]]}
+ ],
+ "summary": [["Type", "Single site cluster"], ["Capacity", "240 GB"], ["Cache", "60 GB"], ["vSphere HA", "Back on"]],
+ "done": "الـ vsanDatastore جاهز، والـ 3 Hosts شايفينه، و HA رجع يشتغل."
+}
