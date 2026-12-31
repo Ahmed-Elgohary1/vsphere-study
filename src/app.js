@@ -141,6 +141,21 @@ function side(root) {
   show();
 }
 
+/* Lesson 69: which protection fits which problem */
+function layer(root) {
+  const cases = [
+    ['كارت شبكة اتحرق', 'Component: NIC Teaming. الكارت التاني بيكمل.'],
+    ['Host النور فصل عنه', 'vSphere HA: الـ VMs بتعمل restart على Host تاني. ولو VM مينفعش تقف خالص: Fault Tolerance.'],
+    ['Host مخنوق والتاني فاضي', 'Server: DRS بيوزع الـ VMs لوحده بـ vMotion.'],
+    ['Datastore قربت تتملي', 'Storage: Storage DRS، أو Storage vMotion بإيدك.'],
+    ['حد مسح ملف مهم', 'Data: Backup. مفيش حاجة تانية في الرسمة هترجعه.'],
+    ['المبنى كله وقع', 'Site: DR Site مع Replication و Site Recovery Manager.'],
+  ];
+  const say = el('p', { class: 'say right', 'aria-live': 'polite' }, cases[0][1]);
+  root.append(el('div', { class: 'pick', role: 'group', 'aria-label': 'المشكلة' }, el('b', {}, 'المشكلة'), ...cases.map(([text, reply], i) =>
+    el('label', {}, el('input', { type: 'radio', name: 'layer', ...(i === 0 && { checked: '' }), onchange() { say.textContent = reply; } }), el('span', {}, text)))), say);
+}
+
 /* Lesson 70: what failed, and what HA does about it */
 function ha(root) {
   const groups = {
@@ -233,7 +248,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, ha, apd, quiz };
+const widgets = { sim, wizard, can, side, layer, ha, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

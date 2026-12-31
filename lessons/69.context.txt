@@ -1,0 +1,7 @@
+Topic: introduction to availability and vSphere HA (vSphere 7.0).
+Protection levels: component (NIC teaming, storage multipathing), server (vMotion, DRS), storage (Storage vMotion, Storage DRS; watch both space and I/O), data (backup), site (vSphere Replication, Site Recovery Manager, DR site). vSphere HA and Fault Tolerance protect VMs from host failure.
+HA vs FT: HA is enabled per cluster and restarts VMs on another host (minutes of downtime); FT is per VM and keeps a running secondary copy (almost no downtime, double resources).
+vSphere HA (protects VMs) is not vCenter HA (protects vCenter itself; Active, Passive, Witness).
+HA has three scenarios: host failure (restart on another host), guest OS failure and application failure (same host).
+Analogy used: a house needs a lock, an extinguisher and a copy of important papers elsewhere.
+Next lesson: 70, HA failure scenarios in detail.

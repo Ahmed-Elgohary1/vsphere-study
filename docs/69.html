@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>69 - vSphere HA Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=XLwV30PdYBI" target="_blank" rel="noopener">الفيديو على YouTube (26:34)</a></header>
+<main data-lesson="69">
+<p class="num">فيديو 69</p>
+<h1>vSphere HA Overview</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">يعني إيه Availability؟</a></li><li><a href="#s3">المستويات الخمسة</a></li><li><a href="#s4">جربي: محتاجة أنهي حماية؟</a></li><li><a href="#s5">vSphere HA و Fault Tolerance</a></li><li><a href="#s6">vSphere HA غير vCenter HA</a></li><li><a href="#s7">HA بيعمل إيه؟ أول نظرة</a></li><li><a href="#s8">كلمات مهمة</a></li><li><a href="#s9">خلي بالك</a></li><li><a href="#s10">اختبري نفسك</a></li><li><a href="#s11">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>الشغل لازم يفضل ماشي مهما حصل. بس &quot;مهما حصل&quot; دي حاجات كتير: كابل اتقطع، سيرفر وقع، حد مسح ملف، أو المبنى كله النور قطع فيه.</p>
+<p>زي ما البيت مفيهوش قفل واحد يحميه من كل حاجة. فيه <strong>قفل للباب</strong>، و<strong>طفاية للحريق</strong>، و<strong>نسخة من الورق المهم عند ماما</strong>. كل واحد ليه شغلانة، ومفيش واحد بيغني عن التاني.</p>
+<p>الـ <strong dir="ltr">vSphere HA</strong> واحد من الأقفال دي: بيحميكي لما <strong>السيرفر</strong> يقع.</p>
+<div class="note key"><b>الدرس كله في جملة</b>
+كل مستوى ليه حماية: كارت، سيرفر، storage، داتا، ومبنى. و <b>vSphere HA</b> بيحمي الـ VMs لما الـ Host يقع.</div>
+
+<h2 id="s2">يعني إيه Availability؟</h2>
+<p>يعني الـ service شغالة قد إيه من الوقت. والعكس هو الـ <strong dir="ltr">downtime</strong>: وقت ما هي واقعة. <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=60s" target="_blank" rel="noopener">▶ 1:00</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الـ Availability</th>
+<th>الـ downtime المسموح في السنة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>99%</td>
+<td>حوالي 3 أيام و 15 ساعة</td>
+</tr>
+<tr>
+<td>99.9%</td>
+<td>حوالي 8 ساعات و 45 دقيقة</td>
+</tr>
+<tr>
+<td>99.99%</td>
+<td>حوالي 52 دقيقة</td>
+</tr>
+<tr>
+<td>99.999%</td>
+<td>حوالي 5 دقايق</td>
+</tr>
+</tbody></table></div>
+<p><strong>ليه محدش بيوعدك بـ 100%؟</strong> لأن حتى Google و Amazon و Facebook خدماتهم وقعت قبل كده. <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=980s" target="_blank" rel="noopener">▶ 16:20</a> إحنا بنقلل الـ downtime، مش بنلغيه.</p>
+<p>وفيه نوعين:</p>
+<ul>
+<li><strong dir="ltr">Planned</strong>: إنتي عارفة بيه، زي صيانة أو update.</li>
+<li><strong dir="ltr">Unplanned</strong>: حصل فجأة، زي سيرفر وقع.</li>
+</ul>
+<h2 id="s3">المستويات الخمسة</h2>
+<p>دي أهم رسمة في الفيديو. اقريها من الشمال لليمين، من الأصغر للأكبر. <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=120s" target="_blank" rel="noopener">▶ 2:00</a></p>
+<a class="shot" href="img/69/01-levels.webp" target="_blank"><img src="img/69/01-levels.webp" alt="خمس مستويات: Component ثم Server ثم Storage ثم Data ثم Site" loading="lazy"></a>
+<h3>1. Component و 2. Server و 3. Storage</h3>
+<a class="shot" href="img/69/02-first.webp" target="_blank"><img src="img/69/02-first.webp" alt="NIC Teaming ثم vMotion و DRS ثم Storage vMotion و Storage DRS" loading="lazy"></a>
+<p><strong>1. Component: القطعة</strong> <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=140s" target="_blank" rel="noopener">▶ 2:20</a></p>
+<ul>
+<li><strong dir="ltr">NIC Teaming</strong>: كارتين شبكة أو أكتر على نفس الـ Switch. واحد وقع، التاني شغال.</li>
+<li><strong dir="ltr">Storage Multipathing</strong>: أكتر من طريق للـ storage. طريق اتقطع، فيه غيره.</li>
+</ul>
+<p>القاعدة: <strong>من كل حاجة اتنين على الأقل.</strong></p>
+<p><strong>2. Server: الـ Host</strong> <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=240s" target="_blank" rel="noopener">▶ 4:00</a></p>
+<ul>
+<li><strong dir="ltr">vMotion</strong>: بتنقلي الـ VMs بإيدك قبل الصيانة.</li>
+<li><strong dir="ltr">DRS</strong>: بيراقب الـ Hosts وبيوزع الـ VMs لوحده، عشان ميبقاش واحد مخنوق والتاني فاضي.</li>
+</ul>
+<p><strong>3. Storage: الـ Datastore</strong> <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=320s" target="_blank" rel="noopener">▶ 5:20</a></p>
+<ul>
+<li><strong dir="ltr">Storage vMotion</strong>: بتنقلي الـ disk لـ Datastore تانية.</li>
+<li><strong dir="ltr">Storage DRS</strong>: بيعمل ده لوحده.</li>
+</ul>
+<div class="note"><b>المساحة مش كل حاجة</b>
+ممكن Datastore مستعمل منها 30% بس وبطيئة جدًا، لأن الـ <b>I/O</b> (سرعة القراية والكتابة) وصل لآخره. <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=400s" target="_blank" rel="noopener">▶ 6:40</a> زي محل فاضي من جوه بس الكاشير واحد والطابور للشارع. راقبي الاتنين: المساحة والـ I/O.</div>
+
+<h3>4. Data و 5. Site</h3>
+<a class="shot" href="img/69/03-last.webp" target="_blank"><img src="img/69/03-last.webp" alt="Replication و Data Protection ثم Site Recovery Manager" loading="lazy"></a>
+<p><strong>4. Data: الـ Backup</strong> <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=520s" target="_blank" rel="noopener">▶ 8:40</a></p>
+<p>كل اللي فوق بيحمي <strong>التشغيل</strong>. لو حد مسح email بالغلط، الـ VM شغالة زي الفل والـ email راح. ده محتاج <strong dir="ltr">Backup</strong>، زي Veeam أو NetBackup.</p>
+<p><strong>5. Site: المبنى كله</strong> <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=820s" target="_blank" rel="noopener">▶ 13:40</a></p>
+<p>Data Center تاني في مدينة تانية أو على Cloud. اسمه <strong dir="ltr">DR Site</strong>، اختصار Disaster Recovery.</p>
+<ul>
+<li><strong dir="ltr">vSphere Replication</strong>: بينسخ الـ VMs للمكان التاني كل شوية.</li>
+<li><strong dir="ltr">Site Recovery Manager (SRM)</strong>: بينظم تشغيلها هناك لما المكان الأساسي يقع.</li>
+</ul>
+<p>ده غالي، فبتلاقيه في البنوك وشركات الاتصالات، وغالبًا بيحموا الـ VMs المهمة بس. <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=910s" target="_blank" rel="noopener">▶ 15:10</a></p>
+<h2 id="s4">جربي: محتاجة أنهي حماية؟</h2>
+<div data-widget="layer"></div>
+
+<h2 id="s5">vSphere HA و Fault Tolerance</h2>
+<p>الاتنين بيحموا من وقوع الـ Host، بس بطريقتين مختلفتين: <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=640s" target="_blank" rel="noopener">▶ 10:40</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>vSphere HA</th>
+<th>Fault Tolerance (FT)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>بيتفعل على</td>
+<td>الـ <strong dir="ltr">Cluster</strong> كله</td>
+<td><strong dir="ltr">VM</strong> واحدة بتختاريها</td>
+</tr>
+<tr>
+<td>قبل المشكلة</td>
+<td>نسخة واحدة</td>
+<td><strong>نسختين</strong> شغالين على Hosts مختلفة</td>
+</tr>
+<tr>
+<td>لما الـ Host يقع</td>
+<td>الـ VM تعمل restart على Host تاني</td>
+<td>النسخة التانية تكمل على طول</td>
+</tr>
+<tr>
+<td>الـ downtime</td>
+<td>دقايق</td>
+<td><strong>مفيش تقريبًا</strong></td>
+</tr>
+<tr>
+<td>التكلفة</td>
+<td>قليلة</td>
+<td>ضعف الـ CPU والـ RAM</td>
+</tr>
+</tbody></table></div>
+<p><strong>مثال:</strong> 50 VM عاديين، HA يكفي. وواحدة عليها نظام مينفعش يقف ثانية، دي نفكر لها في FT.</p>
+<p>في FT النسخة الأولى اسمها <strong dir="ltr">Primary</strong> والتانية <strong dir="ltr">Secondary</strong>. التانية بتعمل نفس الشغل، بس الأولى بس هي اللي بترد على الناس. <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=720s" target="_blank" rel="noopener">▶ 12:00</a></p>
+<h2 id="s6">vSphere HA غير vCenter HA</h2>
+<p>المهندس وقف عند دي مخصوص، لأن الناس بتقول &quot;HA&quot; وخلاص وبتلخبط. <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=1160s" target="_blank" rel="noopener">▶ 19:20</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>vSphere HA</th>
+<th>vCenter HA</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>بيحمي إيه؟</td>
+<td>الـ <strong dir="ltr">VMs</strong> بتاعتك</td>
+<td>الـ <strong dir="ltr">vCenter</strong> نفسه</td>
+</tr>
+<tr>
+<td>بيتعمل على</td>
+<td>Cluster فيه Hosts</td>
+<td>الـ VM بتاعة الـ vCenter</td>
+</tr>
+<tr>
+<td>مكون من</td>
+<td>Primary Host و Secondary Hosts</td>
+<td><strong dir="ltr">Active</strong> و <strong dir="ltr">Passive</strong> و <strong dir="ltr">Witness</strong></td>
+</tr>
+<tr>
+<td>لما تقع مشكلة</td>
+<td>الـ VMs تقوم على Host تاني</td>
+<td>الـ Passive ياخد مكان الـ Active</td>
+</tr>
+<tr>
+<td>هنشرحه</td>
+<td>دلوقتي لحد فيديو 76</td>
+<td>آخر الكورس</td>
+</tr>
+</tbody></table></div>
+<p><strong>في الشغل قولي الاسم كامل.</strong> &quot;عندنا HA&quot; ممكن تتفهم غلط.</p>
+<h2 id="s7">HA بيعمل إيه؟ أول نظرة</h2>
+<p>المهندس رسم Cluster فيه 3 Hosts، وواحد منهم وقع: <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=1260s" target="_blank" rel="noopener">▶ 21:00</a></p>
+<a class="shot" href="img/69/04-draw.webp" target="_blank"><img src="img/69/04-draw.webp" alt="رسمة بالإيد: الـ VMs بتروح من الـ Host اللي وقع للـ Hosts التانية" loading="lazy"></a>
+<ol class="flow">
+<li><b>الـ Host وقع</b><span>كهربا، هاردوير، أو أي سبب.</span></li>
+<li><b>باقي الـ Hosts لاحظوا</b><span>في ثواني.</span></li>
+<li><b>الـ VMs بتقوم على Hosts تانية</b><span>لو فيه مكان كفاية.</span></li>
+<li><b>الـ OS يفتح</b><span>ده اللي بياخد أغلب الوقت، دقايق غالبًا.</span></li>
+</ol>
+
+<h3>دي مش الإجابة كاملة</h3>
+<p>معظم الناس بتقف هنا. بس HA ليه <strong>3 سيناريوهات</strong>: <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=1420s" target="_blank" rel="noopener">▶ 23:40</a></p>
+<ol>
+<li><strong>الـ Host</strong> وقع: restart على <strong>Host تاني</strong>.</li>
+<li><strong>الـ Guest OS</strong> هنج: reset على <strong>نفس الـ Host</strong>.</li>
+<li><strong>الـ Application</strong> وقف: restart على <strong>نفس الـ Host</strong>.</li>
+</ol>
+<p>تفاصيل التلاتة في فيديو 70.</p>
+<div class="note"><b>قصة حقيقية من المهندس</b>
+عميل اشتكى إن الـ VMs بتعمل restart لوحدها. الـ Hosts سليمة، ومحدش لمس حاجة. طلع إن HA متظبط يراقب الـ <b>Guest OS</b>، والـ OS كان بيهنج، فـ HA كان بيعمل reset. <a class="stamp" href="https://www.youtube.com/watch?v=XLwV30PdYBI&t=1460s" target="_blank" rel="noopener">▶ 24:20</a> يعني HA كان بيشتغل صح، والمشكلة الحقيقية جوه الـ VM.</div>
+
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s8">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Availability</strong></td>
+<td>الـ service شغالة قد إيه من الوقت</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Downtime</strong></td>
+<td>الوقت اللي الـ service واقعة فيه</td>
+</tr>
+<tr>
+<td><strong dir="ltr">NIC Teaming</strong></td>
+<td>كذا كارت شبكة بيغطوا على بعض</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Multipathing</strong></td>
+<td>كذا طريق للـ storage</td>
+</tr>
+<tr>
+<td><strong dir="ltr">DRS</strong></td>
+<td>بيوزع الـ VMs على الـ Hosts لوحده</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Fault Tolerance</strong></td>
+<td>نسخة تانية شغالة على طول من نفس الـ VM</td>
+</tr>
+<tr>
+<td><strong dir="ltr">DR Site</strong></td>
+<td>مكان احتياطي لو المكان كله وقع</td>
+</tr>
+<tr>
+<td><strong dir="ltr">SRM</strong></td>
+<td>بينظم النقل للـ DR Site</td>
+</tr>
+</tbody></table></div>
+<h2 id="s9">خلي بالك</h2>
+<ul>
+<li><strong>HA مش بيمنع الـ downtime، بيقلله.</strong> اللي بيقربه من الصفر هو FT.</li>
+<li><strong>HA و FT مش بديل للـ Backup.</strong> في FT لو ملف اتمسح، بيتمسح من النسختين.</li>
+<li><strong>DRS مش HA.</strong> الـ DRS بيوزع الحمل والـ Hosts شغالة. الـ HA بيتصرف لما واحد يقع.</li>
+<li><strong>Replication غير Backup.</strong> الأول نسخة قريبة من دلوقتي في مكان تاني. التاني نسخ من أيام فاتت ترجعي لها.</li>
+<li><strong>HA محتاج Cluster فيه 2 Hosts على الأقل.</strong></li>
+</ul>
+<h2 id="s10">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s11">مراجعة ليلة الامتحان</h2>
+<ol>
+<li>المستويات: <strong dir="ltr">Component, Server, Storage, Data, Site</strong>.</li>
+<li><strong dir="ltr">NIC Teaming</strong> و <strong dir="ltr">Multipathing</strong> للقطع، <strong dir="ltr">vMotion / DRS</strong> للسيرفر، <strong dir="ltr">Storage vMotion / Storage DRS</strong> للـ storage، <strong dir="ltr">Backup</strong> للداتا، <strong dir="ltr">SRM</strong> للمكان كله.</li>
+<li><strong dir="ltr">HA</strong> = restart بعد دقايق. <strong dir="ltr">FT</strong> = نسخة تانية من غير توقف تقريبًا.</li>
+<li><strong dir="ltr">vSphere HA</strong> بيحمي الـ VMs. <strong dir="ltr">vCenter HA</strong> بيحمي الـ vCenter نفسه، وفيه 3 أجزاء: <strong dir="ltr">Active, Passive, Witness</strong>.</li>
+<li>HA ليه <strong>3 سيناريوهات</strong>: Host، و Guest OS، و Application.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="70.html">الدرس الجاي: vSphere HA Failure Scenarios</a></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2069%3A%20vSphere%20HA%20Overview.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F69.html%0ATopic%3A%20introduction%20to%20availability%20and%20vSphere%20HA%20(vSphere%207.0).%0AProtection%20levels%3A%20component%20(NIC%20teaming%2C%20storage%20multipathing)%2C%20server%20(vMotion%2C%20DRS)%2C%20storage%20(Storage%20vMotion%2C%20Storage%20DRS%3B%20watch%20both%20space%20and%20I%2FO)%2C%20data%20(backup)%2C%20site%20(vSphere%20Replication%2C%20Site%20Recovery%20Manager%2C%20DR%20site).%20vSphere%20HA%20and%20Fault%20Tolerance%20protect%20VMs%20from%20host%20failure.%0AHA%20vs%20FT%3A%20HA%20is%20enabled%20per%20cluster%20and%20restarts%20VMs%20on%20another%20host%20(minutes%20of%20downtime)%3B%20FT%20is%20per%20VM%20and%20keeps%20a%20running%20secondary%20copy%20(almost%20no%20downtime%2C%20double%20resources).%0AvSphere%20HA%20(protects%20VMs)%20is%20not%20vCenter%20HA%20(protects%20vCenter%20itself%3B%20Active%2C%20Passive%2C%20Witness).%0AHA%20has%20three%20scenarios%3A%20host%20failure%20(restart%20on%20another%20host)%2C%20guest%20OS%20failure%20and%20application%20failure%20(same%20host).%0AAnalogy%20used%3A%20a%20house%20needs%20a%20lock%2C%20an%20extinguisher%20and%20a%20copy%20of%20important%20papers%20elsewhere.%0ANext%20lesson%3A%2070%2C%20HA%20failure%20scenarios%20in%20detail.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 69: vSphere HA Overview.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/69.html
+Topic: introduction to availability and vSphere HA (vSphere 7.0).
+Protection levels: component (NIC teaming, storage multipathing), server (vMotion, DRS), storage (Storage vMotion, Storage DRS; watch both space and I/O), data (backup), site (vSphere Replication, Site Recovery Manager, DR site). vSphere HA and Fault Tolerance protect VMs from host failure.
+HA vs FT: HA is enabled per cluster and restarts VMs on another host (minutes of downtime); FT is per VM and keeps a running secondary copy (almost no downtime, double resources).
+vSphere HA (protects VMs) is not vCenter HA (protects vCenter itself; Active, Passive, Witness).
+HA has three scenarios: host failure (restart on another host), guest OS failure and application failure (same host).
+Analogy used: a house needs a lock, an extinguisher and a copy of important papers elsewhere.
+Next lesson: 70, HA failure scenarios in detail.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"عندك Host عليه كارتين شبكة متوصلين بنفس الـ Switch، وواحد وقع والشغل كمل. ده اسمه:","options":["NIC Teaming","Fault Tolerance","vSphere HA","Storage DRS"],"answer":0,"why":"دي حماية على مستوى الـ Component. كارت وقع والتاني كمل."},{"q":"موظف مسح folder مهم من على file server بالغلط. إيه اللي يرجعه؟","options":["vSphere HA","Fault Tolerance","Backup","DRS"],"answer":2,"why":"HA و FT بيحموا التشغيل، مش الداتا اللي اتمسحت."},{"q":"إيه الفرق الأساسي بين HA و FT لما الـ Host يقع؟","options":["HA بيحمي الـ vCenter بس","مفيش فرق","FT بيعمل restart و HA لأ","HA بيعمل restart، و FT نسخة تانية بتكمل على طول"],"answer":3,"why":"FT بيشغل نسختين من الأول، فمفيش restart. وتمنه ضعف الـ resources."},{"q":"Active و Passive و Witness دول مكونات:","options":["vSphere HA","vCenter HA","Fault Tolerance","NIC Teaming"],"answer":1,"why":"vCenter HA بيحمي الـ vCenter نفسه بالتلات nodes دول."},{"q":"الـ Data Center كله النور قطع فيه. أنهي حل معمول لده؟","options":["Site Recovery Manager مع DR Site","vSphere HA","Storage vMotion","NIC Teaming"],"answer":0,"why":"HA محتاج Hosts تانية شغالة في نفس الـ Cluster. لو المكان كله وقع، محتاجة مكان تاني."},{"q":"Datastore مستعمل منها 30% بس، والـ VMs اللي عليها بطيئة جدًا. السبب المحتمل:","options":["المساحة خلصت","الـ vCenter واقع","الـ I/O وصل لآخره","HA مش متفعل"],"answer":2,"why":"المساحة مش كل حاجة. سرعة القراية والكتابة ممكن تكون هي المشكلة."},{"q":"Host واحد عليه حمل جامد والتاني فاضي. أنهي ميزة بتوزع الـ VMs لوحدها؟","options":["HA","DRS","FT","SRM"],"answer":1,"why":"DRS بيراقب الـ Hosts في الـ Cluster وبيوزع الحمل بـ vMotion."},{"q":"service الـ availability بتاعتها 99.9%. الـ downtime في السنة حوالي:","options":["5 دقايق","52 دقيقة","3 أيام ونص","8 ساعات و 45 دقيقة"],"answer":3,"why":"0.1% من السنة (8760 ساعة) = 8.76 ساعة."},{"q":"VMs بتعمل restart لوحدها، والـ Hosts سليمة ومحدش عمل حاجة. أول حاجة تفكري فيها:","options":["DRS بينقلها","HA بيراقب الـ Guest OS وبيعمل reset لما يهنج","الـ Backup شغال","NIC Teaming متلخبط"],"answer":1,"why":"دي قصة العميل في الفيديو. الـ DRS بيستعمل vMotion من غير restart."},{"q":"كام سيناريو لـ vSphere HA شرحهم المهندس في الفيديو ده؟","options":["3: الـ Host والـ Guest OS والـ Application","1: الـ Host بس","2: الـ Host والـ vCenter","5: زي مستويات الحماية"],"answer":0,"why":"الـ Host هو الأشهر، بس الإجابة الكاملة فيها التلاتة."}]</script>
+<script src="app.js"></script>
+</body>
+</html>
