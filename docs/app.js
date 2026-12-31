@@ -229,6 +229,28 @@ function beat(root) {
   show();
 }
 
+/* Lesson 72: will HA bring this VM back after its host dies? */
+function back(root) {
+  const pick = { ha: 'yes', on: 'yes', disk: 'yes' };
+  const say = el('p', { class: 'say', 'aria-live': 'polite' });
+  const show = () => {
+    const why = pick.ha === 'no' ? 'مش هترجع لوحدها. HA مقفول، فمحدش هيقومها غيرك.'
+      : pick.on === 'no' ? 'مش هتقوم. كانت مقفولة أصلًا، و HA بيرجع الشغال بس.'
+      : pick.disk === 'no' ? 'مش هترجع. ملفاتها جوه الـ Host اللي وقع، ومفيش Host تاني شايفها. هتستنى لحد ما يرجع.'
+      : null;
+    say.className = 'say ' + (why ? 'wrong' : 'right');
+    say.textContent = why || 'هترجع. HA هيعمل لها restart على Host تاني، لو فيه عليه CPU و RAM فاضيين. زي CentOS في الفيديو.';
+  };
+  for (const [key, title, options] of [
+    ['ha', 'vSphere HA', [['yes', 'شغال'], ['no', 'مقفول']]],
+    ['on', 'الـ VM كانت', [['yes', 'شغالة'], ['no', 'مقفولة']]],
+    ['disk', 'ملفاتها على', [['yes', 'Shared datastore'], ['no', 'Local datastore']]],
+  ]) root.append(el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map(([value, text]) =>
+    el('label', {}, el('input', { type: 'radio', name: 'back-' + key, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text)))));
+  root.append(say);
+  show();
+}
+
 /* Lesson 73: what HA does when a datastore becomes unreachable, with the lab's settings */
 function apd(root) {
   const groups = {
@@ -296,7 +318,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

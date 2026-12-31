@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>72 - vSphere HA Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=BdkM6lN7u6g" target="_blank" rel="noopener">الفيديو على YouTube (26:18)</a></header>
+<main data-lesson="72">
+<p class="num">فيديو 72</p>
+<h1>vSphere HA Demo</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">إيه اللي حصل بالثانية</a></li><li><a href="#s3">HA مش vMotion</a></li><li><a href="#s4">جربي: الـ VM دي هترجع؟</a></li><li><a href="#s5">الـ Demo</a></li><li><a href="#s6">جربي بنفسك</a></li><li><a href="#s7">الشروط</a></li><li><a href="#s8">كلمات مهمة</a></li><li><a href="#s9">خلي بالك</a></li><li><a href="#s10">اختبري نفسك</a></li><li><a href="#s11">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>في فيديو 71 ركبنا جهاز الإنذار. النهارده <strong>بنولع حريقة بجد</strong> ونشوف هيشتغل ولا لأ.</p>
+<p>المهندس بيقطع الكهربا عن Host شغال، ومش أي Host: ده الـ <strong dir="ltr">Primary</strong> نفسه. وعليه VM اسمها <code>CentOS</code> شغالة. ونتفرج:</p>
+<ul>
+<li>مين هيبقى Primary بداله؟</li>
+<li>الـ VM هترجع لوحدها؟ وبعد قد إيه؟</li>
+</ul>
+<p>بمثال المكاتب: مشرفة الدور نفسها مشيت فجأة. الباقيين يختاروا مشرفة جديدة، وبعدها المشرفة الجديدة تفتح مكتب تاني للموظفة اللي مكتبها اتقفل.</p>
+<div class="note key"><b>الدرس كله في جملة</b>
+الـ Host وقع، اتنتخب Primary جديد، والـ VM قامت على Host تاني <b>لوحدها</b> بعد حوالي دقيقة.</div>
+
+<h2 id="s2">إيه اللي حصل بالثانية</h2>
+<p>الأوقات دي تقريبية من الفيديو نفسه، وممكن تختلف من مكان لمكان.</p>
+<ol class="flow">
+<li><b>صفر</b><span>الكهربا اتقطعت عن Host 111. الـ ping وقف.</span></li>
+<li><b>بعد ثواني</b><span>الـ HA State بقى HA Agent Unreachable: مش بيرد، بس لسه بنتأكد.</span></li>
+<li><b>حوالي 45 ثانية</b><span>الـ Host مكتوب جنبه Not responding.</span></li>
+<li><b>حوالي 50 ثانية</b><span>الحكم النهائي: Host Failed، و Host 113 بقى الـ Primary.</span></li>
+<li><b>حوالي دقيقة</b><span>الـ ping على CentOS رجع. الـ VM شغالة على Host 112.</span></li>
+</ol>
+
+<p>لاحظي الفرق بين <strong dir="ltr">Unreachable</strong> و <strong dir="ltr">Failed</strong>: الأولى &quot;مش بيرد&quot;، والتانية &quot;اتأكدنا إنه وقع&quot;. ده بالظبط الترتيب اللي في فيديو 71.</p>
+<h2 id="s3">HA مش vMotion</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>vMotion</th>
+<th>vSphere HA</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>إمتى</td>
+<td>إنتي اللي بتنقلي، والـ Host سليم</td>
+<td>الـ Host وقع فجأة</td>
+</tr>
+<tr>
+<td>الـ VM</td>
+<td>بتفضل شغالة</td>
+<td><strong>بتقفل وتقوم من الأول</strong></td>
+</tr>
+<tr>
+<td>التوقف</td>
+<td>تقريبًا مفيش</td>
+<td>من ثواني لدقايق</td>
+</tr>
+<tr>
+<td>اللي مكانش متسيف</td>
+<td>موجود</td>
+<td><strong>بيضيع</strong></td>
+</tr>
+</tbody></table></div>
+<p>يعني HA بيقلل وقت العطل، <strong>مش بيمنعه</strong>.</p>
+<h2 id="s4">جربي: الـ VM دي هترجع؟</h2>
+<p>الـ Host وقع. اختاري حالة الـ VM وشوفي هيحصل لها إيه.</p>
+<div data-widget="back"></div>
+
+<h2 id="s5">الـ Demo</h2>
+<p>دوسي على أي صورة تكبر.</p>
+<h3>قبل ما نقطع الكهربا</h3>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=240s" target="_blank" rel="noopener">▶ 4:00</a> الـ VM <code>CentOS</code> شغالة على <strong dir="ltr">192.168.100.111</strong>.</p>
+<a class="shot" href="img/72/01-before.webp" target="_blank"><img src="img/72/01-before.webp" alt="CentOS شغالة على Host 111" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=288s" target="_blank" rel="noopener">▶ 4:48</a> فتح VM تانية، <code>ABCWSQL01</code>. مكتوب <strong dir="ltr">vSphere HA Protection: Not Applicable</strong>، لأنها <strong>مقفولة</strong>. HA بيحمي الشغال بس.</p>
+<a class="shot" href="img/72/02-protect.webp" target="_blank"><img src="img/72/02-protect.webp" alt="ABCWSQL01 على local datastore ومكتوب Not Applicable" loading="lazy"></a>
+<p>لاحظي كمان الـ Storage: <code>vESXi111-50G</code>، موجودة على Host 111 بس. حتى لو كانت شغالة، مفيش Host تاني شايف ملفاتها.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=308s" target="_blank" rel="noopener">▶ 5:08</a> أما <code>CentOS</code> فعلى <code>SAN-DS20</code>، وهي Datastore <strong>مشتركة</strong>. عشان كده هتنفع.</p>
+</li>
+</ol>
+<h3>قطع الكهربا</h3>
+<ol start="4">
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=750s" target="_blank" rel="noopener">▶ 12:30</a> بيشغل <code>ping -t</code> على الـ VM، عشان نشوف لحظة ما تقف ولحظة ما ترجع. وبعدها <code>ping</code> تاني على الـ Host.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=800s" target="_blank" rel="noopener">▶ 13:20</a> الـ Hosts في المعمل ده أصلًا VMs جوه vCenter تاني (اسمها nested). فقطع الكهربا هنا يعني <strong dir="ltr">Power Off</strong> لـ <code>vESXi111</code>.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=838s" target="_blank" rel="noopener">▶ 13:58</a> الـ ping وقف: <em dir="ltr">Request timed out</em> وبعدها <em dir="ltr">Destination host unreachable</em>.</p>
+<a class="shot" href="img/72/03-ping.webp" target="_blank"><img src="img/72/03-ping.webp" alt="الـ ping على CentOS بطل يرد" loading="lazy"></a>
+<p>ركزي: الرد جاي من <code>192.168.100.101</code>، ده الجهاز اللي بيعمل الـ ping نفسه، بيقول &quot;مش لاقي الـ VM&quot;. يعني كلمة <em dir="ltr">Reply</em> هنا مش معناها إن الـ VM ردت.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=854s" target="_blank" rel="noopener">▶ 14:14</a> الحكم: <strong dir="ltr">Host Failed</strong>، ورسالة <em dir="ltr">vSphere HA detected a possible host failure of this host</em>.</p>
+<a class="shot" href="img/72/04-failed.webp" target="_blank"><img src="img/72/04-failed.webp" alt="الـ Host عليه Host Failed وتحذيرات حمرا" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=872s" target="_blank" rel="noopener">▶ 14:32</a> تاب <strong dir="ltr">Hosts</strong>: الـ <strong>113 بقى Running (Primary)</strong>. الانتخاب حصل لوحده.</p>
+<a class="shot" href="img/72/05-primary.webp" target="_blank"><img src="img/72/05-primary.webp" alt="Host 111 وقع و 113 بقى Primary" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=882s" target="_blank" rel="noopener">▶ 14:42</a> الـ ping رجع يرد من <code>192.168.100.118</code>، ده عنوان الـ VM نفسها.</p>
+<a class="shot" href="img/72/06-back.webp" target="_blank"><img src="img/72/06-back.webp" alt="الـ ping رجع يرد" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=904s" target="_blank" rel="noopener">▶ 15:04</a> <code>CentOS</code> دلوقتي على <strong dir="ltr">192.168.100.112</strong>، و Powered On.</p>
+<a class="shot" href="img/72/07-moved.webp" target="_blank"><img src="img/72/07-moved.webp" alt="CentOS ظهرت تحت Host 112" loading="lazy"></a>
+</li>
+</ol>
+<h3>الـ Host رجع</h3>
+<ol start="11">
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=1036s" target="_blank" rel="noopener">▶ 17:16</a> شغل Host 111 تاني، ورجع للـ Cluster. بس بقى <strong dir="ltr">Secondary</strong>.</p>
+<a class="shot" href="img/72/08-returned.webp" target="_blank"><img src="img/72/08-returned.webp" alt="Host 111 رجع Secondary و 113 لسه Primary" loading="lazy"></a>
+</li>
+</ol>
+<div class="note"><b>حاجتين الناس بتغلط فيهم</b>
+الـ Host القديم <b>مش بيرجع Primary</b> لمجرد إنه رجع. والـ VM <b>مش بترجع لمكانها</b>: فضلت على 112. لو عايزة ترجعيها، بـ vMotion أو DRS.</div>
+
+<h3>حل تحذير الـ heartbeat</h3>
+<p>في فيديو 71 ظهر تحذير: heartbeat datastores 1 والمطلوب 2. هنا بيحله صح.</p>
+<ol start="12">
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=1214s" target="_blank" rel="noopener">▶ 20:14</a> في <strong dir="ltr">Edit Cluster Settings</strong> تاب <strong dir="ltr">Heartbeat Datastores</strong>: مفيش غير <code>SAN-DS20</code>.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=1280s" target="_blank" rel="noopener">▶ 21:20</a> بيعمل <strong dir="ltr">New Datastore</strong> على disk من الـ storage المشترك، وبتظهر عند باقي الـ Hosts.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=1368s" target="_blank" rel="noopener">▶ 22:48</a> رجع لنفس التاب: بقوا <strong>اتنين</strong>، وعمود <em dir="ltr">Hosts Mounting Datastore</em> فيه <strong dir="ltr">3</strong>، يعني التلات Hosts شايفينهم.</p>
+<a class="shot" href="img/72/09-two.webp" target="_blank"><img src="img/72/09-two.webp" alt="اتنين heartbeat datastores قدام كل واحدة 3 Hosts" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=BdkM6lN7u6g&t=1478s" target="_blank" rel="noopener">▶ 24:38</a> Host 111 والتحذير <strong>اختفى</strong>.</p>
+<a class="shot" href="img/72/10-fixed.webp" target="_blank"><img src="img/72/10-fixed.webp" alt="صفحة Host 111 من غير تحذير" loading="lazy"></a>
+</li>
+</ol>
+<p>الـ 3 اختيارات في التاب ده:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>معناه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Automatically select</td>
+<td>الـ vCenter يختار لوحده</td>
+</tr>
+<tr>
+<td>Use datastores only from the specified list</td>
+<td>اللي إنتي علمتي عليه بس</td>
+</tr>
+<tr>
+<td>Use from the list and complement automatically</td>
+<td>اللي إنتي علمتي عليه، ولو ناقص يكمل. <strong>ده اللي في الـ Demo</strong></td>
+</tr>
+</tbody></table></div>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح. الدرس ده مكتوب من شاشات الفيديو وتوثيق VMware، فممكن المهندس يكون قال تفاصيل زيادة بصوته. اسمعي الفيديو كمان.</p>
+
+<h2 id="s6">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> ضيفي Datastore مشتركة تانية عشان تحذير الـ heartbeat يختفي.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s7">الشروط</h2>
+<p>عشان الـ VM ترجع على Host تاني:</p>
+<ul>
+<li><strong>HA شغال</strong> على الـ Cluster.</li>
+<li>الـ VM كانت <strong>شغالة</strong> وقت ما الـ Host وقع.</li>
+<li>ملفاتها على <strong>Datastore مشتركة</strong>.</li>
+<li>الـ Host التاني عنده <strong>نفس الـ Port Group</strong>، و <strong>CPU و RAM</strong> فاضيين.</li>
+</ul>
+<h2 id="s8">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">HA Agent Unreachable</strong></td>
+<td>الـ agent مش بيرد، ولسه بنتأكد</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Host Failed</strong></td>
+<td>HA اتأكد إن الـ Host وقع</td>
+</tr>
+<tr>
+<td><strong dir="ltr">vSphere HA Protection</strong></td>
+<td>الـ VM دي محمية ولا لأ</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Failover</strong></td>
+<td>الـ VMs تقوم على Host تاني بعد عطل</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Nested ESXi</strong></td>
+<td>ESXi شغال جوه VM، للتعليم والتجربة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">ping -t</strong></td>
+<td>ping مستمر لحد ما توقفيه</td>
+</tr>
+</tbody></table></div>
+<h2 id="s9">خلي بالك</h2>
+<ul>
+<li><strong>HA بيعمل restart</strong>، فيه توقف. اللي من غير توقف خالص اسمه <strong dir="ltr">Fault Tolerance</strong>.</li>
+<li><strong>الـ Primary لو وقع</strong> الباقيين بينتخبوا غيره. الـ vCenter مش هو اللي بيختار.</li>
+<li><strong>متجربيش</strong> قطع الكهربا على Cluster فيه شغل حقيقي. ده في معمل بس.</li>
+<li><strong>كلمة Reply في الـ ping</strong> مش دايمًا خير. بصي على الـ IP اللي بيرد.</li>
+</ul>
+<h2 id="s10">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s11">مراجعة ليلة الامتحان</h2>
+<ol>
+<li>الـ Primary وقع: <strong>انتخاب جديد</strong>، وبعده الـ VMs المحمية تعمل <strong dir="ltr">restart</strong> على Host تاني.</li>
+<li>الترتيب: <strong dir="ltr">HA Agent Unreachable</strong> ثم <strong dir="ltr">Host Failed</strong>.</li>
+<li>الـ VM ترجع لو كانت <strong>شغالة</strong> وعلى <strong>Datastore مشتركة</strong>.</li>
+<li>الـ Host القديم يرجع <strong dir="ltr">Secondary</strong>، والـ VM <strong>تفضل</strong> على الـ Host الجديد.</li>
+<li><strong dir="ltr">HA</strong> فيه توقف و restart. <strong dir="ltr">vMotion</strong> من غير توقف، بس لازم الـ Host يكون سليم.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="73.html">الدرس الجاي: vSphere HA: VM Component Protection (APD و PDL)</a></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2072%3A%20vSphere%20HA%20Demo.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F72.html%0ATopic%3A%20vSphere%20HA%20failover%20demo%20(vSphere%207.0).%0ADemo%3A%20Cairo-Cluster%20with%20hosts%20192.168.100.111%20(Primary)%2C%20.112%20and%20.113.%20VM%20CentOS%20(192.168.100.118)%20runs%20on%20.111%20on%20shared%20datastore%20SAN-DS20.%20Host%20.111%20(a%20nested%20ESXi%20VM)%20is%20powered%20off%20while%20ping%20-t%20runs.%20HA%20State%20goes%20to%20%22HA%20Agent%20Unreachable%22%2C%20then%20%22Host%20Failed%22%3B%20.113%20becomes%20Primary%3B%20CentOS%20restarts%20on%20.112%20after%20about%20one%20minute.%0AWhen%20.111%20comes%20back%20it%20is%20Secondary%2C%20and%20CentOS%20stays%20on%20.112.%0AVM%20ABCWSQL01%20shows%20vSphere%20HA%20Protection%20%22Not%20Applicable%22%20because%20it%20is%20powered%20off%3B%20it%20is%20also%20on%20a%20local%20datastore.%0AHeartbeat%20datastore%20warning%20(1%2C%20less%20than%20required%202)%20is%20fixed%20by%20creating%20a%20second%20shared%20datastore%20seen%20by%20all%203%20hosts.%0AHA%20restarts%20VMs%2C%20so%20there%20is%20downtime%3B%20vMotion%20has%20almost%20none%20but%20needs%20a%20healthy%20host%3B%20Fault%20Tolerance%20has%20none.%0AAnalogy%20used%3A%20the%20floor%20supervisor%20leaves%20suddenly%2C%20a%20new%20one%20is%20chosen%20and%20gives%20the%20employee%20another%20office.%0ANext%20lesson%3A%2073%2C%20VM%20Component%20Protection%20(APD%20and%20PDL).%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 72: vSphere HA Demo.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/72.html
+Topic: vSphere HA failover demo (vSphere 7.0).
+Demo: Cairo-Cluster with hosts 192.168.100.111 (Primary), .112 and .113. VM CentOS (192.168.100.118) runs on .111 on shared datastore SAN-DS20. Host .111 (a nested ESXi VM) is powered off while ping -t runs. HA State goes to &quot;HA Agent Unreachable&quot;, then &quot;Host Failed&quot;; .113 becomes Primary; CentOS restarts on .112 after about one minute.
+When .111 comes back it is Secondary, and CentOS stays on .112.
+VM ABCWSQL01 shows vSphere HA Protection &quot;Not Applicable&quot; because it is powered off; it is also on a local datastore.
+Heartbeat datastore warning (1, less than required 2) is fixed by creating a second shared datastore seen by all 3 hosts.
+HA restarts VMs, so there is downtime; vMotion has almost none but needs a healthy host; Fault Tolerance has none.
+Analogy used: the floor supervisor leaves suddenly, a new one is chosen and gives the employee another office.
+Next lesson: 73, VM Component Protection (APD and PDL).
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"الـ Host اللي وقع كان هو الـ Primary. إيه اللي بيحصل؟","options":["HA بيقف لحد ما يرجع","الـ vCenter بيعين واحد","الـ Hosts الباقيين بينتخبوا Primary جديد","لازم تفعلي HA تاني"],"answer":2,"why":"الانتخاب بيحصل بين الـ Hosts لوحدهم، وبعدها الـ Primary الجديد يقوم الـ VMs."},{"q":"CentOS كانت شغالة على Host وقع. HA عمل لها إيه؟","options":["restart على Host تاني","vMotion من غير توقف","clone جديدة","snapshot"],"answer":0,"why":"الـ Host وقع خلاص، فمفيش حاجة تتنقل وهي شغالة. الـ VM بتقوم من الأول."},{"q":"الـ Host القديم رجع اشتغل. حالته في HA State غالبًا:","options":["Primary تاني على طول","Host Failed","N/A","Connected (Secondary)"],"answer":3,"why":"فيه Primary جديد شغال، فالراجع بينضم Secondary."},{"q":"بعد ما الـ Host القديم رجع، الـ VM اللي اتنقلت:","options":["بترجع له لوحدها بـ HA","بتفضل على الـ Host الجديد","بتتقفل","بتبقى نسختين"],"answer":1,"why":"HA مش بيرجعها. لو عايزة ترجعيها استعملي vMotion أو DRS."},{"q":"VM مقفولة، ومكتوب vSphere HA Protection: Not Applicable. ليه؟","options":["HA بيحمي الـ VMs الشغالة بس","الـ license خلصت","الـ VM كبيرة","ناقصها VMware Tools"],"answer":0,"why":"لو هي مقفولة أصلًا، مفيش حاجة HA يرجعها."},{"q":"VM شغالة، ملفاتها على local datastore في Host وقع. HA:","options":["هيقومها على Host تاني","هينقل الملفات الأول","مش هيقدر يقومها على Host تاني","هيعمل لها FT"],"answer":2,"why":"باقي الـ Hosts مش شايفين ملفاتها. لازم Datastore مشتركة."},{"q":"الترتيب اللي ظهر في HA State للـ Host اللي وقع:","options":["Host Failed ثم Primary","HA Agent Unreachable ثم Host Failed","N/A ثم Secondary","Secondary ثم N/A"],"answer":1,"why":"الأول مش بيرد، وبعد التأكد بيبقى Host Failed."},{"q":"إيه الصح عن HA؟","options":["بيمنع أي توقف","بيشتغل من غير Cluster","بينقل الـ RAM للـ Host التاني","بيقلل وقت التوقف"],"answer":3,"why":"فيه توقف لحد ما الـ VM تقوم. اللي من غير توقف هو Fault Tolerance."},{"q":"في تاب Heartbeat Datastores، قدام الـ Datastore مكتوب Hosts Mounting Datastore = 3 في Cluster فيه 3 Hosts. معناها:","options":["كل الـ Hosts شايفينها","عليها 3 VMs","فاضل 3 GB","فيه 3 نسخ منها"],"answer":0,"why":"وده المطلوب في الـ heartbeat datastore."},{"q":"ping على الـ VM وظهر: Reply from (IP جهازك إنتي): Destination host unreachable. يعني:","options":["الـ VM بترد","الـ VM بطيئة","الـ VM مش بترد، وجهازك هو اللي بيبلغك","الـ DNS واقع"],"answer":2,"why":"بصي على الـ IP بعد Reply from. لو مش بتاع الـ VM، يبقى مش هي اللي ردت."}]</script>
+<script type="application/json" id="wizard-data">{"title":"New Datastore | 192.168.100.111","task":"Create VMFS datastore","steps":[{"name":"Type","ask":"عندنا LUN جديد على الـ SAN. نوع الـ Datastore؟","ok":0,"options":[["VMFS","مظبوط. VMFS للـ disks والـ LUNs."],["NFS","ده لما يكون فيه NFS server بيشارك فولدر، مش LUN."]]},{"name":"Name and device selection","ask":"هتختاري أنهي disk؟ عايزينه ينفع للـ heartbeat.","ok":1,"options":[["Local VMware Disk, 100 GB","ده جوه Host 111 بس. لو الـ Host وقع، محدش هيشوفه."],["iSCSI Disk, 15 GB","مظبوط. جاي من الـ storage المشترك، فكل الـ Hosts يقدروا يشوفوه."]]},{"name":"VMFS version","ask":"كل الـ Hosts عندك 7.0.","ok":0,"options":[["VMFS 6","مظبوط. الأحدث."],["VMFS 5","دي للـ Hosts القديمة قبل 6.5."]]},{"name":"Hosts Mounting Datastore","ask":"عملتيها. إزاي تتأكدي إنها تنفع للـ heartbeat في Cluster فيه 3 Hosts؟","ok":2,"options":[["Hosts Mounting Datastore = 1","كده Host واحد بس شايفها. راجعي توصيل الـ storage واعملي Rescan."],["حجمها أكبر من 100 GB","الحجم مش المهم، ملفات الـ heartbeat صغيرة."],["Hosts Mounting Datastore = 3","مظبوط. كلهم شايفينها."]]}],"summary":[["Type","VMFS 6"],["Device","iSCSI, shared"],["Hosts Mounting Datastore","3"],["Heartbeat datastores","2"]],"done":"بقى عندك 2 heartbeat datastores، والتحذير هيختفي."}</script>
+<script src="app.js"></script>
+</body>
+</html>

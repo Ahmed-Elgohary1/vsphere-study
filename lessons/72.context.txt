@@ -1,0 +1,8 @@
+Topic: vSphere HA failover demo (vSphere 7.0).
+Demo: Cairo-Cluster with hosts 192.168.100.111 (Primary), .112 and .113. VM CentOS (192.168.100.118) runs on .111 on shared datastore SAN-DS20. Host .111 (a nested ESXi VM) is powered off while ping -t runs. HA State goes to "HA Agent Unreachable", then "Host Failed"; .113 becomes Primary; CentOS restarts on .112 after about one minute.
+When .111 comes back it is Secondary, and CentOS stays on .112.
+VM ABCWSQL01 shows vSphere HA Protection "Not Applicable" because it is powered off; it is also on a local datastore.
+Heartbeat datastore warning (1, less than required 2) is fixed by creating a second shared datastore seen by all 3 hosts.
+HA restarts VMs, so there is downtime; vMotion has almost none but needs a healthy host; Fault Tolerance has none.
+Analogy used: the floor supervisor leaves suddenly, a new one is chosen and gives the employee another office.
+Next lesson: 73, VM Component Protection (APD and PDL).

@@ -1,0 +1,21 @@
+{
+ "title": "New Datastore | 192.168.100.111",
+ "task": "Create VMFS datastore",
+ "steps": [
+  {"name": "Type", "ask": "عندنا LUN جديد على الـ SAN. نوع الـ Datastore؟", "ok": 0, "options": [
+   ["VMFS", "مظبوط. VMFS للـ disks والـ LUNs."],
+   ["NFS", "ده لما يكون فيه NFS server بيشارك فولدر، مش LUN."]]},
+  {"name": "Name and device selection", "ask": "هتختاري أنهي disk؟ عايزينه ينفع للـ heartbeat.", "ok": 1, "options": [
+   ["Local VMware Disk, 100 GB", "ده جوه Host 111 بس. لو الـ Host وقع، محدش هيشوفه."],
+   ["iSCSI Disk, 15 GB", "مظبوط. جاي من الـ storage المشترك، فكل الـ Hosts يقدروا يشوفوه."]]},
+  {"name": "VMFS version", "ask": "كل الـ Hosts عندك 7.0.", "ok": 0, "options": [
+   ["VMFS 6", "مظبوط. الأحدث."],
+   ["VMFS 5", "دي للـ Hosts القديمة قبل 6.5."]]},
+  {"name": "Hosts Mounting Datastore", "ask": "عملتيها. إزاي تتأكدي إنها تنفع للـ heartbeat في Cluster فيه 3 Hosts؟", "ok": 2, "options": [
+   ["Hosts Mounting Datastore = 1", "كده Host واحد بس شايفها. راجعي توصيل الـ storage واعملي Rescan."],
+   ["حجمها أكبر من 100 GB", "الحجم مش المهم، ملفات الـ heartbeat صغيرة."],
+   ["Hosts Mounting Datastore = 3", "مظبوط. كلهم شايفينها."]]}
+ ],
+ "summary": [["Type", "VMFS 6"], ["Device", "iSCSI, shared"], ["Hosts Mounting Datastore", "3"], ["Heartbeat datastores", "2"]],
+ "done": "بقى عندك 2 heartbeat datastores، والتحذير هيختفي."
+}
