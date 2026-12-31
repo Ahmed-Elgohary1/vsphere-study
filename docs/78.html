@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>78 - vSphere DRS Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=p84ysXvcyEE" target="_blank" rel="noopener">الفيديو على YouTube (29:50)</a></header>
+<main data-lesson="78">
+<p class="num">فيديو 78</p>
+<h1>vSphere DRS Demo</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">التجربة الأولى: Host اتزحم</a></li><li><a href="#s3">ليه ABCWSQL01 متنقلتش؟</a></li><li><a href="#s4">جربي: DRS هينقلها؟</a></li><li><a href="#s5">التجربة التانية: Power On على Host زحمة</a></li><li><a href="#s6">باقي الإعدادات</a></li><li><a href="#s7">DPM: اطفي اللي مش محتاجاه</a></li><li><a href="#s8">جربي بنفسك</a></li><li><a href="#s9">الشروط</a></li><li><a href="#s10">كلمات مهمة</a></li><li><a href="#s11">خلي بالك</a></li><li><a href="#s12">اختبري نفسك</a></li><li><a href="#s13">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>فيديو 77 كان الكلام، وده <strong>التجربة</strong>. هنشوف المديرة وهي بتتصرف بجد:</p>
+<ul>
+<li>دور اتزحم فجأة، فنقلت اتنين للأدوار الفاضية.</li>
+<li>موظف واحد <strong>معرفتش تنقله</strong>، لأن ملفاته في درج مقفول في الدور ده بس.</li>
+<li>موظف جديد جه على دور زحمة، فقعدته في دور تاني من الأول.</li>
+<li>بعد الشغل لمت الناس في دورين، و<strong>طفت نور الدور التالت</strong>.</li>
+</ul>
+<div class="note key"><b>الدرس كله في جملة</b>
+DRS بينقل ويوزع لوحده، <b>بس</b> الـ VM لازم تكون على Shared storage. ولو الحمل قليل، ميزة اسمها <b>DPM</b> بتطفي Hosts عشان توفر كهربا.</div>
+
+<h2 id="s2">التجربة الأولى: Host اتزحم</h2>
+<p>دوسي على أي صورة تكبر.</p>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=p84ysXvcyEE&t=200s" target="_blank" rel="noopener">▶ 3:20</a> قبل ما نبدأ. الـ RAM على <code>111</code> حوالي 17%، والاتنين التانيين 11%. الـ <code>CentOS</code> والـ <code>Mail-SRV01</code> شغالين على <code>111</code>.</p>
+<p>ليه DRS سايبهم مع بعض؟ لأن الفرق صغير، والنقل مش هيفيد. نفس مثال 50% و 40%.</p>
+<a class="shot" href="img/78/01-before.webp" target="_blank"><img src="img/78/01-before.webp" alt="الـ 3 Hosts والـ RAM قريبة من بعض" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=p84ysXvcyEE&t=300s" target="_blank" rel="noopener">▶ 5:00</a> شغل VM تقيلة اسمها <code>ABCWSQL01</code>، عليها Windows Server، على <strong>نفس الـ Host</strong>.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=p84ysXvcyEE&t=475s" target="_blank" rel="noopener">▶ 7:55</a> شاشة الـ <code>CentOS</code> كتبت disconnected. الـ VM <strong>موقفتش</strong>، دي اتنقلت، فالشاشة المفتوحة فصلت وتتفتح تاني عادي.</p>
+<a class="shot" href="img/78/02-console.webp" target="_blank"><img src="img/78/02-console.webp" alt="رسالة إن الـ console فصل" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=p84ysXvcyEE&t=560s" target="_blank" rel="noopener">▶ 9:20</a> من <strong dir="ltr">Monitor</strong> ثم <strong dir="ltr">vSphere DRS</strong> ثم <strong dir="ltr">History</strong> نعرف حصل إيه:</p>
+<a class="shot" href="img/78/03-history.webp" target="_blank"><img src="img/78/03-history.webp" alt="آخر عمليتين نقل في DRS History" loading="lazy"></a>
+</li>
+</ol>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الـ VM</th>
+<th>كانت على</th>
+<th>بقت على</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Mail-SRV01</code></td>
+<td><code>111</code></td>
+<td><code>113</code></td>
+</tr>
+<tr>
+<td><code>CentOS</code></td>
+<td><code>111</code></td>
+<td><code>112</code></td>
+</tr>
+<tr>
+<td><code>ABCWSQL01</code></td>
+<td><code>111</code></td>
+<td><code>111</code>، متنقلتش</td>
+</tr>
+</tbody></table></div>
+<p>بصي على الوقت في الصورة: التقيلة قامت 3:33، والنقل حصل 3:35. يعني حوالي <strong>دقيقتين</strong>، ومن غير ما حد يلمس حاجة.</p>
+<h2 id="s3">ليه ABCWSQL01 متنقلتش؟</h2>
+<p>المهندس كان متأكد من الأول إنها مش هتتنقل <a class="stamp" href="https://www.youtube.com/watch?v=p84ysXvcyEE&t=620s" target="_blank" rel="noopener">▶ 10:20</a>. السبب في تاب <strong dir="ltr">Datastores</strong>: ملفاتها على <code>vESXi111-50G</code>، وده <strong>الهارد اللي جوه Host 111 نفسه</strong>.</p>
+<a class="shot" href="img/78/04-local.webp" target="_blank"><img src="img/78/04-local.webp" alt="الـ Datastore بتاع ABCWSQL01 محلي على Host 111" loading="lazy"></a>
+<p>الـ Hosts التانية مش شايفة الهارد ده. وعشان DRS بينقل الـ compute بس ومش بينقل الملفات، يبقى مش هيعرف ينقلها.</p>
+<div class="note"><b>إنتي ممكن تنقليها بإيدك</b>
+من Migrate، اختيار <b>Change both compute resource and storage</b> بينقل الـ VM وملفاتها مع بعض. اللي مش هيعملها لوحده هو DRS.</div>
+
+<h2 id="s4">جربي: DRS هينقلها؟</h2>
+<p>الـ Cluster على Fully Automated، و Host اتزحم جامد. غيري حالة الـ VM:</p>
+<div data-widget="canmove"></div>
+
+<h2 id="s5">التجربة التانية: Power On على Host زحمة</h2>
+<p>ده الـ <strong dir="ltr">Initial placement</strong>.</p>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=p84ysXvcyEE&t=840s" target="_blank" rel="noopener">▶ 14:00</a> قفل الـ <code>CentOS</code> والـ <code>Mail-SRV01</code>، وحطهم على <code>111</code> تاني، وهو لسه عليه التقيلة.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=p84ysXvcyEE&t=870s" target="_blank" rel="noopener">▶ 14:30</a> شغلهم. <strong>اختفوا من <code>111</code></strong>، لأن DRS شاف زحمة وشغلهم في مكان تاني.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=p84ysXvcyEE&t=1020s" target="_blank" rel="noopener">▶ 17:00</a> الـ History بتأكد:</p>
+<a class="shot" href="img/78/05-place.webp" target="_blank"><img src="img/78/05-place.webp" alt="سطرين Place في DRS History" loading="lazy"></a>
+</li>
+</ol>
+<p>خدي بالك من الكلمة، بتفرق بين الموقفين:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة في History</th>
+<th>معناها</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Migrate</strong></td>
+<td>VM <strong>شغالة</strong> واتنقلت بـ vMotion</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Place</strong></td>
+<td>VM <strong>بتقوم</strong>، و DRS اختار مكانها</td>
+</tr>
+</tbody></table></div>
+<p>ولو الـ Automation Level على <strong dir="ltr">Manual</strong>، هتطلع لك شاشة فيها الـ Hosts المقترحة وتختاري منها.</p>
+<h2 id="s6">باقي الإعدادات</h2>
+<h3>Predictive DRS</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=p84ysXvcyEE&t=1085s" target="_blank" rel="noopener">▶ 18:05</a> DRS العادي بيستنى الزحمة تحصل. <strong dir="ltr">Predictive</strong> بيتوقعها قبلها. مثلًا كل يوم الساعة 9 فيه ضغط، فيوزع من 8 ونص.</p>
+<p>بيحتاج برنامج تاني اسمه <strong dir="ltr">vRealize Operations</strong> هو اللي بيعمل التوقع. المهندس قال نادر ومش في الكورس.</p>
+<a class="shot" href="img/78/06-predictive.webp" target="_blank"><img src="img/78/06-predictive.webp" alt="شرح Predictive DRS من الـ Help" loading="lazy"></a>
+<h3>Virtual Machine Automation</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=p84ysXvcyEE&t=1140s" target="_blank" rel="noopener">▶ 19:00</a> العلامة دي بتسمح إن VM معينة يبقى ليها إعداد غير الـ Cluster. الإعداد نفسه من <strong dir="ltr">VM Overrides</strong>، نفس المكان بتاع فيديو 76.</p>
+<a class="shot" href="img/78/07-override.webp" target="_blank"><img src="img/78/07-override.webp" alt="اختيارات DRS automation level لـ VM واحدة" loading="lazy"></a>
+<p>هنا فيه اختيار رابع مش موجود على الـ Cluster:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار لـ VM واحدة</th>
+<th>DRS هيعمل إيه؟</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fully Automated</td>
+<td>ينقلها لوحده</td>
+</tr>
+<tr>
+<td>Partially أو Manual</td>
+<td>يقترح، وإنتي توافقي</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Disabled</strong></td>
+<td>لا ينقل <strong>ولا يقترح</strong></td>
+</tr>
+</tbody></table></div>
+<p>مفيد لـ VM لازم تفضل مكانها. وDRS هيوزع الباقي حواليها.</p>
+<h2 id="s7">DPM: اطفي اللي مش محتاجاه</h2>
+<p><strong dir="ltr">Distributed Power Management</strong>، من تاب <strong dir="ltr">Power Management</strong> <a class="stamp" href="https://www.youtube.com/watch?v=p84ysXvcyEE&t=1280s" target="_blank" rel="noopener">▶ 21:20</a>. مقفول في الـ default.</p>
+<p>مثال المهندس: بعد الشغل الـ 3 Hosts عليهم <strong>30% و 30% و 20%</strong>. ليه 3 سيرفرات تسحب كهربا؟</p>
+<ol class="flow">
+<li><b>الحمل قل بالليل</b><span>الـ 3 Hosts شبه فاضيين.</span></li>
+<li><b>DRS بيلم الـ VMs</b><span>بـ vMotion على Hosts أقل. يعني 40% و 40%.</span></li>
+<li><b>Host التالت يدخل Standby</b><span>فاضي وبيوفر كهربا.</span></li>
+<li><b>الصبح الحمل زاد</b><span>DPM بيصحي الـ Host لوحده، و DRS يوزع عليه.</span></li>
+</ol>
+
+<a class="shot" href="img/78/08-dpm.webp" target="_blank"><img src="img/78/08-dpm.webp" alt="DPM متفعل على Automatic" loading="lazy"></a>
+<ul>
+<li><strong dir="ltr">Manual</strong>: بيقترح بس. المهندس قال ملوش فايدة كبيرة، لأنك مش هتيجي بدري كل يوم تشغلي السيرفرات.</li>
+<li><strong dir="ltr">Automatic</strong>: بيطفي ويشغل لوحده.</li>
+</ul>
+<div class="note"><b>Standby مش زي sleep اللابتوب بالظبط</b>
+المهندس شبهها بيه عشان الفكرة توصل. في توثيق VMware، الـ Host في الـ Standby بيبقى <b>مقفول</b>. عشان كده لازم طريقة تصحيه من بعيد: <b>IPMI</b> أو <b>iLO</b> أو <b>Wake-on-LAN</b>. من غيرهم DPM مش هيقفله. ولازم تجربي تصحي كل Host مرة قبل ما تفعلي DPM.</div>
+
+<p>المهندس قال كمان إنه مش منتشر عندنا، لأن الكهربا أرخص من أوروبا وأمريكا.</p>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s8">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> عندك <code>License-VM</code> لازم تفضل على الـ Host بتاعها ومتتنقلش خالص. وباقي الـ Cluster يفضل Fully Automated.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s9">الشروط</h2>
+<p>عشان DRS ينقل VM <strong>شغالة</strong>:</p>
+<ul>
+<li>ملفاتها على <strong dir="ltr">Shared storage</strong>.</li>
+<li><strong dir="ltr">vMotion</strong> شغال على الـ 2 Hosts.</li>
+<li>الـ <strong>CPU متوافق</strong>، أو EVC متفعل.</li>
+<li>الـ VM مش معمول لها Override على Disabled.</li>
+</ul>
+<p>عشان DPM يشتغل: DRS متفعل، والـ Hosts تدعم IPMI أو iLO أو Wake-on-LAN.</p>
+<h2 id="s10">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">DRS History</strong></td>
+<td>سجل كل اللي DRS نقله أو شغله</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Migrate</strong></td>
+<td>نقل VM شغالة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Place</strong></td>
+<td>اختيار مكان VM بتقوم</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Local datastore</strong></td>
+<td>هارد جوه Host واحد، الباقي مش شايفه</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Predictive DRS</strong></td>
+<td>يوزع قبل الزحمة، بتوقعات vRealize Operations</td>
+</tr>
+<tr>
+<td><strong dir="ltr">DPM</strong></td>
+<td>يطفي Hosts وقت الحمل القليل</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Standby</strong></td>
+<td>Host مقفول ومستني حد يصحيه</td>
+</tr>
+</tbody></table></div>
+<h2 id="s11">خلي بالك</h2>
+<ul>
+<li><strong>VM مش بتتنقل خالص؟</strong> أول حاجة تبصي عليها تاب Datastores. غالبًا على Local.</li>
+<li><strong>الـ console فصل فجأة؟</strong> ممكن تكون اتنقلت. مش معناه إنها وقعت.</li>
+<li><strong>مش بالعدد.</strong> في الآخر كل Host عليه VM واحدة صدفة. DRS بيبص على الاستهلاك.</li>
+<li><strong>Disabled لـ VM</strong> غير <strong>قفل DRS</strong>. الأولى بتستثني واحدة، والتانية بتوقف التوزيع كله.</li>
+</ul>
+<h2 id="s12">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s13">مراجعة ليلة الامتحان</h2>
+<ol>
+<li>VM على <strong dir="ltr">Local datastore</strong>: DRS مش هينقلها.</li>
+<li>في History: <strong dir="ltr">Migrate</strong> لـ VM شغالة، و <strong dir="ltr">Place</strong> لـ VM بتقوم.</li>
+<li><strong dir="ltr">VM Override</strong> على <strong dir="ltr">Disabled</strong>: لا نقل ولا اقتراح للـ VM دي بس.</li>
+<li><strong dir="ltr">Predictive DRS</strong> محتاج <strong dir="ltr">vRealize Operations</strong>.</li>
+<li><strong dir="ltr">DPM</strong> بيلم الـ VMs ويدخل Hosts في <strong dir="ltr">Standby</strong>. محتاج IPMI أو iLO أو Wake-on-LAN.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: محاضرة 79 (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2078%3A%20vSphere%20DRS%20Demo.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F78.html%0ATopic%3A%20vSphere%20DRS%20demo%2C%20VM%20overrides%2C%20Predictive%20DRS%20and%20DPM%20(vSphere%207.0).%0ADemo%3A%20Cairo-Cluster%2C%20hosts%20111%2C%20112%2C%20113%2C%20Fully%20Automated.%20CentOS%20and%20Mail-SRV01%20ran%20on%20111.%20Powering%20on%20heavy%20ABCWSQL01%20on%20111%20made%20DRS%20vMotion%20Mail-SRV01%20to%20113%20and%20CentOS%20to%20112%20about%20two%20minutes%20later.%20ABCWSQL01%20stayed%20because%20its%20files%20are%20on%20vESXi111-50G%2C%20a%20local%20datastore%3B%20DRS%20moves%20compute%20only.%20A%20manual%20migration%20changing%20both%20compute%20and%20storage%20is%20still%20possible.%0AInitial%20placement%3A%20the%20two%20VMs%20were%20powered%20off%2C%20put%20back%20on%20111%2C%20powered%20on%2C%20and%20DRS%20started%20them%20on%20other%20hosts.%0ADRS%20History%20wording%3A%20Migrate%20%3D%20running%20VM%20moved%3B%20Place%20%3D%20host%20chosen%20at%20power-on.%0AVM%20Overrides%2C%20DRS%20automation%20level%20per%20VM%3A%20Fully%2C%20Partially%2C%20Manual%2C%20Disabled%20(no%20move%2C%20no%20recommendation).%0APredictive%20DRS%20needs%20vRealize%20Operations.%0ADPM%20(off%20by%20default)%3A%20at%20low%20load%20DRS%20consolidates%20VMs%20(30%2F30%2F20%20becomes%2040%2F40)%20and%20the%20spare%20host%20goes%20to%20standby%2C%20then%20wakes%20when%20load%20returns.%20Standby%20hosts%20are%20powered%20off%2C%20so%20IPMI%2C%20iLO%20or%20Wake-on-LAN%20is%20required.%0AAnalogy%20used%3A%20a%20manager%20moving%20people%20between%20office%20floors%20and%20switching%20off%20the%20lights%20on%20an%20empty%20floor.%0ANext%20lesson%3A%2079.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 78: vSphere DRS Demo.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/78.html
+Topic: vSphere DRS demo, VM overrides, Predictive DRS and DPM (vSphere 7.0).
+Demo: Cairo-Cluster, hosts 111, 112, 113, Fully Automated. CentOS and Mail-SRV01 ran on 111. Powering on heavy ABCWSQL01 on 111 made DRS vMotion Mail-SRV01 to 113 and CentOS to 112 about two minutes later. ABCWSQL01 stayed because its files are on vESXi111-50G, a local datastore; DRS moves compute only. A manual migration changing both compute and storage is still possible.
+Initial placement: the two VMs were powered off, put back on 111, powered on, and DRS started them on other hosts.
+DRS History wording: Migrate = running VM moved; Place = host chosen at power-on.
+VM Overrides, DRS automation level per VM: Fully, Partially, Manual, Disabled (no move, no recommendation).
+Predictive DRS needs vRealize Operations.
+DPM (off by default): at low load DRS consolidates VMs (30/30/20 becomes 40/40) and the spare host goes to standby, then wakes when load returns. Standby hosts are powered off, so IPMI, iLO or Wake-on-LAN is required.
+Analogy used: a manager moving people between office floors and switching off the lights on an empty floor.
+Next lesson: 79.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"Host اتزحم، و DRS نقل كل حاجة ما عدا VM واحدة. أول حاجة تشوفيها؟","options":["لون الـ VM","ملفاتها على Local datastore ولا لأ","عدد الـ snapshots","اسم الـ Cluster"],"answer":1,"why":"DRS بينقل الـ compute بس، فالـ Host التاني لازم يكون شايف الملفات."},{"q":"في DRS History مكتوب Place. ده معناه إيه؟","options":["DRS اختار Host لـ VM بتقوم","VM شغالة اتنقلت","نقل فشل","Host دخل Standby"],"answer":0,"why":"الـ Migrate هي اللي لـ VM شغالة."},{"q":"شاشة الـ console كتبت disconnected، والـ Cluster على Fully Automated. الاحتمال الأقرب من الدرس؟","options":["الـ VM اتمسحت","الـ license خلص","الـ Datastore امتلى","الـ VM اتنقلت لـ Host تاني"],"answer":3,"why":"الـ VM فضلت شغالة، وتقدري تفتحي الشاشة تاني."},{"q":"VM مش عايزة DRS ينقلها ولا حتى يقترح. تختاري إيه في الـ Override؟","options":["Manual","Partially Automated","Disabled","Fully Automated"],"answer":2,"why":"الـ Manual لسه بيقترح."},{"q":"DPM بيعمل إيه؟","options":["بيسرع الـ vMotion","بيلم الـ VMs ويطفي Hosts وقت الحمل القليل","بيزود الـ RAM","بياخد backup"],"answer":1,"why":"الهدف توفير الكهربا."},{"q":"عشان DPM يصحي Host، لازم يدعم:","options":["IPMI أو iLO أو Wake-on-LAN","Fault Tolerance","vSAN","USB"],"answer":0,"why":"الـ Host بيبقى مقفول، فلازم طريقة تشغله من بعيد."},{"q":"Predictive DRS بيجيب التوقعات منين؟","options":["من الـ ESXi","من الـ Datastore","من vSphere HA","من vRealize Operations"],"answer":3,"why":"مكتوبة في الـ Help جوه الشاشة نفسها."},{"q":"عندك 3 Hosts حملهم 30% و 30% و 20%، والـ DPM شغال. إيه اللي متوقع؟","options":["يزود Host رابع","يقفل كل الـ VMs","يلمهم على 2 Hosts والتالت Standby","ميعملش حاجة أبدًا"],"answer":2,"why":"هيبقوا حوالي 40% و 40%، والتالت يوفر كهربا."},{"q":"في أول التجربة كان فيه اتنين VMs على نفس الـ Host، و DRS سابهم. ليه؟","options":["DRS كان مقفول","الفرق بين الـ Hosts كان صغير","مفيش vMotion","الـ VMs كانت على Local"],"answer":1,"why":"17% و 11%. النقل مش هيفرق."},{"q":"شغلتي VM متسجلة على Host زحمة، والـ Cluster على Fully Automated. هتقوم فين؟","options":["على نفس الـ Host دايمًا","مش هتقوم","على Host تاني فيه مكان","على الـ vCenter"],"answer":2,"why":"ده الـ initial placement. اختفت من 111 وقامت على Host تاني."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Add VM Override | Cairo-Cluster","task":"Reconfigure cluster","steps":[{"name":"Virtual Machine Automation","ask":"عايزين VM واحدة يبقى ليها إعداد لوحدها. نعمل إيه في إعدادات DRS؟","ok":0,"options":[["Keep it enabled","مظبوط. دي اللي بتسمح بالاستثناءات."],["Disable it","كده الاستثناءات مش هتشتغل، وكله هيمشي على إعداد الـ Cluster."],["Turn DRS off","كده وقفتي التوزيع كله عشان VM واحدة."]]},{"name":"Select a VM","ask":"نعمل Override لأنهي VM؟","ok":2,"options":[["All VMs","كده مفيش حاجة هتتوزع."],["The busiest VM","المطلوب مش أكتر واحدة شغالة."],["License-VM","مظبوط. هي بس."]]},{"name":"DRS automation level","ask":"متتنقلش، ومش عايزين اقتراحات عليها كمان.","ok":1,"options":[["Manual","مش هينقلها لوحده، بس هيفضل يقترح. وحد ممكن يوافق بالغلط."],["Disabled","مظبوط. لا نقل ولا اقتراح."],["Partially Automated","هيقترح نقلها، وهيختار مكانها لما تقوم."]]},{"name":"Before host maintenance","ask":"الـ Host بتاعها داخل صيانة. مين هينقل License-VM؟","ok":1,"options":[["DRS moves it automatically","لأ. إحنا قلنا له ملكش دعوة بيها."],["You move it or shut it down","مظبوط. دي مسؤوليتك دلوقتي، وده تمن الاستثناء."],["Nobody, maintenance ignores it","الـ Host مش هيدخل Maintenance mode وهي لسه شغالة عليه."]]}],"summary":[["Cluster","Fully Automated"],["VM Override","License-VM"],["DRS automation level","Disabled"],["Host maintenance","Move it manually"]],"done":"License-VM ثابتة مكانها، والباقي بيتوزع لوحده."}</script>
+<script src="app.js"></script>
+</body>
+</html>

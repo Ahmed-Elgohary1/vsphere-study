@@ -1,0 +1,9 @@
+Topic: vSphere DRS demo, VM overrides, Predictive DRS and DPM (vSphere 7.0).
+Demo: Cairo-Cluster, hosts 111, 112, 113, Fully Automated. CentOS and Mail-SRV01 ran on 111. Powering on heavy ABCWSQL01 on 111 made DRS vMotion Mail-SRV01 to 113 and CentOS to 112 about two minutes later. ABCWSQL01 stayed because its files are on vESXi111-50G, a local datastore; DRS moves compute only. A manual migration changing both compute and storage is still possible.
+Initial placement: the two VMs were powered off, put back on 111, powered on, and DRS started them on other hosts.
+DRS History wording: Migrate = running VM moved; Place = host chosen at power-on.
+VM Overrides, DRS automation level per VM: Fully, Partially, Manual, Disabled (no move, no recommendation).
+Predictive DRS needs vRealize Operations.
+DPM (off by default): at low load DRS consolidates VMs (30/30/20 becomes 40/40) and the spare host goes to standby, then wakes when load returns. Standby hosts are powered off, so IPMI, iLO or Wake-on-LAN is required.
+Analogy used: a manager moving people between office floors and switching off the lights on an empty floor.
+Next lesson: 79.

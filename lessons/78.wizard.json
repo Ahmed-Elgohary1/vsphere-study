@@ -1,0 +1,24 @@
+{
+ "title": "Add VM Override | Cairo-Cluster",
+ "task": "Reconfigure cluster",
+ "steps": [
+  {"name": "Virtual Machine Automation", "ask": "عايزين VM واحدة يبقى ليها إعداد لوحدها. نعمل إيه في إعدادات DRS؟", "ok": 0, "options": [
+   ["Keep it enabled", "مظبوط. دي اللي بتسمح بالاستثناءات."],
+   ["Disable it", "كده الاستثناءات مش هتشتغل، وكله هيمشي على إعداد الـ Cluster."],
+   ["Turn DRS off", "كده وقفتي التوزيع كله عشان VM واحدة."]]},
+  {"name": "Select a VM", "ask": "نعمل Override لأنهي VM؟", "ok": 2, "options": [
+   ["All VMs", "كده مفيش حاجة هتتوزع."],
+   ["The busiest VM", "المطلوب مش أكتر واحدة شغالة."],
+   ["License-VM", "مظبوط. هي بس."]]},
+  {"name": "DRS automation level", "ask": "متتنقلش، ومش عايزين اقتراحات عليها كمان.", "ok": 1, "options": [
+   ["Manual", "مش هينقلها لوحده، بس هيفضل يقترح. وحد ممكن يوافق بالغلط."],
+   ["Disabled", "مظبوط. لا نقل ولا اقتراح."],
+   ["Partially Automated", "هيقترح نقلها، وهيختار مكانها لما تقوم."]]},
+  {"name": "Before host maintenance", "ask": "الـ Host بتاعها داخل صيانة. مين هينقل License-VM؟", "ok": 1, "options": [
+   ["DRS moves it automatically", "لأ. إحنا قلنا له ملكش دعوة بيها."],
+   ["You move it or shut it down", "مظبوط. دي مسؤوليتك دلوقتي، وده تمن الاستثناء."],
+   ["Nobody, maintenance ignores it", "الـ Host مش هيدخل Maintenance mode وهي لسه شغالة عليه."]]}
+ ],
+ "summary": [["Cluster", "Fully Automated"], ["VM Override", "License-VM"], ["DRS automation level", "Disabled"], ["Host maintenance", "Move it manually"]],
+ "done": "License-VM ثابتة مكانها، والباقي بيتوزع لوحده."
+}

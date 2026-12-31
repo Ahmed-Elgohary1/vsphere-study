@@ -409,6 +409,30 @@ function balance(root) {
   show();
 }
 
+/* Lesson 78: can DRS move this VM? */
+function canmove(root) {
+  const pick = { disk: 'shared', vmotion: 'on', level: 'none' };
+  const say = el('p', { class: 'say', 'aria-live': 'polite' });
+  const show = () => {
+    const { disk, vmotion, level } = pick;
+    const [ok, text] = level === 'off' ? [false, 'لأ، ومش هيقترح كمان. إنتي قلتي له يسيبها.']
+      : disk === 'local' ? [false, 'لأ. الـ Host التاني مش شايف ملفاتها. زي ABCWSQL01 في الـ demo.']
+        : vmotion === 'off' ? [false, 'لأ. من غير vMotion مفيش نقل لـ VM شغالة.']
+          : level === 'manual' ? [false, 'مش لوحده. هيكتب اقتراح في Recommendations ويستنى موافقتك.']
+            : [true, 'أيوه، هينقلها وهي شغالة. زي CentOS و Mail-SRV01 في الـ demo.'];
+    say.className = 'say ' + (ok ? 'right' : 'wrong');
+    say.textContent = text;
+  };
+  for (const [key, title, options] of [
+    ['disk', 'ملفات الـ VM', [['shared', 'Shared storage'], ['local', 'Local datastore']]],
+    ['vmotion', 'vMotion على الـ Hosts', [['on', 'شغال'], ['off', 'مش شغال']]],
+    ['level', 'VM Override', [['none', 'مفيش'], ['manual', 'Manual'], ['off', 'Disabled']]],
+  ]) root.append(el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map(([value, text]) =>
+    el('label', {}, el('input', { type: 'radio', name: 'canmove-' + key, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text)))));
+  root.append(say);
+  show();
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -445,7 +469,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');
