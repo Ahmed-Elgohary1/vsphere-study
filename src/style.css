@@ -59,7 +59,10 @@ thead th { background: var(--accent-bg); }
 .shot img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
 
 /* Drawings of the opening stories (src/draw.mjs) */
-.draw { display: block; width: 100%; max-width: 480px; height: auto; margin: 1.4rem auto; }
+/* Always light, like the screenshots next to them, even when the phone is in dark mode. */
+.draw { display: block; box-sizing: border-box; width: 100%; max-width: 480px; height: auto; margin: 1.4rem auto; padding: .5rem; border-radius: 12px; background: #f6f7fb; border: 1px solid var(--line);
+  --card: #fff; --ink: #1f2437; --soft: #5b627a; --line: #dbdfeb; --accent: #a3265e; --accent-bg: #fbeaf1; --compute: #0b7a75; --compute-bg: #dcf2f0;
+  --storage: #a35a00; --storage-bg: #fdeed6; --right: #1d7a3f; --wrong: #b3261e; --wrong-bg: #fdeae8; }
 .draw text { font-size: 13px; text-anchor: middle; direction: rtl; fill: var(--ink); }
 .draw .b { font-weight: 600; } .draw .s { font-size: 12px; fill: var(--soft); }
 .draw .compute { fill: var(--compute); } .draw .storage { fill: var(--storage); } .draw .accent { fill: var(--accent); }
