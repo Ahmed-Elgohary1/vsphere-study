@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=62a3cdb6">
+<link rel="stylesheet" href="style.css?v=26d5ac58">
 </head>
 <body>
 <header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=zViqMCez7pc" target="_blank" rel="noopener">الفيديو على YouTube (22:11)</a></header>
@@ -16,10 +16,37 @@
 <h1>vSphere Cluster</h1>
 <nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">Host لوحده ولا Cluster؟</a></li><li><a href="#s3">جربي: &quot;مجموع واحد&quot; يعني إيه؟</a></li><li><a href="#s4">المميزات التلاتة</a></li><li><a href="#s5">بعد ما تعمليه: Quickstart ولا يدوي؟</a></li><li><a href="#s6">الـ Demo خطوة بخطوة</a></li><li><a href="#s7">جربي بنفسك</a></li><li><a href="#s8">الشروط</a></li><li><a href="#s9">كلمات مهمة</a></li><li><a href="#s10">خلي بالك</a></li><li><a href="#s11">اختبري نفسك</a></li><li><a href="#s12">مراجعة ليلة الامتحان</a></li></ol></nav>
 <h2 id="s1">الفكرة في دقيقة</h2>
-<p>تخيلي 3 موظفين استقبال، كل واحد قاعد في مكتب لوحده ومش عارف حاجة عن التاني. واحد تعب؟ الناس اللي عنده تفضل واقفة. واحد عليه زحمة؟ التاني قاعد فاضي ومش داري.</p>
-<p>حطيهم في <strong>فريق واحد ليه مشرف</strong>: واحد يتعب، الباقيين ياخدوا مكانه. واحد يتزنق، الشغل يتوزع.</p>
-<p>الفريق ده هو الـ <strong dir="ltr">Cluster</strong>. الموظفين هم الـ <strong dir="ltr">Hosts</strong>، والمشرف هو الـ <strong dir="ltr">vCenter</strong>.</p>
-<svg class="draw" viewBox="0 0 360 262" role="img" aria-label="فوق: 3 موظفين منفصلين. تحت: نفس التلاتة فريق واحد ليه مشرف"><text x="180" y="16" class="b">كل واحد لوحده</text><rect class="room " x="250" y="26" width="100" height="66" rx="8"/><rect class="room " x="130" y="26" width="100" height="66" rx="8"/><rect class="room " x="10" y="26" width="100" height="66" rx="8"/><g transform="rotate(62 300 64)"><g class="who bad"><circle cx="300" cy="49" r="7.5"/><path d="M289 82v-11a11 11 0 0 1 22 0v11z"/></g></g><path class="desk" d="M276 67h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><g class="who "><circle cx="180" cy="43" r="7.5"/><path d="M169 76v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M156 67h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><g class="who "><circle cx="60" cy="43" r="7.5"/><path d="M49 76v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M36 67h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><text x="300" y="108" class="s">تعب، والشغل واقف</text><text x="120" y="108" class="s">ومحدش داري</text><rect class="room team" x="10" y="126" width="340" height="106" rx="8"/><g class="who boss"><circle cx="180" cy="139" r="7.5"/><path d="M169 172v-11a11 11 0 0 1 22 0v11z"/></g><text x="100" y="152" class="accent">المشرف: vCenter</text><text x="275" y="152" class="b">فريق: Cluster</text><g transform="rotate(62 300 204)"><g class="who bad"><circle cx="300" cy="189" r="7.5"/><path d="M289 222v-11a11 11 0 0 1 22 0v11z"/></g></g><path class="desk" d="M276 207h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><g class="who "><circle cx="180" cy="183" r="7.5"/><path d="M169 216v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M156 207h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><g class="who "><circle cx="60" cy="183" r="7.5"/><path d="M49 216v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M36 207h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><g class="arrow "><path d="M268 208L218.0 208.0"/><path class="tip" d="M212 208L221.9 212.8L221.9 203.2z"/></g><text x="180" y="254" class="">واحد تعب، اللي جنبه خد شغله</text></svg>
+<p><strong>محلين منفصلين</strong>، في كل واحد كاشير. كاشير تعب؟ زباينه يفضلوا واقفين، والتاني فاضي ومش داري.</p>
+<svg class="draw" viewBox="0 0 360 150" role="img" aria-label="محلين منفصلين: كاشير تعب وزباينه واقفين، والتاني فاضي"><rect class="room off" x="10" y="8" width="340" height="56" rx="8"/><g class="gone"><g class="who boss"><circle cx="318" cy="19" r="7.5"/><path d="M307 52v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M294 43h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/></g><text x="42" y="41" class="s">محل 1</text><g class="who "><circle cx="262" cy="25" r="7.5"/><path d="M251 58v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="228" cy="25" r="7.5"/><path d="M217 58v-11a11 11 0 0 1 22 0v11z"/></g><g class="no"><circle cx="334" cy="24" r="10"/><path d="M330 20l8 8m0-8l-8 8"/></g><rect class="room " x="10" y="72" width="340" height="56" rx="8"/><g class="who boss"><circle cx="318" cy="83" r="7.5"/><path d="M307 116v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M294 107h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><text x="42" y="105" class="s">محل 2</text><text x="200" y="102" class="s">فاضي ومش داري</text><text x="180" y="144" class="b">الزباين واقفين</text></svg>
+
+<p><strong>سوبر ماركت واحد ليه مدير.</strong> كاشير تعب؟ المدير يوديهم للي جنبه.</p>
+<svg class="draw" viewBox="0 0 360 150" role="img" aria-label="سوبر ماركت واحد: زباين الكاشير اللي تعب راحوا للي جنبه"><rect class="room off" x="10" y="8" width="340" height="56" rx="8"/><g class="gone"><g class="who boss"><circle cx="318" cy="19" r="7.5"/><path d="M307 52v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M294 43h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/></g><text x="42" y="41" class="s">كاشير 1</text><g class="gone"><g class="who "><circle cx="262" cy="25" r="7.5"/><path d="M251 58v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="228" cy="25" r="7.5"/><path d="M217 58v-11a11 11 0 0 1 22 0v11z"/></g></g><g class="no"><circle cx="334" cy="24" r="10"/><path d="M330 20l8 8m0-8l-8 8"/></g><rect class="room " x="10" y="72" width="340" height="56" rx="8"/><g class="who boss"><circle cx="318" cy="83" r="7.5"/><path d="M307 116v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M294 107h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><text x="42" y="105" class="s">كاشير 2</text><g class="moves" style="--dx:0px;--dy:-64px"><g class="who "><circle cx="262" cy="89" r="7.5"/><path d="M251 122v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="228" cy="89" r="7.5"/><path d="M217 122v-11a11 11 0 0 1 22 0v11z"/></g></g><text x="180" y="144" class="b">المدير وداهم للي جنبه</text></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الكاشير</td>
+<td><strong dir="ltr">Host</strong></td>
+</tr>
+<tr>
+<td>الزبون</td>
+<td><strong dir="ltr">VM</strong></td>
+</tr>
+<tr>
+<td>السوبر ماركت كله</td>
+<td><strong dir="ltr">Cluster</strong></td>
+</tr>
+<tr>
+<td>المدير</td>
+<td><strong dir="ltr">vCenter</strong></td>
+</tr>
+</tbody></table></div>
 <div class="note key"><b>الدرس كله في جملة</b>
 الـ <b>Cluster</b> مجموعة Hosts بيتداروا كأنهم حاجة واحدة، وهو الشرط عشان تشغلي <b>HA</b> و <b>DRS</b> و <b>vSAN</b>.</div>
 
@@ -68,7 +95,7 @@
 <div data-widget="pool"></div>
 
 <div class="note"><b>الفخ المشهور</b>
-"مجموع واحد" مش معناها إن VM واحدة تستعمل RAM من 2 Hosts. الـ VM الشغالة بتقعد على <b>Host واحد</b> دايمًا، زي موظفة مينفعش تقعد على مكتبين. المجموع بيفيدك في توزيع <b>VMs كتير</b>.</div>
+"مجموع واحد" مش معناها إن VM واحدة تستعمل RAM من 2 Hosts. الـ VM الشغالة بتقعد على <b>Host واحد</b> دايمًا، زي زبون مينفعش يحاسب عند 2 كاشير في نفس الوقت. المجموع بيفيدك في توزيع <b>VMs كتير</b>.</div>
 
 <h2 id="s4">المميزات التلاتة</h2>
 <p>لما بتعملي Cluster بتلاقي 3 زراير: <a class="stamp" href="https://www.youtube.com/watch?v=zViqMCez7pc&t=425s" target="_blank" rel="noopener">▶ 7:05</a></p>
@@ -245,7 +272,7 @@
 <footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="69.html">الدرس الجاي: vSphere HA Overview</a></footer>
 </main>
 <div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
-<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2068%3A%20vSphere%20Cluster.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F68.html%0ATopic%3A%20vSphere%20clusters%20(vSphere%207.0)%3A%20a%20cluster%20is%20a%20group%20of%20ESXi%20hosts%20managed%20by%20vCenter%20as%20one%20unit%3B%20prerequisite%20for%20HA%2C%20DRS%20and%20vSAN.%20Typical%20clusters%3A%20Management%2C%20Production%2C%20Test-Dev.%0AFeatures%20when%20creating%3A%20DRS%20(balances%20VMs)%2C%20HA%20(restarts%20VMs%20after%20host%20failure%2C%202%2B%20hosts%20and%20shared%20storage)%2C%20vSAN%20(datastore%20from%20local%20disks%2C%20normally%203%2B%20hosts)%2C%20and%20%22Manage%20all%20hosts%20in%20the%20cluster%20with%20a%20single%20image%22%20(ESXi%207.0%2B).%0ADemo%3A%20right-click%20datacenter%20Egypt-DC%20%3E%20New%20Cluster%20%3E%20Prod-Cluster%20with%20all%20services%20off%3B%20the%203%20hosts%20are%20still%20outside%20it%3B%20HA%20shows%20Turned%20OFF%3B%20right-click%20the%20cluster%20%3E%20Add%20Hosts.%20Configure%20with%20Quickstart%20(Cluster%20basics%2C%20Add%20hosts%2C%20Configure%20cluster)%20or%20manually%20in%20the%20Configure%20tab.%0AKey%20trap%3A%20resources%20are%20shown%20as%20one%20pool%2C%20but%20a%20running%20VM%20always%20uses%20a%20single%20host.%20Limits%3A%2064%20hosts%2C%2096%20from%207.0%20Update%201%20(vSAN%2064).%0AAnalogy%20used%3A%20a%20reception%20team%20with%20a%20supervisor.%0ANext%20lesson%3A%2069%2C%20vSphere%20HA%20overview.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 68: vSphere Cluster.
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2068%3A%20vSphere%20Cluster.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F68.html%0ATopic%3A%20vSphere%20clusters%20(vSphere%207.0)%3A%20a%20cluster%20is%20a%20group%20of%20ESXi%20hosts%20managed%20by%20vCenter%20as%20one%20unit%3B%20prerequisite%20for%20HA%2C%20DRS%20and%20vSAN.%20Typical%20clusters%3A%20Management%2C%20Production%2C%20Test-Dev.%0AFeatures%20when%20creating%3A%20DRS%20(balances%20VMs)%2C%20HA%20(restarts%20VMs%20after%20host%20failure%2C%202%2B%20hosts%20and%20shared%20storage)%2C%20vSAN%20(datastore%20from%20local%20disks%2C%20normally%203%2B%20hosts)%2C%20and%20%22Manage%20all%20hosts%20in%20the%20cluster%20with%20a%20single%20image%22%20(ESXi%207.0%2B).%0ADemo%3A%20right-click%20datacenter%20Egypt-DC%20%3E%20New%20Cluster%20%3E%20Prod-Cluster%20with%20all%20services%20off%3B%20the%203%20hosts%20are%20still%20outside%20it%3B%20HA%20shows%20Turned%20OFF%3B%20right-click%20the%20cluster%20%3E%20Add%20Hosts.%20Configure%20with%20Quickstart%20(Cluster%20basics%2C%20Add%20hosts%2C%20Configure%20cluster)%20or%20manually%20in%20the%20Configure%20tab.%0AKey%20trap%3A%20resources%20are%20shown%20as%20one%20pool%2C%20but%20a%20running%20VM%20always%20uses%20a%20single%20host.%20Limits%3A%2064%20hosts%2C%2096%20from%207.0%20Update%201%20(vSAN%2064).%0AAnalogy%20used%3A%20a%20supermarket%3A%20cashiers%20are%20hosts%2C%20customers%20are%20VMs%2C%20the%20whole%20shop%20is%20the%20cluster%20and%20the%20manager%20is%20vCenter.%0ANext%20lesson%3A%2069%2C%20vSphere%20HA%20overview.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 68: vSphere Cluster.
 Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
 
 Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/68.html
@@ -253,7 +280,7 @@ Topic: vSphere clusters (vSphere 7.0): a cluster is a group of ESXi hosts manage
 Features when creating: DRS (balances VMs), HA (restarts VMs after host failure, 2+ hosts and shared storage), vSAN (datastore from local disks, normally 3+ hosts), and &quot;Manage all hosts in the cluster with a single image&quot; (ESXi 7.0+).
 Demo: right-click datacenter Egypt-DC &gt; New Cluster &gt; Prod-Cluster with all services off; the 3 hosts are still outside it; HA shows Turned OFF; right-click the cluster &gt; Add Hosts. Configure with Quickstart (Cluster basics, Add hosts, Configure cluster) or manually in the Configure tab.
 Key trap: resources are shown as one pool, but a running VM always uses a single host. Limits: 64 hosts, 96 from 7.0 Update 1 (vSAN 64).
-Analogy used: a reception team with a supervisor.
+Analogy used: a supermarket: cashiers are hosts, customers are VMs, the whole shop is the cluster and the manager is vCenter.
 Next lesson: 69, vSphere HA overview.
 
 سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>

@@ -67,9 +67,7 @@ for (const v of videos.filter((v) => hasLesson(v.n))) {
   html = html.replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>');
   html = html.replace(/<p>(<img src="([^"]+)"[^>]*)><\/p>/g, '<a class="shot" href="$2" target="_blank">$1 loading="lazy"></a>');
   html = ltrText(html);
-  // The opening story, drawn: where [[draw:66a]] says, or else just before the one-sentence summary.
-  if (/\[\[draw:/.test(html)) html = html.replace(/<p>\[\[draw:(\w+)\]\]<\/p>/g, (_, name) => drawing(name));
-  else html = html.replace('<div class="note key">', (key) => drawing(v.n) + key);
+  html = html.replace(/<p>\[\[draw:(\w+)\]\]<\/p>/g, (_, name) => drawing(name));
   const next = videos.find((x) => x.n === v.n + 1);
   const nextHtml = next
     ? hasLesson(next.n)

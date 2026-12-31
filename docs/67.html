@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=62a3cdb6">
+<link rel="stylesheet" href="style.css?v=26d5ac58">
 </head>
 <body>
 <header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=jyUhvwGNdls" target="_blank" rel="noopener">الفيديو على YouTube (37:04)</a></header>
@@ -16,14 +16,33 @@
 <h1>Advanced Cross vCenter vMotion (XVM)</h1>
 <nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">الصورة الكاملة</a></li><li><a href="#s3">يعني إيه SSO domain؟</a></li><li><a href="#s4">Export ولا Import؟</a></li><li><a href="#s5">الـ Demo الأول: Export</a></li><li><a href="#s6">الـ Demo التاني: Import</a></li><li><a href="#s7">جربي بنفسك</a></li><li><a href="#s8">الشروط</a></li><li><a href="#s9">كلمات مهمة</a></li><li><a href="#s10">خلي بالك</a></li><li><a href="#s11">اختبري نفسك</a></li><li><a href="#s12">مراجعة ليلة الامتحان</a></li></ol></nav>
 <h2 id="s1">الفكرة في دقيقة</h2>
-<p>لحد دلوقتي الموظفة بتتنقل بين مباني <strong>نفس الشركة</strong>. النهارده هتتنقل لـ<strong>شركة شقيقة</strong>:</p>
-<ul>
-<li>الشركة التانية ليها إدارة لوحدها. دي الـ <strong dir="ltr">vCenter</strong> التاني.</li>
-<li>وليها استقبال وكارنيهات لوحدها، والكارنيه بتاعك مش شغال هناك. ده الـ <strong dir="ltr">SSO domain</strong> التاني.</li>
-</ul>
-<p>زمان كان لازم الشركتين يبقوا بنفس نظام الكارنيهات عشان النقل يتم. من أول <strong dir="ltr">vSphere 7.0 Update 1c</strong> بقى كفاية يكون معاكي <strong>بيانات دخول</strong> الشركة التانية وفيه <strong>طريق</strong> بينهم.</p>
-<p>الميزة دي اسمها <strong dir="ltr">Advanced Cross vCenter vMotion</strong>، واختصارها <strong dir="ltr">XVM</strong>.</p>
-<svg class="draw" viewBox="0 0 360 178" role="img" aria-label="شركتين، كل واحدة ليها إدارة وكارنيهات لوحدها، والموظفة بتتنقل بينهم ببيانات دخول"><rect class="room " x="225" y="10" width="125" height="130" rx="8"/><text x="287.5" y="27" class="b">شركتك</text><rect class="say-box" x="235" y="34" width="104" height="23" rx="11"/><text x="287" y="50" class="">إدارة: vCenter</text><g class="who gone"><circle cx="318" cy="91" r="7.5"/><path d="M307 124v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M294 115h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><g class="gone"><g class="cab"><rect x="244" y="92" width="28" height="40" rx="3"/><path d="M244 105h28M244 118h28M254 99h8M254 112h8M254 125h8"/></g></g><rect class="room " x="10" y="10" width="125" height="130" rx="8"/><text x="72.5" y="27" class="b">الشركة الشقيقة</text><rect class="say-box" x="20" y="34" width="104" height="23" rx="11"/><text x="72" y="50" class="">إدارة: vCenter</text><g class="moves" style="--dx:215px;--dy:0px"><g class="who "><circle cx="103" cy="91" r="7.5"/><path d="M92 124v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M79 115h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><g class="cab"><rect x="29" y="92" width="28" height="40" rx="3"/><path d="M29 105h28M29 118h28M39 99h8M39 112h8M39 125h8"/></g></g><g class="arrow "><path d="M215 100L151.0 100.0"/><path class="tip" d="M145 100L154.9 104.8L154.9 95.2z"/></g><text x="180" y="72" class="s">بيانات</text><text x="180" y="88" class="s">دخول</text><text x="287" y="164" class="accent">كارنيهات: SSO 1</text><text x="72" y="164" class="accent">كارنيهات: SSO 2</text></svg>
+<p>عايزة تنقلي <strong>رقم موبايلك</strong> من شركة اتصالات لشركة تانية. الرقم هو هو، والخط شغال.</p>
+<p>بس الشركة التانية نظامها لوحده، وحسابك في الأولى مش شغال عندها.</p>
+<svg class="draw" viewBox="0 0 360 150" role="img" aria-label="رقم الموبايل بيتنقل من شركة 1 لشركة 2 وهو شغال"><rect class="room " x="230" y="8" width="120" height="108" rx="8"/><text x="290" y="25" class="b">شركة 1</text><rect class="room " x="10" y="8" width="120" height="108" rx="8"/><text x="70" y="25" class="b">شركة 2</text><g class="gone"><g class="lap"><rect x="273" y="42" width="34" height="60" rx="6"/><circle class="dot" cx="290" cy="96" r="2.5"/></g></g><g class="arrow "><path d="M224 70L142.0 70.0"/><path class="tip" d="M136 70L145.9 74.8L145.9 65.2z"/></g><g class="moves" style="--dx:220px;--dy:0px"><g class="lap"><rect x="53" y="42" width="34" height="60" rx="6"/><circle class="dot" cx="70" cy="96" r="2.5"/></g></g><text x="180" y="58" class="compute">نفس الرقم</text><text x="290" y="138" class="">حساب لوحده</text><text x="70" y="138" class="">حساب لوحده</text></svg>
+
+<p>عشان النقل يتم محتاجة حاجتين: <strong>بيانات دخول</strong> الشركة التانية، و<strong>طريق</strong> بين الشركتين.</p>
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>شركة الاتصالات</td>
+<td><strong dir="ltr">vCenter</strong></td>
+</tr>
+<tr>
+<td>حسابك في كل شركة</td>
+<td><strong dir="ltr">SSO domain</strong></td>
+</tr>
+<tr>
+<td>رقمك وهو شغال</td>
+<td><strong dir="ltr">VM</strong> شغالة</td>
+</tr>
+</tbody></table></div>
+<p>زمان كان لازم الاتنين vCenter يبقوا في نفس الـ SSO domain. من أول <strong dir="ltr">vSphere 7.0 Update 1c</strong> مش لازم. الميزة اسمها <strong dir="ltr">Advanced Cross vCenter vMotion</strong>، واختصارها <strong dir="ltr">XVM</strong>.</p>
 <div class="note key"><b>الدرس كله في جملة</b>
 الاختيار الرابع <b>Cross vCenter Server export</b> بينقل VM شغالة لـ vCenter تاني خالص، حتى لو في SSO domain مختلف.</div>
 
@@ -168,7 +187,7 @@ DRS هو اللي بيختار أنسب Host بدالك. من غيره، vCenter
 <a class="shot" href="img/67/14-timeouts.webp" target="_blank"><img src="img/67/14-timeouts.webp" alt="ردود Request timed out ورا بعض" loading="lazy"></a>
 <p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
 
-<p><strong>الدرس:</strong> النقل ممكن ينجح ويكتب <em dir="ltr">Completed</em>، والـ VM تكون شغالة، بس <strong>محدش عارف يوصلها</strong>. زي موظفة وصلت مكتبها الجديد والتليفون متوصل على خط غلط. عشان كده راجعي خطوة الـ network كويس، وسيبي ping شغال لحد ما تتأكدي.</p>
+<p><strong>الدرس:</strong> النقل ممكن ينجح ويكتب <em dir="ltr">Completed</em>، والـ VM تكون شغالة، بس <strong>محدش عارف يوصلها</strong>. زي رقم اتنقل للشركة الجديدة، بس الشبكة مش لاقطة. عشان كده راجعي خطوة الـ network كويس، وسيبي ping شغال لحد ما تتأكدي.</p>
 <p>الفرق بين الحالتين: رد <strong>واحد</strong> وقع وبعده رجعت الردود = طبيعي. الردود <strong>وقفت ومرجعتش</strong> = مشكلة شبكة.</p>
 <h2 id="s7">جربي بنفسك</h2>
 <p><strong>المطلوب:</strong> ابعتي <code>app01a</code> من <code>vcsa-01a</code> إلى <code>vcsa-01b</code> على <code>esx-01b</code>. ركزي في خطوة الـ networks.</p>
@@ -249,14 +268,14 @@ DRS هو اللي بيختار أنسب Host بدالك. من غيره، vCenter
 <footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="68.html">الدرس الجاي: vSphere Cluster</a></footer>
 </main>
 <div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
-<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2067%3A%20Advanced%20Cross%20vCenter%20vMotion%20(XVM).%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F67.html%0ATopic%3A%20Advanced%20Cross%20vCenter%20vMotion%20(XVM)%2C%20new%20in%20vSphere%207.0%20Update%201c%3A%20live-migrating%20a%20VM%20to%20a%20vCenter%20Server%20in%20a%20different%20SSO%20domain%2C%20without%20Enhanced%20Linked%20Mode.%0ADemo%20(VMware%20Hands-on%20Lab)%3A%20VM%20app01a%20moves%20from%20vcsa-01a%20to%20vcsa-01b%20with%20%22Cross%20vCenter%20Server%20export%22%20(host%20esx-01b%2C%20datastore%20RegionB01-iSCSI01-COMP01%2C%20network%20VM-RegionA01-vDS-COMP%20mapped%20to%20VM-RegionB01-vDS-COMP)%3B%20one%20ping%20lost.%20Then%20it%20is%20brought%20back%20with%20%22Import%20VMs%22%20on%20the%20cluster%3B%20ping%20kept%20failing%20afterwards%2C%20probably%20because%20of%20the%20network%20chosen.%0AKey%20points%3A%20export%20%3D%20right-click%20the%20VM%20and%20send%20it%3B%20import%20%3D%20right-click%20the%20destination%20cluster%20and%20pull%20it%3B%20host%20and%20datastore%20both%20change%3B%20needs%20connectivity%2C%20open%20ports%2C%20compatible%20CPU%2C%20credentials%20for%20the%20other%20vCenter%2C%20a%20matching%20network%3B%20powered-on%20needs%20Enterprise%20Plus.%0AAnalogy%20used%3A%20two%20sister%20companies%2C%20each%20with%20its%20own%20reception%20and%20ID%20cards%20(SSO%20domain).%0ANext%20lesson%3A%2068%2C%20vSphere%20Cluster.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 67: Advanced Cross vCenter vMotion (XVM).
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2067%3A%20Advanced%20Cross%20vCenter%20vMotion%20(XVM).%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F67.html%0ATopic%3A%20Advanced%20Cross%20vCenter%20vMotion%20(XVM)%2C%20new%20in%20vSphere%207.0%20Update%201c%3A%20live-migrating%20a%20VM%20to%20a%20vCenter%20Server%20in%20a%20different%20SSO%20domain%2C%20without%20Enhanced%20Linked%20Mode.%0ADemo%20(VMware%20Hands-on%20Lab)%3A%20VM%20app01a%20moves%20from%20vcsa-01a%20to%20vcsa-01b%20with%20%22Cross%20vCenter%20Server%20export%22%20(host%20esx-01b%2C%20datastore%20RegionB01-iSCSI01-COMP01%2C%20network%20VM-RegionA01-vDS-COMP%20mapped%20to%20VM-RegionB01-vDS-COMP)%3B%20one%20ping%20lost.%20Then%20it%20is%20brought%20back%20with%20%22Import%20VMs%22%20on%20the%20cluster%3B%20ping%20kept%20failing%20afterwards%2C%20probably%20because%20of%20the%20network%20chosen.%0AKey%20points%3A%20export%20%3D%20right-click%20the%20VM%20and%20send%20it%3B%20import%20%3D%20right-click%20the%20destination%20cluster%20and%20pull%20it%3B%20host%20and%20datastore%20both%20change%3B%20needs%20connectivity%2C%20open%20ports%2C%20compatible%20CPU%2C%20credentials%20for%20the%20other%20vCenter%2C%20a%20matching%20network%3B%20powered-on%20needs%20Enterprise%20Plus.%0AAnalogy%20used%3A%20moving%20your%20phone%20number%20to%20another%20carrier%3A%20each%20carrier%20is%20a%20vCenter%20with%20its%20own%20account%20system%20(SSO%20domain)%2C%20and%20the%20number%20stays%20in%20service%20(running%20VM).%0ANext%20lesson%3A%2068%2C%20vSphere%20Cluster.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 67: Advanced Cross vCenter vMotion (XVM).
 Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
 
 Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/67.html
 Topic: Advanced Cross vCenter vMotion (XVM), new in vSphere 7.0 Update 1c: live-migrating a VM to a vCenter Server in a different SSO domain, without Enhanced Linked Mode.
 Demo (VMware Hands-on Lab): VM app01a moves from vcsa-01a to vcsa-01b with &quot;Cross vCenter Server export&quot; (host esx-01b, datastore RegionB01-iSCSI01-COMP01, network VM-RegionA01-vDS-COMP mapped to VM-RegionB01-vDS-COMP); one ping lost. Then it is brought back with &quot;Import VMs&quot; on the cluster; ping kept failing afterwards, probably because of the network chosen.
 Key points: export = right-click the VM and send it; import = right-click the destination cluster and pull it; host and datastore both change; needs connectivity, open ports, compatible CPU, credentials for the other vCenter, a matching network; powered-on needs Enterprise Plus.
-Analogy used: two sister companies, each with its own reception and ID cards (SSO domain).
+Analogy used: moving your phone number to another carrier: each carrier is a vCenter with its own account system (SSO domain), and the number stays in service (running VM).
 Next lesson: 68, vSphere Cluster.
 
 سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>

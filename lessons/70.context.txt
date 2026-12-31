@@ -3,5 +3,5 @@ Three scenarios: (1) ESXi host failure: VMs restart on other hosts, with downtim
 Architecture: the FDM (Fault Domain Manager) agent runs on every host once HA is enabled; hosts elect one primary (older term: master), the rest are secondary (slave/subordinate). The primary exchanges heartbeats and decides restarts. vpxa on the host talks to vpxd on vCenter; hostd manages the host.
 Key point: vCenter is needed to configure HA, but not for a failover; if the primary fails, a new election happens. The list of protected VMs is kept on the cluster datastores.
 Requirements: cluster with at least 2 hosts, shared storage, spare capacity (N+1), VM powered on.
-Analogy used: offices with an emergency rule; the primary host is the floor supervisor.
+Analogy used: work on a laptop with files on Google Drive: if the laptop dies you open them on another one (host failure); if Windows or a program hangs you restart the same one.
 Next lesson: 71, vSphere HA Configurations.

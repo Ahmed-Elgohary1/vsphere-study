@@ -3,5 +3,5 @@ Five priorities: Highest, High, Medium (default), Low, Lowest.
 Condition before the next priority group starts: Resources allocated (default), Powered On, Guest Heartbeats detected (needs VMware Tools), App Heartbeats detected. Additional delay default 0 s; condition timeout default 600 s, after which HA continues anyway. Priority is a soft order; VM-to-VM rules are a hard dependency with no timeout.
 VM Overrides (Configure > VM Overrides > Add) change restart priority, condition, delay, timeout, isolation response, PDL/APD response, VM Monitoring and DRS automation level for single VMs.
 Demo: Cairo-Cluster default stays Medium; DB01-CL and CentOS set to Highest, ERP-App01 and ERP-App01-CI set to High, all with Guest Heartbeats detected. CentOS had no VMware Tools in lesson 72, so HA would wait for the timeout.
-Analogy used: returning to a building after an evacuation; whoever holds the archive keys goes in first.
+Analogy used: power comes back after a cut: the router (database) must start before the TV (application), or the TV says there is no internet.
 Next lesson: 77, vSphere DRS.

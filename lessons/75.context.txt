@@ -3,5 +3,5 @@ VM Monitoring watches VMware Tools heartbeats; if they stop and there is no disk
 Host isolation response: Disabled (VMs keep running, shown as set in the demo), Power off and restart VMs, Shut down and restart VMs (needs VMware Tools; powered off after 300 s, das.isolationshutdowntimeout).
 Isolation address defaults to the default gateway. Change with das.usedefaultisolationaddress=false and das.isolationaddress0..9; HA must be disabled and re-enabled for these to take effect.
 Demo: Cairo-Cluster, Edit Cluster Settings > Failures and responses and Advanced Options; settings shown, then left as they were.
-Analogy used: an employee at the desk who has fainted; someone checks on her regularly.
+Analogy used: a phone whose screen is lit but does not respond: from outside it looks fine (Powered On), so you check for a reaction (heartbeat) and restart the same phone (reset).
 Next lesson: 76.

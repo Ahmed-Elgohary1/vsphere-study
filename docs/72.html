@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=62a3cdb6">
+<link rel="stylesheet" href="style.css?v=26d5ac58">
 </head>
 <body>
 <header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=BdkM6lN7u6g" target="_blank" rel="noopener">الفيديو على YouTube (26:18)</a></header>
@@ -16,14 +16,34 @@
 <h1>vSphere HA Demo</h1>
 <nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">إيه اللي حصل بالثانية</a></li><li><a href="#s3">HA مش vMotion</a></li><li><a href="#s4">جربي: الـ VM دي هترجع؟</a></li><li><a href="#s5">الـ Demo</a></li><li><a href="#s6">جربي بنفسك</a></li><li><a href="#s7">الشروط</a></li><li><a href="#s8">كلمات مهمة</a></li><li><a href="#s9">خلي بالك</a></li><li><a href="#s10">اختبري نفسك</a></li><li><a href="#s11">مراجعة ليلة الامتحان</a></li></ol></nav>
 <h2 id="s1">الفكرة في دقيقة</h2>
-<p>في فيديو 71 ركبنا جهاز الإنذار. النهارده <strong>بنولع حريقة بجد</strong> ونشوف هيشتغل ولا لأ.</p>
-<p>المهندس بيقطع الكهربا عن Host شغال، ومش أي Host: ده الـ <strong dir="ltr">Primary</strong> نفسه. وعليه VM اسمها <code>CentOS</code> شغالة. ونتفرج:</p>
-<ul>
-<li>مين هيبقى Primary بداله؟</li>
-<li>الـ VM هترجع لوحدها؟ وبعد قد إيه؟</li>
-</ul>
-<p>بمثال المكاتب: مشرفة الدور نفسها مشيت فجأة. الباقيين يختاروا مشرفة جديدة، وبعدها المشرفة الجديدة تفتح مكتب تاني للموظفة اللي مكتبها اتقفل.</p>
-<svg class="draw" viewBox="0 0 360 240" role="img" aria-label="المشرفة مشيت، الباقيين اختاروا مشرفة جديدة، والموظفة رجعت على مكتب تاني"><rect class="room off" x="10" y="10" width="340" height="62" rx="8"/><text x="300" y="46" class="b">الدور 1</text><g class="gone"><g class="who boss"><circle cx="230" cy="31" r="7.5"/><path d="M219 64v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="150" cy="25" r="7.5"/><path d="M139 58v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M126 49h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/></g><g class="no"><circle cx="60" cy="40" r="10"/><path d="M56 36l8 8m0-8l-8 8"/></g><rect class="room " x="10" y="82" width="340" height="62" rx="8"/><text x="300" y="118" class="b">الدور 2</text><g class="who boss"><circle cx="230" cy="103" r="7.5"/><path d="M219 136v-11a11 11 0 0 1 22 0v11z"/></g><rect class="say-box" x="50" y="100" width="130" height="23" rx="11"/><text x="115" y="116" class="">المشرفة الجديدة</text><rect class="room " x="10" y="154" width="340" height="62" rx="8"/><text x="300" y="190" class="b">الدور 3</text><path class="desk" d="M126 193h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><g class="moves" style="--dx:0px;--dy:-144px"><g class="who "><circle cx="150" cy="169" r="7.5"/><path d="M139 202v-11a11 11 0 0 1 22 0v11z"/></g></g><path class="hop" d="M118 60C20 80 20 170 112 190"/><g class="arrow "><path d="M100 188L112.1 190.0"/><path class="tip" d="M118 191L109.0 184.7L107.4 194.1z"/></g><text x="230" y="190" class="compute">رجعت هنا</text><text x="180" y="235" class="s">محدش اتصل بالمدير، حصل لوحده</text></svg>
+<p>المرة دي مش كلام، <strong>تجربة بجد</strong>. المهندس بيقطع الكهربا عن الـ <strong dir="ltr">Primary</strong> نفسه، وعليه VM شغالة اسمها <code>CentOS</code>. يعني هنشوف حاجتين:</p>
+<p><strong>1. مين ياخد مكان الـ Primary؟</strong> زي جروب واتساب والـ admin خرج منه. واحد من الباقيين بيبقى admin لوحده.</p>
+<svg class="draw" viewBox="0 0 360 122" role="img" aria-label="الـ admin خرج وواحد من الباقيين بقى admin"><rect class="room team" x="10" y="8" width="340" height="72" rx="8"/><g class="who boss gone"><circle cx="300" cy="37" r="7.5"/><path d="M289 70v-11a11 11 0 0 1 22 0v11z"/></g><g class="no"><circle cx="322" cy="26" r="10"/><path d="M318 22l8 8m0-8l-8 8"/></g><g class="who boss"><circle cx="180" cy="37" r="7.5"/><path d="M169 70v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="60" cy="37" r="7.5"/><path d="M49 70v-11a11 11 0 0 1 22 0v11z"/></g><g class="arrow "><path d="M276 54L210.0 54.0"/><path class="tip" d="M204 54L213.9 58.8L213.9 49.2z"/></g><text x="300" y="104" class="">الـ admin خرج</text><text x="180" y="104" class="accent b">admin جديد</text><text x="60" y="104" class="">عضو</text></svg>
+
+<p><strong>2. الـ VM تروح فين؟</strong> زي لابتوب فصل فجأة. تفتحي شغلك على لابتوب تاني، بس بيبدأ <strong>من الأول</strong> لأنه عمل restart.</p>
+<svg class="draw" viewBox="0 0 360 114" role="img" aria-label="اللابتوب فصل فالشغل اتفتح من الأول على لابتوب تاني"><g class="lap gone"><rect x="264" y="20" width="72" height="46" rx="5"/><path d="M254 68h92l-5 7h-82z"/></g><g class="no"><circle cx="300" cy="42" r="10"/><path d="M296 38l8 8m0-8l-8 8"/></g><g class="lap "><rect x="24" y="20" width="72" height="46" rx="5"/><path d="M14 68h92l-5 7h-82z"/></g><g class="arrow "><path d="M250 44L116.0 44.0"/><path class="tip" d="M110 44L119.9 48.8L119.9 39.2z"/></g><g class="moves" style="--dx:240px;--dy:0px"><g class="doc"><path d="M49 28h15l7 7v23h-22z"/><path d="M54 41h12M54 47h12M54 53h8"/></g></g><text x="180" y="30" class="compute">من الأول</text><text x="300" y="100" class="">فصل</text><text x="60" y="100" class="b">لابتوب تاني</text></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>admin الجروب</td>
+<td><strong dir="ltr">Primary Host</strong></td>
+</tr>
+<tr>
+<td>admin جديد لوحده</td>
+<td><strong dir="ltr">Election</strong>، يعني انتخاب</td>
+</tr>
+<tr>
+<td>لابتوب تاني</td>
+<td><strong dir="ltr">Host</strong> تاني في نفس الـ Cluster</td>
+</tr>
+</tbody></table></div>
 <div class="note key"><b>الدرس كله في جملة</b>
 الـ Host وقع، اتنتخب Primary جديد، والـ VM قامت على Host تاني <b>لوحدها</b> بعد حوالي دقيقة.</div>
 
@@ -223,7 +243,7 @@
 <footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="73.html">الدرس الجاي: vSphere HA: VM Component Protection (APD و PDL)</a></footer>
 </main>
 <div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
-<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2072%3A%20vSphere%20HA%20Demo.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F72.html%0ATopic%3A%20vSphere%20HA%20failover%20demo%20(vSphere%207.0).%0ADemo%3A%20Cairo-Cluster%20with%20hosts%20192.168.100.111%20(Primary)%2C%20.112%20and%20.113.%20VM%20CentOS%20(192.168.100.118)%20runs%20on%20.111%20on%20shared%20datastore%20SAN-DS20.%20Host%20.111%20(a%20nested%20ESXi%20VM)%20is%20powered%20off%20while%20ping%20-t%20runs.%20HA%20State%20goes%20to%20%22HA%20Agent%20Unreachable%22%2C%20then%20%22Host%20Failed%22%3B%20.113%20becomes%20Primary%3B%20CentOS%20restarts%20on%20.112%20after%20about%20one%20minute.%0AWhen%20.111%20comes%20back%20it%20is%20Secondary%2C%20and%20CentOS%20stays%20on%20.112.%0AVM%20ABCWSQL01%20shows%20vSphere%20HA%20Protection%20%22Not%20Applicable%22%20because%20it%20is%20powered%20off%3B%20it%20is%20also%20on%20a%20local%20datastore.%0AHeartbeat%20datastore%20warning%20(1%2C%20less%20than%20required%202)%20is%20fixed%20by%20creating%20a%20second%20shared%20datastore%20seen%20by%20all%203%20hosts.%0AHA%20restarts%20VMs%2C%20so%20there%20is%20downtime%3B%20vMotion%20has%20almost%20none%20but%20needs%20a%20healthy%20host%3B%20Fault%20Tolerance%20has%20none.%0AAnalogy%20used%3A%20the%20floor%20supervisor%20leaves%20suddenly%2C%20a%20new%20one%20is%20chosen%20and%20gives%20the%20employee%20another%20office.%0ANext%20lesson%3A%2073%2C%20VM%20Component%20Protection%20(APD%20and%20PDL).%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 72: vSphere HA Demo.
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2072%3A%20vSphere%20HA%20Demo.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F72.html%0ATopic%3A%20vSphere%20HA%20failover%20demo%20(vSphere%207.0).%0ADemo%3A%20Cairo-Cluster%20with%20hosts%20192.168.100.111%20(Primary)%2C%20.112%20and%20.113.%20VM%20CentOS%20(192.168.100.118)%20runs%20on%20.111%20on%20shared%20datastore%20SAN-DS20.%20Host%20.111%20(a%20nested%20ESXi%20VM)%20is%20powered%20off%20while%20ping%20-t%20runs.%20HA%20State%20goes%20to%20%22HA%20Agent%20Unreachable%22%2C%20then%20%22Host%20Failed%22%3B%20.113%20becomes%20Primary%3B%20CentOS%20restarts%20on%20.112%20after%20about%20one%20minute.%0AWhen%20.111%20comes%20back%20it%20is%20Secondary%2C%20and%20CentOS%20stays%20on%20.112.%0AVM%20ABCWSQL01%20shows%20vSphere%20HA%20Protection%20%22Not%20Applicable%22%20because%20it%20is%20powered%20off%3B%20it%20is%20also%20on%20a%20local%20datastore.%0AHeartbeat%20datastore%20warning%20(1%2C%20less%20than%20required%202)%20is%20fixed%20by%20creating%20a%20second%20shared%20datastore%20seen%20by%20all%203%20hosts.%0AHA%20restarts%20VMs%2C%20so%20there%20is%20downtime%3B%20vMotion%20has%20almost%20none%20but%20needs%20a%20healthy%20host%3B%20Fault%20Tolerance%20has%20none.%0AAnalogy%20used%3A%20the%20admin%20leaves%20a%20WhatsApp%20group%20and%20another%20member%20becomes%20admin%20(election)%3B%20a%20laptop%20dies%20and%20the%20work%20is%20reopened%20from%20the%20start%20on%20another%20laptop%20(HA%20restart).%0ANext%20lesson%3A%2073%2C%20VM%20Component%20Protection%20(APD%20and%20PDL).%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 72: vSphere HA Demo.
 Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
 
 Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/72.html
@@ -233,7 +253,7 @@ When .111 comes back it is Secondary, and CentOS stays on .112.
 VM ABCWSQL01 shows vSphere HA Protection &quot;Not Applicable&quot; because it is powered off; it is also on a local datastore.
 Heartbeat datastore warning (1, less than required 2) is fixed by creating a second shared datastore seen by all 3 hosts.
 HA restarts VMs, so there is downtime; vMotion has almost none but needs a healthy host; Fault Tolerance has none.
-Analogy used: the floor supervisor leaves suddenly, a new one is chosen and gives the employee another office.
+Analogy used: the admin leaves a WhatsApp group and another member becomes admin (election); a laptop dies and the work is reopened from the start on another laptop (HA restart).
 Next lesson: 73, VM Component Protection (APD and PDL).
 
 سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>

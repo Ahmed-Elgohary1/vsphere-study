@@ -3,5 +3,5 @@ Protection levels: component (NIC teaming, storage multipathing), server (vMotio
 HA vs FT: HA is enabled per cluster and restarts VMs on another host (minutes of downtime); FT is per VM and keeps a running secondary copy (almost no downtime, double resources).
 vSphere HA (protects VMs) is not vCenter HA (protects vCenter itself; Active, Passive, Witness).
 HA has three scenarios: host failure (restart on another host), guest OS failure and application failure (same host).
-Analogy used: a house needs a lock, an extinguisher and a copy of important papers elsewhere.
+Analogy used: your phone: a second cable (NIC teaming), a second phone for the SIM (vSphere HA) and a copy of the photos (backup) each solve a different problem.
 Next lesson: 70, HA failure scenarios in detail.

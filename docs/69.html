@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=62a3cdb6">
+<link rel="stylesheet" href="style.css?v=26d5ac58">
 </head>
 <body>
 <header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=XLwV30PdYBI" target="_blank" rel="noopener">الفيديو على YouTube (26:34)</a></header>
@@ -16,10 +16,31 @@
 <h1>vSphere HA Overview</h1>
 <nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">يعني إيه Availability؟</a></li><li><a href="#s3">المستويات الخمسة</a></li><li><a href="#s4">جربي: محتاجة أنهي حماية؟</a></li><li><a href="#s5">vSphere HA و Fault Tolerance</a></li><li><a href="#s6">vSphere HA غير vCenter HA</a></li><li><a href="#s7">HA بيعمل إيه؟ أول نظرة</a></li><li><a href="#s8">كلمات مهمة</a></li><li><a href="#s9">خلي بالك</a></li><li><a href="#s10">اختبري نفسك</a></li><li><a href="#s11">مراجعة ليلة الامتحان</a></li></ol></nav>
 <h2 id="s1">الفكرة في دقيقة</h2>
-<p>الشغل لازم يفضل ماشي مهما حصل. بس &quot;مهما حصل&quot; دي حاجات كتير: كابل اتقطع، سيرفر وقع، حد مسح ملف، أو المبنى كله النور قطع فيه.</p>
-<p>زي ما البيت مفيهوش قفل واحد يحميه من كل حاجة. فيه <strong>قفل للباب</strong>، و<strong>طفاية للحريق</strong>، و<strong>نسخة من الورق المهم عند ماما</strong>. كل واحد ليه شغلانة، ومفيش واحد بيغني عن التاني.</p>
-<p>الـ <strong dir="ltr">vSphere HA</strong> واحد من الأقفال دي: بيحميكي لما <strong>السيرفر</strong> يقع.</p>
-<svg class="draw" viewBox="0 0 360 160" role="img" aria-label="قفل للباب وطفاية للحريق ونسخة من الورق، كل واحد لحاجة"><rect class="room " x="248" y="10" width="104" height="94" rx="8"/><rect class="room " x="128" y="10" width="104" height="94" rx="8"/><rect class="room " x="8" y="10" width="104" height="94" rx="8"/><g class="icon"><rect x="282" y="46" width="36" height="28" rx="4"/><path class="line" d="M290 46v-8a10 10 0 0 1 20 0v8"/></g><g class="icon red"><rect x="169" y="40" width="22" height="38" rx="8"/><path class="line" d="M180 40v-9h-14l-6 9"/></g><g class="icon paper"><rect x="52" y="30" width="30" height="38" rx="3"/><rect x="42" y="38" width="30" height="38" rx="3"/><path class="line" d="M48 50h18M48 58h18M48 66h12"/></g><text x="300" y="95" class="">قفل للباب</text><text x="180" y="95" class="">طفاية للحريق</text><text x="60" y="95" class="">نسخة ورق</text><text x="180" y="128" class="b">كل واحد بيحمي من حاجة، ومفيش واحد يكفي</text><text x="180" y="150" class="accent">vSphere HA واحد منهم: لما السيرفر يقع</text></svg>
+<p>موبايلك ممكن يحصل له كذا مشكلة، و<strong>كل مشكلة ليها حل مختلف</strong>:</p>
+<svg class="draw" viewBox="0 0 360 142" role="img" aria-label="سلك اتقطع فيه سلك تاني، موبايل اتكسر فيه موبايل تاني، صور اتمسحت فيه نسخة"><rect class="room " x="246" y="8" width="108" height="76" rx="8"/><rect class="room " x="126" y="8" width="108" height="76" rx="8"/><rect class="room " x="6" y="8" width="108" height="76" rx="8"/><path class="cable cut" d="M318 20v18m0 12v24"/><path class="cable" d="M284 20v54"/><g class="no"><circle cx="318" cy="44" r="10"/><path d="M314 40l8 8m0-8l-8 8"/></g><g class="yes"><circle cx="284" cy="44" r="10"/><path d="M279 44l4 4l6-7"/></g><g class="gone"><g class="lap"><rect x="187" y="14" width="34" height="60" rx="6"/><circle class="dot" cx="204" cy="68" r="2.5"/></g></g><g class="no"><circle cx="204" cy="46" r="10"/><path d="M200 42l8 8m0-8l-8 8"/></g><g class="lap"><rect x="141" y="14" width="34" height="60" rx="6"/><circle class="dot" cx="158" cy="68" r="2.5"/></g><g class="yes"><circle cx="158" cy="46" r="10"/><path d="M153 46l4 4l6-7"/></g><path class="cloud" d="M30 74a17 17 0 0 1-3-34a26 26 0 0 1 48-10a19 19 0 0 1 21 20a13 13 0 0 1-4 24z"/><g class="doc"><path d="M49 34h15l7 7v23h-22z"/><path d="M54 47h12M54 53h12M54 59h8"/></g><text x="300" y="106" class="s">السلك اتقطع</text><text x="180" y="106" class="s">الموبايل اتكسر</text><text x="60" y="106" class="s">الصور اتمسحت</text><text x="300" y="128" class="b">سلك تاني</text><text x="180" y="128" class="b">موبايل تاني</text><text x="60" y="128" class="b">نسخة منها</text></svg>
+
+<p>السلك التاني مش هيرجع صورة اتمسحت. والـ backup مش هيشغل موبايل مكسور. يعني <strong>مفيش حل واحد يكفي</strong>.</p>
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>سلك شحن تاني</td>
+<td>كارت شبكة تاني: <strong dir="ltr">NIC Teaming</strong></td>
+</tr>
+<tr>
+<td>موبايل تاني تحطي فيه الشريحة</td>
+<td>Host تاني: <strong dir="ltr">vSphere HA</strong></td>
+</tr>
+<tr>
+<td>نسخة من الصور</td>
+<td><strong dir="ltr">Backup</strong></td>
+</tr>
+</tbody></table></div>
 <div class="note key"><b>الدرس كله في جملة</b>
 كل مستوى ليه حماية: كارت، سيرفر، storage، داتا، ومبنى. و <b>vSphere HA</b> بيحمي الـ VMs لما الـ Host يقع.</div>
 
@@ -255,7 +276,7 @@
 <footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="70.html">الدرس الجاي: vSphere HA Failure Scenarios</a></footer>
 </main>
 <div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
-<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2069%3A%20vSphere%20HA%20Overview.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F69.html%0ATopic%3A%20introduction%20to%20availability%20and%20vSphere%20HA%20(vSphere%207.0).%0AProtection%20levels%3A%20component%20(NIC%20teaming%2C%20storage%20multipathing)%2C%20server%20(vMotion%2C%20DRS)%2C%20storage%20(Storage%20vMotion%2C%20Storage%20DRS%3B%20watch%20both%20space%20and%20I%2FO)%2C%20data%20(backup)%2C%20site%20(vSphere%20Replication%2C%20Site%20Recovery%20Manager%2C%20DR%20site).%20vSphere%20HA%20and%20Fault%20Tolerance%20protect%20VMs%20from%20host%20failure.%0AHA%20vs%20FT%3A%20HA%20is%20enabled%20per%20cluster%20and%20restarts%20VMs%20on%20another%20host%20(minutes%20of%20downtime)%3B%20FT%20is%20per%20VM%20and%20keeps%20a%20running%20secondary%20copy%20(almost%20no%20downtime%2C%20double%20resources).%0AvSphere%20HA%20(protects%20VMs)%20is%20not%20vCenter%20HA%20(protects%20vCenter%20itself%3B%20Active%2C%20Passive%2C%20Witness).%0AHA%20has%20three%20scenarios%3A%20host%20failure%20(restart%20on%20another%20host)%2C%20guest%20OS%20failure%20and%20application%20failure%20(same%20host).%0AAnalogy%20used%3A%20a%20house%20needs%20a%20lock%2C%20an%20extinguisher%20and%20a%20copy%20of%20important%20papers%20elsewhere.%0ANext%20lesson%3A%2070%2C%20HA%20failure%20scenarios%20in%20detail.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 69: vSphere HA Overview.
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2069%3A%20vSphere%20HA%20Overview.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F69.html%0ATopic%3A%20introduction%20to%20availability%20and%20vSphere%20HA%20(vSphere%207.0).%0AProtection%20levels%3A%20component%20(NIC%20teaming%2C%20storage%20multipathing)%2C%20server%20(vMotion%2C%20DRS)%2C%20storage%20(Storage%20vMotion%2C%20Storage%20DRS%3B%20watch%20both%20space%20and%20I%2FO)%2C%20data%20(backup)%2C%20site%20(vSphere%20Replication%2C%20Site%20Recovery%20Manager%2C%20DR%20site).%20vSphere%20HA%20and%20Fault%20Tolerance%20protect%20VMs%20from%20host%20failure.%0AHA%20vs%20FT%3A%20HA%20is%20enabled%20per%20cluster%20and%20restarts%20VMs%20on%20another%20host%20(minutes%20of%20downtime)%3B%20FT%20is%20per%20VM%20and%20keeps%20a%20running%20secondary%20copy%20(almost%20no%20downtime%2C%20double%20resources).%0AvSphere%20HA%20(protects%20VMs)%20is%20not%20vCenter%20HA%20(protects%20vCenter%20itself%3B%20Active%2C%20Passive%2C%20Witness).%0AHA%20has%20three%20scenarios%3A%20host%20failure%20(restart%20on%20another%20host)%2C%20guest%20OS%20failure%20and%20application%20failure%20(same%20host).%0AAnalogy%20used%3A%20your%20phone%3A%20a%20second%20cable%20(NIC%20teaming)%2C%20a%20second%20phone%20for%20the%20SIM%20(vSphere%20HA)%20and%20a%20copy%20of%20the%20photos%20(backup)%20each%20solve%20a%20different%20problem.%0ANext%20lesson%3A%2070%2C%20HA%20failure%20scenarios%20in%20detail.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 69: vSphere HA Overview.
 Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
 
 Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/69.html
@@ -264,7 +285,7 @@ Protection levels: component (NIC teaming, storage multipathing), server (vMotio
 HA vs FT: HA is enabled per cluster and restarts VMs on another host (minutes of downtime); FT is per VM and keeps a running secondary copy (almost no downtime, double resources).
 vSphere HA (protects VMs) is not vCenter HA (protects vCenter itself; Active, Passive, Witness).
 HA has three scenarios: host failure (restart on another host), guest OS failure and application failure (same host).
-Analogy used: a house needs a lock, an extinguisher and a copy of important papers elsewhere.
+Analogy used: your phone: a second cable (NIC teaming), a second phone for the SIM (vSphere HA) and a copy of the photos (backup) each solve a different problem.
 Next lesson: 70, HA failure scenarios in detail.
 
 سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>

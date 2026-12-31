@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=62a3cdb6">
+<link rel="stylesheet" href="style.css?v=26d5ac58">
 </head>
 <body>
 <header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=St8r_YjdZ8M" target="_blank" rel="noopener">الفيديو على YouTube (33:30)</a></header>
@@ -16,14 +16,35 @@
 <h1>vSphere HA Failure Scenarios</h1>
 <nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">جربي: إيه اللي وقع؟</a></li><li><a href="#s3">السيناريو الأول: الـ Host وقع</a></li><li><a href="#s4">السيناريو التاني: الـ Guest OS هنج</a></li><li><a href="#s5">السيناريو التالت: الـ Application وقف</a></li><li><a href="#s6">التلاتة جنب بعض</a></li><li><a href="#s7">مين اللي بياخد القرار؟</a></li><li><a href="#s8">سؤال الـ Interview المشهور</a></li><li><a href="#s9">الشروط</a></li><li><a href="#s10">كلمات مهمة</a></li><li><a href="#s11">خلي بالك</a></li><li><a href="#s12">اختبري نفسك</a></li><li><a href="#s13">مراجعة ليلة الامتحان</a></li></ol></nav>
 <h2 id="s1">الفكرة في دقيقة</h2>
-<p>تخيلي شركة فيها كذا مكتب، وفيها قاعدة طوارئ واحدة: <strong>لو حاجة وقعت، الشغل يرجع لوحده من غير ما حد يتصل بالمدير.</strong> القاعدة دي هي <strong dir="ltr">vSphere HA</strong>، اختصار High Availability.</p>
-<p>والحاجة اللي بتقع ممكن تكون واحدة من تلاتة:</p>
-<ul>
-<li><strong>المكتب نفسه اتقفل</strong> (الـ Host وقع): الموظفين يبدأوا من جديد على مكاتب تانية.</li>
-<li><strong>الموظفة أغمى عليها</strong> (نظام التشغيل جوه الـ VM هنج): تفوق وتكمل على <strong>نفس المكتب</strong>.</li>
-<li><strong>البرنامج اللي بتشتغل عليه وقف</strong> (الـ Application): برضه تبدأ من جديد على <strong>نفس المكتب</strong>.</li>
-</ul>
-<svg class="draw" viewBox="0 0 360 220" role="img" aria-label="المكتب اتقفل: مكتب تاني. أغمى عليها أو البرنامج وقف: نفس المكتب"><rect class="room " x="246" y="10" width="108" height="82" rx="8"/><rect class="room " x="126" y="10" width="108" height="82" rx="8"/><rect class="room " x="6" y="10" width="108" height="82" rx="8"/><g class="gone"><path class="desk" d="M276 67h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/></g><g class="no"><circle cx="300" cy="50" r="10"/><path d="M296 46l8 8m0-8l-8 8"/></g><g transform="rotate(62 180 64)"><g class="who bad"><circle cx="180" cy="49" r="7.5"/><path d="M169 82v-11a11 11 0 0 1 22 0v11z"/></g></g><path class="desk" d="M156 67h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><g class="who "><circle cx="60" cy="43" r="7.5"/><path d="M49 76v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M36 67h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><rect class="say-box" x="18" y="11" width="84" height="23" rx="11"/><text x="60" y="27" class="">error</text><text x="300" y="112" class="b">المكتب اتقفل</text><text x="180" y="112" class="b">أغمى عليها</text><text x="60" y="112" class="b">برنامجها وقف</text><text x="300" y="130" class="s">Host</text><text x="180" y="130" class="s">OS</text><text x="60" y="130" class="s">Application</text><g class="arrow "><path d="M300 138L300.0 158.0"/><path class="tip" d="M300 164L304.8 154.1L295.2 154.1z"/></g><g class="arrow "><path d="M180 138L180.0 158.0"/><path class="tip" d="M180 164L184.8 154.1L175.2 154.1z"/></g><g class="arrow "><path d="M60 138L60.0 158.0"/><path class="tip" d="M60 164L64.8 154.1L55.2 154.1z"/></g><rect class="say-box" x="250" y="168" width="100" height="23" rx="11"/><text x="300" y="184" class="">مكتب تاني</text><rect class="say-box" x="130" y="168" width="100" height="23" rx="11"/><text x="180" y="184" class="">نفس المكتب</text><rect class="say-box" x="10" y="168" width="100" height="23" rx="11"/><text x="60" y="184" class="">نفس المكتب</text><text x="180" y="210" class="s">والشغل بيرجع لوحده</text></svg>
+<p>شغالة على لابتوب، وملفاتك على Google Drive. حصلت مشكلة. <strong>أنهي مشكلة؟</strong></p>
+<p><strong>اللابتوب نفسه مات.</strong> تفتحي شغلك على <strong>لابتوب تاني</strong>.</p>
+<svg class="draw" viewBox="0 0 360 114" role="img" aria-label="اللابتوب مات فالشغل اتفتح على لابتوب تاني"><g class="lap gone"><rect x="264" y="20" width="72" height="46" rx="5"/><path d="M254 68h92l-5 7h-82z"/></g><g class="no"><circle cx="300" cy="42" r="10"/><path d="M296 38l8 8m0-8l-8 8"/></g><g class="lap "><rect x="24" y="20" width="72" height="46" rx="5"/><path d="M14 68h92l-5 7h-82z"/></g><g class="arrow "><path d="M250 44L116.0 44.0"/><path class="tip" d="M110 44L119.9 48.8L119.9 39.2z"/></g><g class="moves" style="--dx:240px;--dy:0px"><g class="doc"><path d="M49 28h15l7 7v23h-22z"/><path d="M54 41h12M54 47h12M54 53h8"/></g></g><text x="180" y="30" class="compute">لابتوب تاني</text><text x="300" y="100" class="">مات</text><text x="60" y="100" class="b">كملي هنا</text></svg>
+
+<p><strong>اللابتوب سليم، بس Windows أو البرنامج مهنج.</strong> تعملي restart على <strong>نفس اللابتوب</strong>.</p>
+<svg class="draw" viewBox="0 0 360 114" role="img" aria-label="Windows مهنج فاللابتوب نفسه عمل restart"><g class="lap "><rect x="264" y="20" width="72" height="46" rx="5"/><path d="M254 68h92l-5 7h-82z"/></g><text x="300" y="47" class="bad">مهنج</text><g class="lap "><rect x="24" y="20" width="72" height="46" rx="5"/><path d="M14 68h92l-5 7h-82z"/></g><g class="yes"><circle cx="60" cy="43" r="10"/><path d="M55 43l4 4l6-7"/></g><g class="arrow "><path d="M250 44L116.0 44.0"/><path class="tip" d="M110 44L119.9 48.8L119.9 39.2z"/></g><text x="180" y="30" class="compute">restart</text><text x="300" y="100" class="">لابتوبك</text><text x="60" y="100" class="b">نفس اللابتوب</text></svg>
+
+<p>الـ <strong dir="ltr">vSphere HA</strong> بيعمل ده لوحده، من غير ما حد يصحى بالليل.</p>
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>اللابتوب مات</td>
+<td>الـ <strong dir="ltr">Host</strong> وقع: الـ VM تقوم على Host تاني</td>
+</tr>
+<tr>
+<td>Windows مهنج</td>
+<td>الـ <strong dir="ltr">Guest OS</strong> وقع: restart على نفس الـ Host</td>
+</tr>
+<tr>
+<td>البرنامج وقف</td>
+<td>الـ <strong dir="ltr">Application</strong> وقع: restart على نفس الـ Host</td>
+</tr>
+</tbody></table></div>
 <div class="note key"><b>الدرس كله في جملة</b>
 الـ Host وقع = الـ VM تقوم على <b>Host تاني</b>. الـ OS أو الـ Application وقع = الـ VM يتعملها restart على <b>نفس الـ Host</b>.</div>
 
@@ -36,7 +57,7 @@
 <a class="shot" href="img/70/01-host-failed.webp" target="_blank"><img src="img/70/01-host-failed.webp" alt="الـ Host الأحمر وقع وعليه VM A و VM B" loading="lazy"></a>
 <p>أول ما الـ Host يقع، الـ VMs اللي كانت عليه بتشتغل على باقي الـ Hosts: <a class="stamp" href="https://www.youtube.com/watch?v=St8r_YjdZ8M&t=305s" target="_blank" rel="noopener">▶ 5:05</a></p>
 <a class="shot" href="img/70/02-restarted.webp" target="_blank"><img src="img/70/02-restarted.webp" alt="VM A و VM B اشتغلوا على الـ Hosts التانية" loading="lazy"></a>
-<p><strong>ليه ده ممكن أصلًا؟</strong> لأن ملفات الـ VM على <strong dir="ltr">Shared Storage</strong>، فأي Host تاني يقدر يفتحها. الدولاب مش جوه المكتب اللي اتقفل.</p>
+<p><strong>ليه ده ممكن أصلًا؟</strong> لأن ملفات الـ VM على <strong dir="ltr">Shared Storage</strong>، فأي Host تاني يقدر يفتحها. زي ملف على Google Drive: اللابتوب مات، والملف لسه موجود.</p>
 <h3>فيه downtime؟</h3>
 <p>أيوه، وده الفرق بينه وبين vMotion:</p>
 <div class="scroll"><table>
@@ -78,7 +99,7 @@
 <h2 id="s4">السيناريو التاني: الـ Guest OS هنج</h2>
 <p>الـ Host سليم وباقي الـ VMs شغالة، بس VM واحدة نظامها هنج. <a class="stamp" href="https://www.youtube.com/watch?v=St8r_YjdZ8M&t=585s" target="_blank" rel="noopener">▶ 9:45</a></p>
 <a class="shot" href="img/70/03-guest-os.webp" target="_blank"><img src="img/70/03-guest-os.webp" alt="VM C بس هي اللي فيها مشكلة والـ Hosts كلها سليمة" loading="lazy"></a>
-<p>HA بيعمل لها <strong>reset على نفس الـ Host</strong>. مفيش داعي تتنقل، المكتب سليم.</p>
+<p>HA بيعمل لها <strong>reset على نفس الـ Host</strong>. مفيش داعي تتنقل، الـ Host سليم.</p>
 <p><strong>HA بيعرف إزاي إنها هنجت؟</strong> عن طريق <strong dir="ltr">VMware Tools</strong> اللي جوه الـ VM. بتبعت <strong dir="ltr">heartbeat</strong> (نبضة) كل شوية معناها &quot;أنا كويسة&quot;. لو النبض وقف، HA بيراجع كمان هل الـ VM بتقرا وتكتب على الـ disk أو الشبكة، ولو مفيش أي حركة بيعمل reset.</p>
 <div class="note"><b>شرطين للسيناريو ده</b>
 <b>VMware Tools</b> متسطبة وشغالة، و <b>VM Monitoring</b> متفعل على الـ Cluster. <a class="stamp" href="https://www.youtube.com/watch?v=St8r_YjdZ8M&t=760s" target="_blank" rel="noopener">▶ 12:40</a> تفاصيله في فيديو 75.</div>
@@ -155,7 +176,7 @@
 </tr>
 </tbody></table></div>
 <h3>الـ Primary والـ Secondary</h3>
-<p>الـ FDMs بينتخبوا Host واحد يبقى <strong dir="ltr">Primary</strong>، والباقي كله <strong dir="ltr">Secondary</strong>. <a class="stamp" href="https://www.youtube.com/watch?v=St8r_YjdZ8M&t=1305s" target="_blank" rel="noopener">▶ 21:45</a> زي مشرفة الدور: واحدة بس، وبتلف على المكاتب تطمن.</p>
+<p>الـ FDMs بينتخبوا Host واحد يبقى <strong dir="ltr">Primary</strong>، والباقي كله <strong dir="ltr">Secondary</strong>. <a class="stamp" href="https://www.youtube.com/watch?v=St8r_YjdZ8M&t=1305s" target="_blank" rel="noopener">▶ 21:45</a> زي admin الجروب: واحد بس، وبيتابع الباقي.</p>
 <ul>
 <li><strong>الـ Primary</strong> بيبدل نبضات مع الباقيين، وبيعرف مين وقع، وبيقرر الـ VMs تقوم فين.</li>
 <li><strong>الـ Secondary</strong> بيراقب الـ VMs بتاعته ويبلغ الـ Primary.</li>
@@ -262,7 +283,7 @@
 <footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="71.html">الدرس الجاي: vSphere HA Configurations</a></footer>
 </main>
 <div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
-<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2070%3A%20vSphere%20HA%20Failure%20Scenarios.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F70.html%0ATopic%3A%20vSphere%20HA%20failure%20scenarios%20and%20architecture%20(vSphere%207.0).%0AThree%20scenarios%3A%20(1)%20ESXi%20host%20failure%3A%20VMs%20restart%20on%20other%20hosts%2C%20with%20downtime%3B%20(2)%20guest%20OS%20failure%3A%20VM%20is%20reset%20on%20the%20same%20host%2C%20needs%20VMware%20Tools%20heartbeats%20and%20VM%20Monitoring%20enabled%3B%20(3)%20application%20failure%3A%20VM%20restarted%20on%20the%20same%20host%2C%20needs%20application%20support%2Fagent%2C%20rare.%0AArchitecture%3A%20the%20FDM%20(Fault%20Domain%20Manager)%20agent%20runs%20on%20every%20host%20once%20HA%20is%20enabled%3B%20hosts%20elect%20one%20primary%20(older%20term%3A%20master)%2C%20the%20rest%20are%20secondary%20(slave%2Fsubordinate).%20The%20primary%20exchanges%20heartbeats%20and%20decides%20restarts.%20vpxa%20on%20the%20host%20talks%20to%20vpxd%20on%20vCenter%3B%20hostd%20manages%20the%20host.%0AKey%20point%3A%20vCenter%20is%20needed%20to%20configure%20HA%2C%20but%20not%20for%20a%20failover%3B%20if%20the%20primary%20fails%2C%20a%20new%20election%20happens.%20The%20list%20of%20protected%20VMs%20is%20kept%20on%20the%20cluster%20datastores.%0ARequirements%3A%20cluster%20with%20at%20least%202%20hosts%2C%20shared%20storage%2C%20spare%20capacity%20(N%2B1)%2C%20VM%20powered%20on.%0AAnalogy%20used%3A%20offices%20with%20an%20emergency%20rule%3B%20the%20primary%20host%20is%20the%20floor%20supervisor.%0ANext%20lesson%3A%2071%2C%20vSphere%20HA%20Configurations.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 70: vSphere HA Failure Scenarios.
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2070%3A%20vSphere%20HA%20Failure%20Scenarios.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F70.html%0ATopic%3A%20vSphere%20HA%20failure%20scenarios%20and%20architecture%20(vSphere%207.0).%0AThree%20scenarios%3A%20(1)%20ESXi%20host%20failure%3A%20VMs%20restart%20on%20other%20hosts%2C%20with%20downtime%3B%20(2)%20guest%20OS%20failure%3A%20VM%20is%20reset%20on%20the%20same%20host%2C%20needs%20VMware%20Tools%20heartbeats%20and%20VM%20Monitoring%20enabled%3B%20(3)%20application%20failure%3A%20VM%20restarted%20on%20the%20same%20host%2C%20needs%20application%20support%2Fagent%2C%20rare.%0AArchitecture%3A%20the%20FDM%20(Fault%20Domain%20Manager)%20agent%20runs%20on%20every%20host%20once%20HA%20is%20enabled%3B%20hosts%20elect%20one%20primary%20(older%20term%3A%20master)%2C%20the%20rest%20are%20secondary%20(slave%2Fsubordinate).%20The%20primary%20exchanges%20heartbeats%20and%20decides%20restarts.%20vpxa%20on%20the%20host%20talks%20to%20vpxd%20on%20vCenter%3B%20hostd%20manages%20the%20host.%0AKey%20point%3A%20vCenter%20is%20needed%20to%20configure%20HA%2C%20but%20not%20for%20a%20failover%3B%20if%20the%20primary%20fails%2C%20a%20new%20election%20happens.%20The%20list%20of%20protected%20VMs%20is%20kept%20on%20the%20cluster%20datastores.%0ARequirements%3A%20cluster%20with%20at%20least%202%20hosts%2C%20shared%20storage%2C%20spare%20capacity%20(N%2B1)%2C%20VM%20powered%20on.%0AAnalogy%20used%3A%20work%20on%20a%20laptop%20with%20files%20on%20Google%20Drive%3A%20if%20the%20laptop%20dies%20you%20open%20them%20on%20another%20one%20(host%20failure)%3B%20if%20Windows%20or%20a%20program%20hangs%20you%20restart%20the%20same%20one.%0ANext%20lesson%3A%2071%2C%20vSphere%20HA%20Configurations.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 70: vSphere HA Failure Scenarios.
 Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
 
 Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/70.html
@@ -271,7 +292,7 @@ Three scenarios: (1) ESXi host failure: VMs restart on other hosts, with downtim
 Architecture: the FDM (Fault Domain Manager) agent runs on every host once HA is enabled; hosts elect one primary (older term: master), the rest are secondary (slave/subordinate). The primary exchanges heartbeats and decides restarts. vpxa on the host talks to vpxd on vCenter; hostd manages the host.
 Key point: vCenter is needed to configure HA, but not for a failover; if the primary fails, a new election happens. The list of protected VMs is kept on the cluster datastores.
 Requirements: cluster with at least 2 hosts, shared storage, spare capacity (N+1), VM powered on.
-Analogy used: offices with an emergency rule; the primary host is the floor supervisor.
+Analogy used: work on a laptop with files on Google Drive: if the laptop dies you open them on another one (host failure); if Windows or a program hangs you restart the same one.
 Next lesson: 71, vSphere HA Configurations.
 
 سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>

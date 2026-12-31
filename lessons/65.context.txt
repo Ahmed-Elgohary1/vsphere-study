@@ -2,5 +2,5 @@ Topic: migrating a powered-on VM with "Change both compute resource and storage"
 Demo: VM CentOS moves from host 192.168.100.111 / SAN-DS15 to host 192.168.100.112 / SAN-DS20, no downtime (ping keeps replying).
 Wizard order: migration type, compute resource, storage, networks, vMotion priority, ready to complete.
 Key points: the datastore list depends on the chosen host; shared storage is not required; needs vMotion network, compatible CPU, enough space; copying the disk takes the longest; the VM's IP does not change; it is a move, not a clone.
-Analogy used: the VM is an employee, the host is her desk, the datastore is her filing cabinet.
+Analogy used: the open Word file is the VM's disk, the laptop is the host, and Google Drive 1 and 2 are datastores; you can change the laptop, the drive, or both.
 Next lesson: 66, Shared Nothing vMotion.

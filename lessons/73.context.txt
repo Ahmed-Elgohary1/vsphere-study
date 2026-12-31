@@ -4,4 +4,4 @@ PDL (Permanent Device Loss): the storage itself reports the device is gone; HA a
 Responses: PDL = Disabled, Issue events, Power off and restart VMs. APD = Disabled, Issue events, Power off and restart with Conservative (only if another host is known to have capacity; used in the lab) or Aggressive policy.
 VMs restart only on hosts that still reach the datastore; if none do, VMCP cannot help. Needs ESXi 6.0+, HA and Host Monitoring on.
 Correction made in the lesson: the video says a datastore becomes PDL after 140 s; that timer is actually the APD timeout.
-Analogy used: the road to the archive is cut. Next lesson: 74, Admission Control.
+Analogy used: a file on Google Drive: no internet means wait (APD); Drive answering that the file does not exist means act now (PDL). Next lesson: 74, Admission Control.

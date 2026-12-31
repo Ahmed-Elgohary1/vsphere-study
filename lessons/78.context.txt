@@ -5,5 +5,5 @@ DRS History wording: Migrate = running VM moved; Place = host chosen at power-on
 VM Overrides, DRS automation level per VM: Fully, Partially, Manual, Disabled (no move, no recommendation).
 Predictive DRS needs vRealize Operations.
 DPM (off by default): at low load DRS consolidates VMs (30/30/20 becomes 40/40) and the spare host goes to standby, then wakes when load returns. Standby hosts are powered off, so IPMI, iLO or Wake-on-LAN is required.
-Analogy used: a manager moving people between office floors and switching off the lights on an empty floor.
+Analogy used: the same supermarket: the manager moves two customers to free cashiers, cannot move one whose items are locked in cashier 1's drawer (local datastore), and closes a cashier at night (DPM).
 Next lesson: 79.

@@ -1,5 +1,5 @@
 Topic: Advanced Cross vCenter vMotion (XVM), new in vSphere 7.0 Update 1c: live-migrating a VM to a vCenter Server in a different SSO domain, without Enhanced Linked Mode.
 Demo (VMware Hands-on Lab): VM app01a moves from vcsa-01a to vcsa-01b with "Cross vCenter Server export" (host esx-01b, datastore RegionB01-iSCSI01-COMP01, network VM-RegionA01-vDS-COMP mapped to VM-RegionB01-vDS-COMP); one ping lost. Then it is brought back with "Import VMs" on the cluster; ping kept failing afterwards, probably because of the network chosen.
 Key points: export = right-click the VM and send it; import = right-click the destination cluster and pull it; host and datastore both change; needs connectivity, open ports, compatible CPU, credentials for the other vCenter, a matching network; powered-on needs Enterprise Plus.
-Analogy used: two sister companies, each with its own reception and ID cards (SSO domain).
+Analogy used: moving your phone number to another carrier: each carrier is a vCenter with its own account system (SSO domain), and the number stays in service (running VM).
 Next lesson: 68, vSphere Cluster.

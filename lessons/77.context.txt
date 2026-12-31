@@ -5,5 +5,5 @@ Migration threshold 1 (conservative, mandatory moves only) to 5 (aggressive), de
 From 7.0 DRS runs every minute (was 5) and uses a per-VM DRS score (0-100%) from CPU, memory and network efficiency; not a health score. Storage is handled by Storage DRS.
 Turning DRS off removes resource pools; changing automation level does not. Needs vMotion, compatible CPUs or EVC, Enterprise Plus licence, vCLS from 7.0 U1.
 Demo: Cairo-Cluster, Configure > vSphere DRS > Edit; Monitor > vSphere DRS shows Recommendations, Faults, History, VM DRS Score (CentOS 100%).
-Analogy used: a manager who moves people from crowded floors to empty ones while they keep working.
+Analogy used: a supermarket manager (DRS) moves customers (VMs) from a long queue to a free cashier (host) without them starting over (vMotion).
 Next lesson: 78.

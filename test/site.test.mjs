@@ -40,7 +40,7 @@ for (const n of lessons) {
     const html = read(`docs/${n}.html`);
     assert.ok(!/\[\[\d+:/.test(html), 'unprocessed timestamp');
     assert.ok(!html.includes('[[draw:'), 'unprocessed drawing');
-    assert.equal(html.match(/class="draw"/g)?.length, read(`lessons/${n}.md`).match(/\[\[draw:/g)?.length ?? 1, 'missing drawing');
+    assert.equal(html.match(/class="draw"/g)?.length, read(`lessons/${n}.md`).match(/\[\[draw:/g)?.length, 'missing drawing');
     assert.match(html, /<svg class="draw"[^>]+aria-label="[^"]+"/, 'the opening story needs a drawing in src/draw.mjs');
     for (const [, id] of html.matchAll(/href="#(s\d+)"/g)) assert.ok(html.includes(`id="${id}"`));
     for (const [, alt, src] of read(`lessons/${n}.md`).matchAll(/!\[(.*?)\]\((.+?)\)/g)) {

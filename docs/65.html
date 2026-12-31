@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=62a3cdb6">
+<link rel="stylesheet" href="style.css?v=26d5ac58">
 </head>
 <body>
 <header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=q58NrrPyu7s" target="_blank" rel="noopener">الفيديو على YouTube (9:53)</a></header>
@@ -16,14 +16,42 @@
 <h1>VM Migration</h1>
 <nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">شوفيها بتتحرك</a></li><li><a href="#s3">أنواع النقل الأربعة</a></li><li><a href="#s4">إيه اللي بيحصل من جوه؟</a></li><li><a href="#s5">الـ Demo خطوة بخطوة</a></li><li><a href="#s6">جربي بنفسك</a></li><li><a href="#s7">الشروط قبل ما تنقلي</a></li><li><a href="#s8">كلمات مهمة</a></li><li><a href="#s9">خلي بالك</a></li><li><a href="#s10">اختبري نفسك</a></li><li><a href="#s11">مراجعة ليلة الامتحان</a></li></ol></nav>
 <h2 id="s1">الفكرة في دقيقة</h2>
-<p>تخيلي موظفة في شركة ليها حاجتين:</p>
-<ul>
-<li><strong>مكتب</strong> بتشتغل عليه.</li>
-<li><strong>دولاب ملفات</strong> فيه كل ورقها.</li>
-</ul>
-<p>الـ VM بالظبط زي الموظفة دي. المكتب هو الـ <strong dir="ltr">Host</strong>، يعني السيرفر اللي بيديها CPU و RAM. والدولاب هو الـ <strong dir="ltr">Datastore</strong>، يعني المكان اللي متخزن عليه الـ disk بتاعها.</p>
-<p>في الفيديوهات اللي فاتت نقلنا حاجة واحدة كل مرة: يا المكتب، يا الدولاب. النهارده هننقل <strong>الاتنين في خطوة واحدة</strong>، والموظفة لسه بترد على التليفون ومفيش عميل حس بحاجة.</p>
-<svg class="draw" viewBox="0 0 360 150" role="img" aria-label="موظفة بتتنقل هي ودولابها من Host A لـ Host B في خطوة واحدة"><rect class="room " x="225" y="10" width="125" height="100" rx="8"/><text x="287.5" y="27" class="b">Host A</text><g class="who gone"><circle cx="315" cy="59" r="7.5"/><path d="M304 92v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M291 83h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><g class="gone"><g class="cab"><rect x="241" y="60" width="28" height="40" rx="3"/><path d="M241 73h28M241 86h28M251 67h8M251 80h8M251 93h8"/></g></g><g class="arrow "><path d="M215 65L153.0 65.0"/><path class="tip" d="M147 65L156.9 69.8L156.9 60.2z"/></g><text x="181" y="52" class="s">مرة واحدة</text><rect class="room " x="10" y="10" width="125" height="100" rx="8"/><text x="72.5" y="27" class="b">Host B</text><g class="moves" style="--dx:215px;--dy:0px"><g class="who "><circle cx="100" cy="59" r="7.5"/><path d="M89 92v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M76 83h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><g class="cab"><rect x="26" y="60" width="28" height="40" rx="3"/><path d="M26 73h28M26 86h28M36 67h8M36 80h8M36 93h8"/></g></g><text x="100" y="130" class="compute">المكتب: Host</text><text x="258" y="130" class="storage">الدولاب: Datastore</text></svg>
+<p>عندك ملف Word مفتوح على <strong>لابتوب 1</strong>، ومحفوظ على <strong dir="ltr">Drive 1</strong>. يعني فيه حاجتين ممكن تتغير: اللابتوب، ومكان الملف.</p>
+<p><strong>غيرتي اللابتوب بس.</strong> الملف مكانه. ده <strong dir="ltr">vMotion</strong>.</p>
+<svg class="draw" viewBox="0 0 360 158" role="img" aria-label="اللابتوب اتغير والملف مكانه"><path class="cloud" d="M240 66a17 17 0 0 1-3-34a26 26 0 0 1 48-10a19 19 0 0 1 21 20a13 13 0 0 1-4 24z"/><path class="cloud" d="M60 66a17 17 0 0 1-3-34a26 26 0 0 1 48-10a19 19 0 0 1 21 20a13 13 0 0 1-4 24z"/><text x="337" y="30" class="s">Drive 1</text><text x="24" y="30" class="s">Drive 2</text><g class="doc"><path d="M259 26h15l7 7v23h-22z"/><path d="M264 39h12M264 45h12M264 51h8"/></g><g class="lap gone"><rect x="234" y="78" width="72" height="46" rx="5"/><path d="M224 126h92l-5 7h-82z"/></g><g class="lap "><rect x="54" y="78" width="72" height="46" rx="5"/><path d="M44 126h92l-5 7h-82z"/></g><g class="arrow "><path d="M216 104L150.0 104.0"/><path class="tip" d="M144 104L153.9 108.8L153.9 99.2z"/></g><text x="270" y="151" class="">لابتوب 1</text><text x="90" y="151" class="">لابتوب 2</text><g class="yes"><circle cx="90" cy="101" r="10"/><path d="M85 101l4 4l6-7"/></g></svg>
+
+<p><strong>غيرتي مكان الملف بس.</strong> نفس اللابتوب. ده <strong dir="ltr">Storage vMotion</strong>.</p>
+<svg class="draw" viewBox="0 0 360 158" role="img" aria-label="الملف اتنقل من Drive 1 لـ Drive 2 واللابتوب هو هو"><path class="cloud" d="M240 66a17 17 0 0 1-3-34a26 26 0 0 1 48-10a19 19 0 0 1 21 20a13 13 0 0 1-4 24z"/><path class="cloud" d="M60 66a17 17 0 0 1-3-34a26 26 0 0 1 48-10a19 19 0 0 1 21 20a13 13 0 0 1-4 24z"/><text x="337" y="30" class="s">Drive 1</text><text x="24" y="30" class="s">Drive 2</text><g class="gone"><g class="doc"><path d="M259 26h15l7 7v23h-22z"/><path d="M264 39h12M264 45h12M264 51h8"/></g></g><g class="arrow store"><path d="M216 40L150.0 40.0"/><path class="tip" d="M144 40L153.9 44.8L153.9 35.2z"/></g><g class="moves" style="--dx:180px;--dy:0px"><g class="doc"><path d="M79 26h15l7 7v23h-22z"/><path d="M84 39h12M84 45h12M84 51h8"/></g></g><g class="lap "><rect x="234" y="78" width="72" height="46" rx="5"/><path d="M224 126h92l-5 7h-82z"/></g><g class="lap gone"><rect x="54" y="78" width="72" height="46" rx="5"/><path d="M44 126h92l-5 7h-82z"/></g><text x="270" y="151" class="">لابتوب 1</text><text x="90" y="151" class="">لابتوب 2</text><g class="yes"><circle cx="270" cy="101" r="10"/><path d="M265 101l4 4l6-7"/></g></svg>
+
+<p><strong>غيرتي الاتنين مرة واحدة.</strong> ده درس النهارده.</p>
+<svg class="draw" viewBox="0 0 360 158" role="img" aria-label="اللابتوب والملف اتنقلوا مع بعض"><path class="cloud" d="M240 66a17 17 0 0 1-3-34a26 26 0 0 1 48-10a19 19 0 0 1 21 20a13 13 0 0 1-4 24z"/><path class="cloud" d="M60 66a17 17 0 0 1-3-34a26 26 0 0 1 48-10a19 19 0 0 1 21 20a13 13 0 0 1-4 24z"/><text x="337" y="30" class="s">Drive 1</text><text x="24" y="30" class="s">Drive 2</text><g class="gone"><g class="doc"><path d="M259 26h15l7 7v23h-22z"/><path d="M264 39h12M264 45h12M264 51h8"/></g></g><g class="arrow store"><path d="M216 40L150.0 40.0"/><path class="tip" d="M144 40L153.9 44.8L153.9 35.2z"/></g><g class="moves" style="--dx:180px;--dy:0px"><g class="doc"><path d="M79 26h15l7 7v23h-22z"/><path d="M84 39h12M84 45h12M84 51h8"/></g></g><g class="lap gone"><rect x="234" y="78" width="72" height="46" rx="5"/><path d="M224 126h92l-5 7h-82z"/></g><g class="lap "><rect x="54" y="78" width="72" height="46" rx="5"/><path d="M44 126h92l-5 7h-82z"/></g><g class="arrow "><path d="M216 104L150.0 104.0"/><path class="tip" d="M144 104L153.9 108.8L153.9 99.2z"/></g><text x="270" y="151" class="">لابتوب 1</text><text x="90" y="151" class="">لابتوب 2</text><g class="yes"><circle cx="90" cy="101" r="10"/><path d="M85 101l4 4l6-7"/></g></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>اللابتوب</td>
+<td><strong dir="ltr">Host</strong>، بيدي CPU و RAM</td>
+</tr>
+<tr>
+<td>الشغل اللي فاتحاه</td>
+<td><strong dir="ltr">VM</strong> شغالة</td>
+</tr>
+<tr>
+<td>الملف</td>
+<td>الـ <strong dir="ltr">disk</strong> بتاع الـ VM</td>
+</tr>
+<tr>
+<td>Drive 1 و Drive 2</td>
+<td><strong dir="ltr">Datastores</strong></td>
+</tr>
+</tbody></table></div>
+<p>والـ VM بتفضل شغالة طول النقل، ومحدش بيحس.</p>
 <div class="note key"><b>الدرس كله في جملة</b>
 الاختيار التالت في شاشة Migrate اسمه <b>Change both compute resource and storage</b>، وبيغير الـ Host والـ Datastore مع بعض والـ VM شغالة.</div>
 
@@ -39,26 +67,26 @@
 <th>الاختيار</th>
 <th>بيتغير إيه</th>
 <th>اسمه والـ VM شغالة</th>
-<th>في مثال الموظفة</th>
+<th>في المثال</th>
 </tr>
 </thead>
 <tbody><tr>
 <td>Change compute resource only</td>
 <td>الـ Host بس</td>
 <td>vMotion</td>
-<td>غيرت المكتب، والدولاب مكانه</td>
+<td>لابتوب جديد، والملف مكانه</td>
 </tr>
 <tr>
 <td>Change storage only</td>
 <td>الـ Datastore بس</td>
 <td>Storage vMotion</td>
-<td>نفس المكتب، والدولاب اتنقل</td>
+<td>نفس اللابتوب، والملف اتنقل</td>
 </tr>
 <tr>
 <td><strong dir="ltr">Change both compute resource and storage</strong></td>
 <td><strong>الاتنين</strong></td>
 <td>vMotion + Storage vMotion</td>
-<td><strong>نقلت المكتب والدولاب</strong></td>
+<td><strong>لابتوب جديد، والملف اتنقل</strong></td>
 </tr>
 <tr>
 <td>Cross vCenter Server export</td>
@@ -70,7 +98,7 @@
 <p>درس النهارده عن الصف التالت بس.</p>
 <h3>هنحتاجه إمتى؟</h3>
 <p><strong>مثال 1: سيرفر وستوردج جداد.</strong> الشركة اشترت Host جديد و Datastore جديدة. بدل ما تعملي vMotion وبعدها Storage vMotion، بتنقلي مرة واحدة.</p>
-<p><strong>مثال 2: الـ Host الجديد مش شايف الـ Datastore القديمة.</strong> لو حاولتي تنقلي الـ Host بس، الـ Compatibility check هيطلع خطأ ومش هيكمل، لأن الـ Host الجديد مش هيعرف يوصل للـ disk. زي موظفة رايحة مبنى جديد ودولابها مقفول عليه في المبنى القديم. هنا لازم تنقلي الاتنين.</p>
+<p><strong>مثال 2: الـ Host الجديد مش شايف الـ Datastore القديمة.</strong> لو حاولتي تنقلي الـ Host بس، الـ Compatibility check هيطلع خطأ ومش هيكمل، لأن الـ Host الجديد مش هيعرف يوصل للـ disk. زي ملف محفوظ جوه اللابتوب القديم بس، والجديد مش شايفه. هنا لازم تنقلي الاتنين.</p>
 <p><strong>مثال 3: صيانة.</strong> عايزة تفضي Host و Datastore قبل ما تشتغلي عليهم، ومن غير ما توقفي الخدمة.</p>
 <h2 id="s4">إيه اللي بيحصل من جوه؟</h2>
 <p>لما بتدوسي Finish، الموضوع بيمشي كده:</p>
@@ -165,7 +193,7 @@
 <p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
 
 <div class="note"><b>ليه الـ Host قبل الـ Datastore؟</b>
-عشان كل Host بيشوف Datastores معينة. لما تختاري الـ Host الأول، vCenter يعرف يعرض عليكي الأماكن اللي تنفع. زي ما بتختاري الشقة قبل ما تختاري الدولاب هيتحط في أنهي أوضة.</div>
+عشان كل Host بيشوف Datastores معينة. لما تختاري الـ Host الأول، vCenter يعرف يعرض عليكي الأماكن اللي تنفع. زي ما بتختاري الموبايل الأول، وبعدها تعرفي أنهي جراب ينفع معاه.</div>
 
 <h2 id="s6">جربي بنفسك</h2>
 <p>نفس الـ Demo، بس إنتي اللي بتختاري. <strong>المطلوب:</strong> انقلي <code>CentOS</code> من <code>111</code> و <code>SAN-DS15</code> إلى <code>112</code> و <code>SAN-DS20</code>.</p>
@@ -246,7 +274,7 @@
 <footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="66.html">الدرس الجاي: Shared Nothing vSphere vMotion</a></footer>
 </main>
 <div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
-<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2065%3A%20VM%20Migration.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F65.html%0ATopic%3A%20migrating%20a%20powered-on%20VM%20with%20%22Change%20both%20compute%20resource%20and%20storage%22%20(vMotion%20%2B%20Storage%20vMotion%20in%20one%20operation).%0ADemo%3A%20VM%20CentOS%20moves%20from%20host%20192.168.100.111%20%2F%20SAN-DS15%20to%20host%20192.168.100.112%20%2F%20SAN-DS20%2C%20no%20downtime%20(ping%20keeps%20replying).%0AWizard%20order%3A%20migration%20type%2C%20compute%20resource%2C%20storage%2C%20networks%2C%20vMotion%20priority%2C%20ready%20to%20complete.%0AKey%20points%3A%20the%20datastore%20list%20depends%20on%20the%20chosen%20host%3B%20shared%20storage%20is%20not%20required%3B%20needs%20vMotion%20network%2C%20compatible%20CPU%2C%20enough%20space%3B%20copying%20the%20disk%20takes%20the%20longest%3B%20the%20VM's%20IP%20does%20not%20change%3B%20it%20is%20a%20move%2C%20not%20a%20clone.%0AAnalogy%20used%3A%20the%20VM%20is%20an%20employee%2C%20the%20host%20is%20her%20desk%2C%20the%20datastore%20is%20her%20filing%20cabinet.%0ANext%20lesson%3A%2066%2C%20Shared%20Nothing%20vMotion.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 65: VM Migration.
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2065%3A%20VM%20Migration.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F65.html%0ATopic%3A%20migrating%20a%20powered-on%20VM%20with%20%22Change%20both%20compute%20resource%20and%20storage%22%20(vMotion%20%2B%20Storage%20vMotion%20in%20one%20operation).%0ADemo%3A%20VM%20CentOS%20moves%20from%20host%20192.168.100.111%20%2F%20SAN-DS15%20to%20host%20192.168.100.112%20%2F%20SAN-DS20%2C%20no%20downtime%20(ping%20keeps%20replying).%0AWizard%20order%3A%20migration%20type%2C%20compute%20resource%2C%20storage%2C%20networks%2C%20vMotion%20priority%2C%20ready%20to%20complete.%0AKey%20points%3A%20the%20datastore%20list%20depends%20on%20the%20chosen%20host%3B%20shared%20storage%20is%20not%20required%3B%20needs%20vMotion%20network%2C%20compatible%20CPU%2C%20enough%20space%3B%20copying%20the%20disk%20takes%20the%20longest%3B%20the%20VM's%20IP%20does%20not%20change%3B%20it%20is%20a%20move%2C%20not%20a%20clone.%0AAnalogy%20used%3A%20the%20open%20Word%20file%20is%20the%20VM's%20disk%2C%20the%20laptop%20is%20the%20host%2C%20and%20Google%20Drive%201%20and%202%20are%20datastores%3B%20you%20can%20change%20the%20laptop%2C%20the%20drive%2C%20or%20both.%0ANext%20lesson%3A%2066%2C%20Shared%20Nothing%20vMotion.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 65: VM Migration.
 Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
 
 Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/65.html
@@ -254,7 +282,7 @@ Topic: migrating a powered-on VM with &quot;Change both compute resource and sto
 Demo: VM CentOS moves from host 192.168.100.111 / SAN-DS15 to host 192.168.100.112 / SAN-DS20, no downtime (ping keeps replying).
 Wizard order: migration type, compute resource, storage, networks, vMotion priority, ready to complete.
 Key points: the datastore list depends on the chosen host; shared storage is not required; needs vMotion network, compatible CPU, enough space; copying the disk takes the longest; the VM's IP does not change; it is a move, not a clone.
-Analogy used: the VM is an employee, the host is her desk, the datastore is her filing cabinet.
+Analogy used: the open Word file is the VM's disk, the laptop is the host, and Google Drive 1 and 2 are datastores; you can change the laptop, the drive, or both.
 Next lesson: 66, Shared Nothing vMotion.
 
 سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
