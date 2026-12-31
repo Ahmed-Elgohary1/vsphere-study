@@ -1,0 +1,7 @@
+Topic: Preparing disks for a vSAN lab: making a virtual HDD appear as an SSD (vSphere 7.0).
+vSAN needs an SSD cache disk and at least one capacity disk per host. In a lab the ESXi hosts are nested (ESXi installed inside VMs), so disks are added to the VM.
+Check disk type: Host > Configure > Storage Devices, Drive Type column (Flash or HDD). Datastore column "Not Consumed" means the disk is free.
+Steps shown on host 113 (VM vESXi113): shut the host down; Edit Settings > Add New Device: 80 GB and 20 GB disks; save; reopen and read Virtual Device Node of the 20 GB disk, SCSI(0:3); VM Options > Advanced > Edit Configuration > Add Configuration Params: name scsi0:3.virtualSSD, value 1; power on; the 20 GB disk shows Flash and the 80 GB stays HDD.
+scsiX:Y: X is the SCSI controller number, Y is the disk number on it. Value 1 = SSD, 0 = not. Can also be written in the VMX file. It changes only how the disk is seen, not its speed. Lab only, not production.
+Analogy used: in a play rehearsal the scene needs a gold ring; a paper label saying "gold" on a normal ring lets the rehearsal go on, but does not make it gold. Disk address is like building number and flat number.
+Next lesson: 84, Configure vSAN Datastore.

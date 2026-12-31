@@ -1,0 +1,24 @@
+{
+ "title": "vESXi113 | Edit Settings",
+ "task": "Prepare lab disks for vSAN",
+ "steps": [
+  {"name": "Power state", "ask": "قبل أي تعديل، الـ VM تبقى إيه؟", "ok": 1, "options": [
+   ["Powered On", "الإعداد ده بيتضاف والـ VM مقفولة."],
+   ["Powered Off", "مظبوط. اقفلي الـ Host الأول."],
+   ["Suspended", "لأ. لازم تتقفل خالص."]]},
+  {"name": "Add disks", "ask": "نضيف إيه؟", "ok": 2, "options": [
+   ["One 80 GB disk", "ده للـ Capacity بس. ناقص الـ Cache."],
+   ["A network adapter", "المشكلة في الهاردات، مش في الشبكة."],
+   ["One 80 GB and one 20 GB", "مظبوط. الـ 80 للـ Capacity، والـ 20 للـ Cache."]]},
+  {"name": "Parameter name", "ask": "الهارد الـ 20 GB مكتوب قدامه SCSI(0:3). الاسم؟", "ok": 0, "options": [
+   ["scsi0:3.virtualSSD", "مظبوط. الـ controller الأول، وبعده رقم الهارد."],
+   ["scsi3:0.virtualSSD", "الرقمين معكوسين. الـ controller بيتكتب الأول."],
+   ["scsi0:2.virtualSSD", "ده عنوان الهارد التاني، الـ 80 GB."]]},
+  {"name": "Value", "ask": "والقيمة؟", "ok": 0, "options": [
+   ["1", "مظبوط. يعني أيوه، ده SSD."],
+   ["0", "كده بتقولي إنه مش SSD."],
+   ["20", "دي المساحة. القيمة هنا 1 أو 0."]]}
+ ],
+ "summary": [["VM", "vESXi113"], ["New disks", "80 GB, 20 GB"], ["Parameter", "scsi0:3.virtualSSD = 1"], ["Drive type", "20 GB: Flash"]],
+ "done": "الـ Host بقى فيه هارد Flash للـ Cache وهارد HDD للـ Capacity، وجاهز لدرس 84."
+}

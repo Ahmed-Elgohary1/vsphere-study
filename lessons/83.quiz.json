@@ -1,0 +1,12 @@
+[
+ {"q":"ليه بنخلي الهارد يبان SSD في الـ Lab؟","options":["عشان يبقى أسرع","عشان vSAN لازم يلاقي SSD للـ Cache","عشان المساحة تزيد","عشان vMotion"],"answer":1,"why":"من غير SSD للـ Cache، الـ vSAN مش هيشتغل."},
+ {"q":"بعد التعديل، سرعة الهارد حصل فيها إيه؟","options":["زادت الضعف","قلت","ولا حاجة","زادت شوية"],"answer":2,"why":"اللي اتغير هو النوع اللي ESXi شايفه بس."},
+ {"q":"تشوفي نوع الهارد منين؟","options":["Configure ثم Storage Devices","Monitor ثم Tasks","الـ Summary بتاع الـ Cluster","Permissions"],"answer":0,"why":"وهناك بصي على عمود Drive Type."},
+ {"q":"الـ Drive Type مكتوب فيه Flash. يعني إيه؟","options":["USB","HDD","هارد عطلان","SSD"],"answer":3,"why":"Flash هنا هي نفسها SSD."},
+ {"q":"هارد مكتوب قدامه Not Consumed. معناها؟","options":["عطلان","فاضي ومش مستخدم في Datastore","مليان","مش متوصل"],"answer":1,"why":"وده اللي ينفع تديه لـ vSAN."},
+ {"q":"Nested ESXi يعني إيه؟","options":["ESXi من غير vCenter","اتنين vCenter مع بعض","ESXi متسطب جوه VM","ESXi نسخة قديمة"],"answer":2,"why":"سيرفر حقيقي واحد يشيل كذا ESXi للتدريب."},
+ {"q":"عنوان الهارد SCSI(1:2). السطر الصح؟","options":["scsi1:2.virtualSSD","scsi2:1.virtualSSD","scsi0:2.virtualSSD","scsi1.virtualSSD"],"answer":0,"why":"الـ controller الأول وبعده رقم الهارد، زي ما هو مكتوب."},
+ {"q":"حطيتي القيمة 0 بدل 1. الهارد هيبان إيه؟","options":["Flash","مش هيبان خالص","NVMe","HDD"],"answer":3,"why":"الـ 0 يعني لأ، مش SSD."},
+ {"q":"الـ VM لازم تبقى إيه وإنتي بتضيفي الإعداد؟","options":["Powered On","Powered Off","في vMotion","عليها Snapshot"],"answer":1,"why":"أول خطوة في الـ Demo كانت قفل الـ Host."},
+ {"q":"شركة هتشغل vSAN بجد. تستخدم الطريقة دي؟","options":["أيوه، توفير","أيوه، لو الهارد كبير","لأ، تشتري SSD حقيقي ومدعوم","أيوه، على Host واحد"],"answer":2,"why":"دي للتدريب بس. الـ Cache محتاج سرعة حقيقية."}
+]

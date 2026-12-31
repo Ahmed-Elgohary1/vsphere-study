@@ -484,6 +484,19 @@ function vsan(root) {
         : [true, `ينفع. المساحة الخام حوالي ${hosts * disks} تيرا: ${hosts} Hosts في ${disks} هاردات. والـ Cache مش محسوب.`]);
 }
 
+/* Lesson 83: which disk ends up marked as flash? */
+function ssd(root) {
+  picker(root, 'ssd', [
+    ['power', 'الـ VM', [['on', 'Powered On'], ['off', 'Powered Off']]],
+    ['name', 'Name', [['0:2', 'scsi0:2.virtualSSD'], ['3:0', 'scsi3:0.virtualSSD'], ['0:3', 'scsi0:3.virtualSSD']]],
+    ['value', 'Value', [['1', '1'], ['0', '0']]],
+  ], ({ power, name, value }) => power === 'on' ? [false, 'لأ. اقفلي الـ VM الأول.']
+    : name === '3:0' ? [false, 'لأ. الرقمين معكوسين، ومفيش هارد على العنوان ده.']
+      : value === '0' ? [false, 'لأ. القيمة 0 معناها مش SSD، فهيفضل HDD.']
+        : name === '0:2' ? [false, 'لأ. ده عنوان الهارد الـ 80، فهو اللي هيبقى Flash. والـ 20 هيفضل HDD.']
+          : [true, 'أيوه. الهارد الـ 20 بقى Flash، وينفع Cache لـ vSAN.']);
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -520,7 +533,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>83 - vSAN Lab: Prepare the Disks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=H7pfEFvZQC8" target="_blank" rel="noopener">الفيديو على YouTube (17:23)</a></header>
+<main data-lesson="83">
+<p class="num">فيديو 83</p>
+<h1>vSAN Lab: Prepare the Disks</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">ليه محتاجين الحركة دي؟</a></li><li><a href="#s3">يعني إيه Nested ESXi؟</a></li><li><a href="#s4">أعرف نوع الهارد منين؟</a></li><li><a href="#s5">عنوان الهارد: X و Y</a></li><li><a href="#s6">Demo: من HDD لـ Flash</a></li><li><a href="#s7">جربي: الهارد هيبقى Flash؟</a></li><li><a href="#s8">جربي بنفسك</a></li><li><a href="#s9">الشروط</a></li><li><a href="#s10">كلمات مهمة</a></li><li><a href="#s11">خلي بالك</a></li><li><a href="#s12">اختبري نفسك</a></li><li><a href="#s13">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>بتعملوا بروفة لمسرحية. المشهد محتاج <strong>خاتم دهب</strong>، وإنتي معاكي خاتم عادي.</p>
+<p><strong>من غير الخاتم المشهد واقف.</strong></p>
+<svg class="draw" viewBox="0 0 360 112" role="img" aria-label="المشهد محتاج خاتم دهب والخاتم اللي معاكي عادي"><g class="who "><circle cx="326" cy="37" r="7.5"/><path d="M315 70v-11a11 11 0 0 1 22 0v11z"/></g><circle cx="246" cy="46" r="17" fill="none" stroke="#8a8f98" stroke-width="6"/><text x="246" y="100" class="s">خاتم عادي</text><g class="arrow bad"><path d="M214 48L140.0 48.0"/><path class="tip" d="M134 48L143.9 52.8L143.9 43.2z"/></g><g class="no"><circle cx="174" cy="48" r="10"/><path d="M170 44l8 8m0-8l-8 8"/></g><rect class="room store" x="14" y="16" width="112" height="64" rx="8"/><text x="70" y="44" class="b">المشهد</text><text x="70" y="66" class="storage">محتاج دهب</text></svg>
+
+<p><strong>لزقتي عليه ورقة مكتوب عليها &quot;دهب&quot;.</strong> البروفة كملت، والكل اتدرب.</p>
+<svg class="draw" viewBox="0 0 360 112" role="img" aria-label="ورقة مكتوب عليها دهب خلت البروفة تكمل"><g class="who "><circle cx="326" cy="37" r="7.5"/><path d="M315 70v-11a11 11 0 0 1 22 0v11z"/></g><circle cx="246" cy="32" r="17" fill="none" stroke="#8a8f98" stroke-width="6"/><rect class="room store" x="220" y="56" width="52" height="26" rx="8"/><text x="246" y="74" class="storage">دهب</text><g class="arrow "><path d="M210 48L140.0 48.0"/><path class="tip" d="M134 48L143.9 52.8L143.9 43.2z"/></g><g class="yes"><circle cx="174" cy="48" r="10"/><path d="M169 48l4 4l6-7"/></g><rect class="room team" x="14" y="16" width="112" height="64" rx="8"/><text x="70" y="44" class="b">البروفة</text><text x="70" y="66" class="compute">كملت</text></svg>
+
+<p><strong>بس الورقة مخلتهوش دهب.</strong> لو رحتي تبيعيه، محدش هيشتريه.</p>
+<svg class="draw" viewBox="0 0 360 112" role="img" aria-label="محل الدهب رفض الخاتم لأن الورقة مغيرتهوش"><g class="who "><circle cx="326" cy="37" r="7.5"/><path d="M315 70v-11a11 11 0 0 1 22 0v11z"/></g><circle cx="246" cy="32" r="17" fill="none" stroke="#8a8f98" stroke-width="6"/><rect class="room store" x="220" y="56" width="52" height="26" rx="8"/><text x="246" y="74" class="storage">دهب</text><g class="arrow bad"><path d="M210 48L140.0 48.0"/><path class="tip" d="M134 48L143.9 52.8L143.9 43.2z"/></g><g class="no"><circle cx="174" cy="48" r="10"/><path d="M170 44l8 8m0-8l-8 8"/></g><rect class="room store" x="14" y="16" width="112" height="64" rx="8"/><text x="70" y="44" class="b">محل الدهب</text><text x="70" y="66" class="bad">ده خاتم عادي</text></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>البروفة</td>
+<td><strong>الـ Lab</strong> اللي بتتدربي عليه</td>
+</tr>
+<tr>
+<td>المشهد محتاج دهب</td>
+<td>vSAN محتاج <strong dir="ltr">SSD</strong> للـ Cache</td>
+</tr>
+<tr>
+<td>الخاتم العادي</td>
+<td>هارد <strong dir="ltr">HDD</strong></td>
+</tr>
+<tr>
+<td>الورقة</td>
+<td>إعداد اسمه <code>virtualSSD</code></td>
+</tr>
+</tbody></table></div>
+<div class="note key"><b>الدرس كله في جملة</b>
+في الـ Lab بس، بنخلي ESXi <b>يشوف</b> الهارد كأنه SSD، عشان vSAN يرضى يشتغل. السرعة الحقيقية مش بتتغير.</div>
+
+<h2 id="s2">ليه محتاجين الحركة دي؟</h2>
+<p>من الدرس اللي فات: كل Host في vSAN محتاج هاردين على الأقل <a class="stamp" href="https://www.youtube.com/watch?v=H7pfEFvZQC8&t=120s" target="_blank" rel="noopener">▶ 2:00</a>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الهارد</th>
+<th>شغلته</th>
+<th>في الـ Lab هنا</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Cache</strong></td>
+<td>السرعة، ولازم SSD</td>
+<td>⁦20 GB⁩</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Capacity</strong></td>
+<td>تخزين الـ VMs</td>
+<td>⁦80 GB⁩</td>
+</tr>
+</tbody></table></div>
+<p>ومعظم اللي بيتدربوا معندهمش 3 سيرفرات ولا هاردات SSD فيها. الحل: <strong dir="ltr">Nested ESXi</strong>.</p>
+<h2 id="s3">يعني إيه Nested ESXi؟</h2>
+<p>يعني ESXi متسطب جوه <strong dir="ltr">VM</strong> <a class="stamp" href="https://www.youtube.com/watch?v=H7pfEFvZQC8&t=220s" target="_blank" rel="noopener">▶ 3:40</a>. سيرفر حقيقي واحد، وعليه 3 VMs، وكل VM فيها ESXi كأنها سيرفر.</p>
+<a class="shot" href="img/83/02-nested.webp" target="_blank"><img src="img/83/02-nested.webp" alt="الـ ESXi نفسه عبارة عن VM" loading="lazy"></a>
+<p>الـ Host رقم 113 هو نفسه VM اسمها <code>vESXi113</code>. فعشان نضيف له هارد، بنضيفه للـ VM زي أي VM عادية.</p>
+<div class="note"><b>للتدريب بس</b>
+الطريقة دي مش للشغل الحقيقي. هناك بتشتري SSD حقيقي ومدعوم.</div>
+
+<h2 id="s4">أعرف نوع الهارد منين؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=H7pfEFvZQC8&t=280s" target="_blank" rel="noopener">▶ 4:40</a> من الـ Host، افتحي <strong dir="ltr">Configure</strong>، وبعدها <strong dir="ltr">Storage Devices</strong>. وبصي على عمودين:</p>
+<ul>
+<li><strong dir="ltr">Drive Type</strong>: مكتوب <strong dir="ltr">Flash</strong> يعني SSD، أو <strong dir="ltr">HDD</strong>.</li>
+<li><strong dir="ltr">Datastore</strong>: مكتوب <strong dir="ltr">Not Consumed</strong> يعني الهارد فاضي ومحدش بيستخدمه. ده اللي ينفع لـ vSAN.</li>
+</ul>
+<a class="shot" href="img/83/01-types.webp" target="_blank"><img src="img/83/01-types.webp" alt="هارد Flash وهارد HDD في نفس الـ Host" loading="lazy"></a>
+<p>الـ Hosts رقم 111 و 112 جاهزين. رقم 113 ناقصه الهاردين، وهو اللي هنشتغل عليه.</p>
+<h2 id="s5">عنوان الهارد: X و Y</h2>
+<p>السطر اللي هنضيفه شكله كده:</p>
+<p><code>scsiX:Y.virtualSSD = 1</code></p>
+<p>كل هارد في الـ VM ليه عنوان من رقمين، زي <strong>رقم العمارة ورقم الشقة</strong> <a class="stamp" href="https://www.youtube.com/watch?v=H7pfEFvZQC8&t=600s" target="_blank" rel="noopener">▶ 10:00</a>:</p>
+<ul>
+<li><strong dir="ltr">X</strong> = رقم الـ <strong dir="ltr">SCSI controller</strong>. دي العمارة.</li>
+<li><strong dir="ltr">Y</strong> = رقم الهارد عليه. دي الشقة.</li>
+</ul>
+<svg class="draw" viewBox="0 0 360 132" role="img" aria-label="العمارة رقم 0 فيها 4 هاردات، والهارد 20 جيجا في الشقة رقم 3"><rect class="room team" x="8" y="8" width="344" height="116" rx="8"/><text x="180" y="32" class="b">العمارة 0</text><rect class="room " x="270" y="46" width="72" height="66" rx="8"/><text x="306" y="72" class="">شقة 0</text><text x="306" y="96" class="s">⁦100 GB⁩</text><rect class="room " x="186" y="46" width="72" height="66" rx="8"/><text x="222" y="72" class="">شقة 1</text><text x="222" y="96" class="s">⁦40 GB⁩</text><rect class="room " x="102" y="46" width="72" height="66" rx="8"/><text x="138" y="72" class="">شقة 2</text><text x="138" y="96" class="s">⁦80 GB⁩</text><rect class="room store" x="18" y="46" width="72" height="66" rx="8"/><text x="54" y="72" class="storage">شقة 3</text><text x="54" y="96" class="s">⁦20 GB⁩</text></svg>
+
+<p>الهارد بتاعنا، الـ ⁦20 GB⁩، مكتوب قدامه <strong dir="ltr">SCSI(0:3)</strong>. يبقى السطر:</p>
+<p><code>scsi0:3.virtualSSD = 1</code></p>
+<p>والقيمة <strong dir="ltr">1</strong> معناها أيوه SSD، و <strong dir="ltr">0</strong> معناها لأ.</p>
+<h2 id="s6">Demo: من HDD لـ Flash</h2>
+<ol class="flow">
+<li><b>اقفلي الـ Host</b><span>لازم الـ VM بتاعته تبقى Powered Off.</span></li>
+<li><b>ضيفي هاردين</b><span>واحد ⁦80 GB⁩، وواحد ⁦20 GB⁩، ودوسي OK عشان يتحفظوا.</span></li>
+<li><b>اعرفي العنوان</b><span>افتحي الهارد الـ ⁦20 GB⁩، وشوفي Virtual Device Node.</span></li>
+<li><b>ضيفي السطر</b><span>من VM Options، وبعدها Advanced.</span></li>
+<li><b>شغلي وراجعي</b><span>الـ Drive Type يبقى Flash.</span></li>
+</ol>
+
+<p><strong>1. ضيفي الهاردين</strong> <a class="stamp" href="https://www.youtube.com/watch?v=H7pfEFvZQC8&t=520s" target="_blank" rel="noopener">▶ 8:40</a>: من <strong dir="ltr">Edit Settings</strong>، زرار <strong dir="ltr">Add New Device</strong>.</p>
+<a class="shot" href="img/83/03-add.webp" target="_blank"><img src="img/83/03-add.webp" alt="إضافة هاردين جداد" loading="lazy"></a>
+<p><strong>2. اعرفي العنوان</strong> <a class="stamp" href="https://www.youtube.com/watch?v=H7pfEFvZQC8&t=620s" target="_blank" rel="noopener">▶ 10:20</a>: بعد الحفظ افتحي Edit Settings تاني، وافتحي تفاصيل الهارد الـ ⁦20 GB⁩.</p>
+<a class="shot" href="img/83/04-node.webp" target="_blank"><img src="img/83/04-node.webp" alt="عنوان الهارد 0:3" loading="lazy"></a>
+<p><strong>3. افتحي الإعدادات المتقدمة</strong> <a class="stamp" href="https://www.youtube.com/watch?v=H7pfEFvZQC8&t=700s" target="_blank" rel="noopener">▶ 11:40</a>: <strong dir="ltr">VM Options</strong>، وبعدها <strong dir="ltr">Advanced</strong>، وبعدها <strong dir="ltr">Edit Configuration</strong>.</p>
+<a class="shot" href="img/83/05-editconf.webp" target="_blank"><img src="img/83/05-editconf.webp" alt="زرار Edit Configuration" loading="lazy"></a>
+<p><strong>4. ضيفي السطر</strong> <a class="stamp" href="https://www.youtube.com/watch?v=H7pfEFvZQC8&t=780s" target="_blank" rel="noopener">▶ 13:00</a>: دوسي <strong dir="ltr">Add Configuration Params</strong>. الاسم في خانة <strong dir="ltr">Name</strong>، والـ 1 في خانة <strong dir="ltr">Value</strong>.</p>
+<a class="shot" href="img/83/06-param.webp" target="_blank"><img src="img/83/06-param.webp" alt="الاسم والقيمة" loading="lazy"></a>
+<p><strong>5. شغلي الـ VM وراجعي</strong> <a class="stamp" href="https://www.youtube.com/watch?v=H7pfEFvZQC8&t=980s" target="_blank" rel="noopener">▶ 16:20</a>: الـ ⁦20 GB⁩ بقى <strong dir="ltr">Flash</strong>، والـ ⁦80 GB⁩ فضل <strong dir="ltr">HDD</strong>.</p>
+<a class="shot" href="img/83/07-result.webp" target="_blank"><img src="img/83/07-result.webp" alt="النتيجة: الهارد بقى Flash" loading="lazy"></a>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s7">جربي: الهارد هيبقى Flash؟</h2>
+<p>عندك هارد ⁦80 GB⁩ عنوانه 0:2، وهارد ⁦20 GB⁩ عنوانه 0:3. عايزة الـ <strong dir="ltr">⁦20 GB⁩</strong> بس يبقى Flash.</p>
+<div data-widget="ssd"></div>
+
+<h2 id="s8">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> جهزي الـ Host رقم 113 لـ vSAN في الـ Lab.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s9">الشروط</h2>
+<ul>
+<li>الـ VM اللي عليها ESXi تكون <strong dir="ltr">Powered Off</strong> قبل التعديل.</li>
+<li>الهاردات الجديدة <strong>فاضية</strong>، مش مستخدمة في أي Datastore.</li>
+<li>العنوان في السطر هو <strong>نفس</strong> العنوان في Virtual Device Node.</li>
+<li>نفس التجهيز على <strong>الـ 3 Hosts</strong>: واحد Flash، وواحد Capacity.</li>
+</ul>
+<h2 id="s10">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Nested ESXi</strong></td>
+<td>ESXi شغال جوه VM</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Storage Devices</strong></td>
+<td>صفحة كل هاردات الـ Host</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Drive Type</strong></td>
+<td>نوع الهارد: Flash أو HDD</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Not Consumed</strong></td>
+<td>هارد فاضي، محدش بيستخدمه</td>
+</tr>
+<tr>
+<td><strong dir="ltr">SCSI controller</strong></td>
+<td>الكارت اللي الهاردات واصلة عليه</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Virtual Device Node</strong></td>
+<td>عنوان الهارد جوه الـ VM</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Configuration Parameters</strong></td>
+<td>إعدادات متقدمة للـ VM، اسم وقيمة</td>
+</tr>
+</tbody></table></div>
+<h2 id="s11">خلي بالك</h2>
+<ul>
+<li><strong>الرقم غلط؟</strong> هارد تاني هو اللي هيتعلم Flash. راجعي العنوان قبل OK.</li>
+<li><strong>عنوانك ممكن يختلف.</strong> الـ 0:3 دي بتاعة المهندس. اكتبي اللي ظاهر عندك.</li>
+<li><strong>السرعة مش هتزيد.</strong> ده اسم بس، والهارد زي ما هو.</li>
+<li><strong>قفل الـ Host:</strong> ظهر تحذير إنه مش في Maintenance Mode. في الـ Lab عادي. في الشغل انقلي الـ VMs وادخلي Maintenance Mode الأول.</li>
+<li><strong>نفس السطر في ملف VMX:</strong> ينفع تكتبيه جوه ملف الـ VM نفسه <a class="stamp" href="https://www.youtube.com/watch?v=H7pfEFvZQC8&t=920s" target="_blank" rel="noopener">▶ 15:20</a>. بس طريقة الشاشة أسهل.</li>
+</ul>
+<h2 id="s12">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s13">مراجعة ليلة الامتحان</h2>
+<ol>
+<li>كل Host في vSAN محتاج <strong dir="ltr">SSD</strong> للـ Cache، وهارد للـ Capacity.</li>
+<li>نوع الهارد من <strong dir="ltr">Configure</strong>، وبعدها <strong dir="ltr">Storage Devices</strong>، عمود <strong dir="ltr">Drive Type</strong>.</li>
+<li><strong dir="ltr">Not Consumed</strong> = فاضي وينفع لـ vSAN.</li>
+<li><strong dir="ltr">Nested ESXi</strong> = ESXi جوه VM، للتدريب بس.</li>
+<li>السطر <code>scsiX:Y.virtualSSD</code> بقيمة <strong dir="ltr">1</strong>: الـ X للـ controller، والـ Y للهارد.</li>
+<li>التعديل والـ VM <strong>مقفولة</strong>، ومش بيزود السرعة.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: Configure vSAN Datastore (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2083%3A%20vSAN%20Lab%3A%20Prepare%20the%20Disks.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F83.html%0ATopic%3A%20Preparing%20disks%20for%20a%20vSAN%20lab%3A%20making%20a%20virtual%20HDD%20appear%20as%20an%20SSD%20(vSphere%207.0).%0AvSAN%20needs%20an%20SSD%20cache%20disk%20and%20at%20least%20one%20capacity%20disk%20per%20host.%20In%20a%20lab%20the%20ESXi%20hosts%20are%20nested%20(ESXi%20installed%20inside%20VMs)%2C%20so%20disks%20are%20added%20to%20the%20VM.%0ACheck%20disk%20type%3A%20Host%20%3E%20Configure%20%3E%20Storage%20Devices%2C%20Drive%20Type%20column%20(Flash%20or%20HDD).%20Datastore%20column%20%22Not%20Consumed%22%20means%20the%20disk%20is%20free.%0ASteps%20shown%20on%20host%20113%20(VM%20vESXi113)%3A%20shut%20the%20host%20down%3B%20Edit%20Settings%20%3E%20Add%20New%20Device%3A%2080%20GB%20and%2020%20GB%20disks%3B%20save%3B%20reopen%20and%20read%20Virtual%20Device%20Node%20of%20the%2020%20GB%20disk%2C%20SCSI(0%3A3)%3B%20VM%20Options%20%3E%20Advanced%20%3E%20Edit%20Configuration%20%3E%20Add%20Configuration%20Params%3A%20name%20scsi0%3A3.virtualSSD%2C%20value%201%3B%20power%20on%3B%20the%2020%20GB%20disk%20shows%20Flash%20and%20the%2080%20GB%20stays%20HDD.%0AscsiX%3AY%3A%20X%20is%20the%20SCSI%20controller%20number%2C%20Y%20is%20the%20disk%20number%20on%20it.%20Value%201%20%3D%20SSD%2C%200%20%3D%20not.%20Can%20also%20be%20written%20in%20the%20VMX%20file.%20It%20changes%20only%20how%20the%20disk%20is%20seen%2C%20not%20its%20speed.%20Lab%20only%2C%20not%20production.%0AAnalogy%20used%3A%20in%20a%20play%20rehearsal%20the%20scene%20needs%20a%20gold%20ring%3B%20a%20paper%20label%20saying%20%22gold%22%20on%20a%20normal%20ring%20lets%20the%20rehearsal%20go%20on%2C%20but%20does%20not%20make%20it%20gold.%20Disk%20address%20is%20like%20building%20number%20and%20flat%20number.%0ANext%20lesson%3A%2084%2C%20Configure%20vSAN%20Datastore.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 83: vSAN Lab: Prepare the Disks.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/83.html
+Topic: Preparing disks for a vSAN lab: making a virtual HDD appear as an SSD (vSphere 7.0).
+vSAN needs an SSD cache disk and at least one capacity disk per host. In a lab the ESXi hosts are nested (ESXi installed inside VMs), so disks are added to the VM.
+Check disk type: Host &gt; Configure &gt; Storage Devices, Drive Type column (Flash or HDD). Datastore column &quot;Not Consumed&quot; means the disk is free.
+Steps shown on host 113 (VM vESXi113): shut the host down; Edit Settings &gt; Add New Device: 80 GB and 20 GB disks; save; reopen and read Virtual Device Node of the 20 GB disk, SCSI(0:3); VM Options &gt; Advanced &gt; Edit Configuration &gt; Add Configuration Params: name scsi0:3.virtualSSD, value 1; power on; the 20 GB disk shows Flash and the 80 GB stays HDD.
+scsiX:Y: X is the SCSI controller number, Y is the disk number on it. Value 1 = SSD, 0 = not. Can also be written in the VMX file. It changes only how the disk is seen, not its speed. Lab only, not production.
+Analogy used: in a play rehearsal the scene needs a gold ring; a paper label saying &quot;gold&quot; on a normal ring lets the rehearsal go on, but does not make it gold. Disk address is like building number and flat number.
+Next lesson: 84, Configure vSAN Datastore.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"ليه بنخلي الهارد يبان SSD في الـ Lab؟","options":["عشان يبقى أسرع","عشان vSAN لازم يلاقي SSD للـ Cache","عشان المساحة تزيد","عشان vMotion"],"answer":1,"why":"من غير SSD للـ Cache، الـ vSAN مش هيشتغل."},{"q":"بعد التعديل، سرعة الهارد حصل فيها إيه؟","options":["زادت الضعف","قلت","ولا حاجة","زادت شوية"],"answer":2,"why":"اللي اتغير هو النوع اللي ESXi شايفه بس."},{"q":"تشوفي نوع الهارد منين؟","options":["Configure ثم Storage Devices","Monitor ثم Tasks","الـ Summary بتاع الـ Cluster","Permissions"],"answer":0,"why":"وهناك بصي على عمود Drive Type."},{"q":"الـ Drive Type مكتوب فيه Flash. يعني إيه؟","options":["USB","HDD","هارد عطلان","SSD"],"answer":3,"why":"Flash هنا هي نفسها SSD."},{"q":"هارد مكتوب قدامه Not Consumed. معناها؟","options":["عطلان","فاضي ومش مستخدم في Datastore","مليان","مش متوصل"],"answer":1,"why":"وده اللي ينفع تديه لـ vSAN."},{"q":"Nested ESXi يعني إيه؟","options":["ESXi من غير vCenter","اتنين vCenter مع بعض","ESXi متسطب جوه VM","ESXi نسخة قديمة"],"answer":2,"why":"سيرفر حقيقي واحد يشيل كذا ESXi للتدريب."},{"q":"عنوان الهارد SCSI(1:2). السطر الصح؟","options":["scsi1:2.virtualSSD","scsi2:1.virtualSSD","scsi0:2.virtualSSD","scsi1.virtualSSD"],"answer":0,"why":"الـ controller الأول وبعده رقم الهارد، زي ما هو مكتوب."},{"q":"حطيتي القيمة 0 بدل 1. الهارد هيبان إيه؟","options":["Flash","مش هيبان خالص","NVMe","HDD"],"answer":3,"why":"الـ 0 يعني لأ، مش SSD."},{"q":"الـ VM لازم تبقى إيه وإنتي بتضيفي الإعداد؟","options":["Powered On","Powered Off","في vMotion","عليها Snapshot"],"answer":1,"why":"أول خطوة في الـ Demo كانت قفل الـ Host."},{"q":"شركة هتشغل vSAN بجد. تستخدم الطريقة دي؟","options":["أيوه، توفير","أيوه، لو الهارد كبير","لأ، تشتري SSD حقيقي ومدعوم","أيوه، على Host واحد"],"answer":2,"why":"دي للتدريب بس. الـ Cache محتاج سرعة حقيقية."}]</script>
+<script type="application/json" id="wizard-data">{"title":"vESXi113 | Edit Settings","task":"Prepare lab disks for vSAN","steps":[{"name":"Power state","ask":"قبل أي تعديل، الـ VM تبقى إيه؟","ok":1,"options":[["Powered On","الإعداد ده بيتضاف والـ VM مقفولة."],["Powered Off","مظبوط. اقفلي الـ Host الأول."],["Suspended","لأ. لازم تتقفل خالص."]]},{"name":"Add disks","ask":"نضيف إيه؟","ok":2,"options":[["One ⁦80 GB⁩ disk","ده للـ Capacity بس. ناقص الـ Cache."],["A network adapter","المشكلة في الهاردات، مش في الشبكة."],["One ⁦80 GB⁩ and one ⁦20 GB⁩","مظبوط. الـ 80 للـ Capacity، والـ 20 للـ Cache."]]},{"name":"Parameter name","ask":"الهارد الـ ⁦20 GB⁩ مكتوب قدامه SCSI(0:3). الاسم؟","ok":0,"options":[["scsi0:3.virtualSSD","مظبوط. الـ controller الأول، وبعده رقم الهارد."],["scsi3:0.virtualSSD","الرقمين معكوسين. الـ controller بيتكتب الأول."],["scsi0:2.virtualSSD","ده عنوان الهارد التاني، الـ ⁦80 GB⁩."]]},{"name":"Value","ask":"والقيمة؟","ok":0,"options":[["1","مظبوط. يعني أيوه، ده SSD."],["0","كده بتقولي إنه مش SSD."],["20","دي المساحة. القيمة هنا 1 أو 0."]]}],"summary":[["VM","vESXi113"],["New disks","⁦80 GB⁩, ⁦20 GB⁩"],["Parameter","scsi0:3.virtualSSD = 1"],["Drive type","⁦20 GB⁩: Flash"]],"done":"الـ Host بقى فيه هارد Flash للـ Cache وهارد HDD للـ Capacity، وجاهز لدرس 84."}</script>
+<script src="app.js?v=0d00475c"></script>
+</body>
+</html>
