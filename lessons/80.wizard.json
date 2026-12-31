@@ -1,0 +1,24 @@
+{
+ "title": "DRS alert | Cairo-Cluster",
+ "task": "Check vCLS health",
+ "steps": [
+  {"name": "Read the alert", "ask": "الرسالة بتقول DRS functionality was impacted. إيه اللي متأثر؟", "ok": 1, "options": [
+   ["All VMs are down", "لأ. الـ VMs بتاعة الشغل مكملة عادي."],
+   ["Load balancing", "مظبوط. التوزيع هو اللي واقف."],
+   ["The network", "الـ vCLS أصلًا ملهاش كارت شبكة."]]},
+  {"name": "Find the vCLS VMs", "ask": "نشوفهم منين؟", "ok": 2, "options": [
+   ["Hosts and Clusters", "مش بيظهروا في الشجرة دي."],
+   ["Networking", "ملهمش شبكة أصلًا."],
+   ["VMs and Templates", "مظبوط. فولدر اسمه vCLS."]]},
+  {"name": "Look for the cause", "ask": "الـ 3 مش شغالين. ندور على إيه الأول؟", "ok": 0, "options": [
+   ["Their datastore and hosts", "مظبوط. لو الـ datastore وقع، هما كمان يقعوا."],
+   ["Their IP addresses", "ملهمش IP."],
+   ["Their CPU settings", "مقفولة، ومش إنتي اللي بتحدديها."]]},
+  {"name": "After the datastore is back", "ask": "الـ datastore رجع. نعمل إيه؟", "ok": 1, "options": [
+   ["Create new vCLS VMs by hand", "مش محتاجة. دي مش شغلتك."],
+   ["Let vCenter start them", "مظبوط. الـ vCenter بيشغلهم أو ينزل غيرهم. وبعدها تتأكدي إن الرسالة راحت."],
+   ["Turn vSphere HA off", "ده مالوش علاقة بالمشكلة."]]}
+ ],
+ "summary": [["Alert", "DRS impacted"], ["Cause", "vCLS VMs down"], ["Fix", "Restore the datastore"], ["vCLS VMs", "Managed by vCenter"]],
+ "done": "صلحتي السبب، والـ vCenter رجع المساعدين، و DRS رجع يوزع."
+}

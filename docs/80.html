@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>80 - vSphere Cluster Services (vCLS)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=jhuWgR-TJn0" target="_blank" rel="noopener">الفيديو على YouTube (21:47)</a></header>
+<main data-lesson="80">
+<p class="num">فيديو 80</p>
+<h1>vSphere Cluster Services (vCLS)</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">إنتي شفتيهم قبل كده</a></li><li><a href="#s3">إيه المشكلة اللي بيحلوها؟</a></li><li><a href="#s4">شكل الـ vCLS VM</a></li><li><a href="#s5">كام واحدة؟</a></li><li><a href="#s6">مين بيعمل لهم Update؟</a></li><li><a href="#s7">نقلت Host وعليه vCLS</a></li><li><a href="#s8">الـ Demo: نشوفهم بعنينا</a></li><li><a href="#s9">جربي بنفسك</a></li><li><a href="#s10">الشروط</a></li><li><a href="#s11">كلمات مهمة</a></li><li><a href="#s12">خلي بالك</a></li><li><a href="#s13">اختبري نفسك</a></li><li><a href="#s14">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>نرجع للسوبر ماركت. المدير بينقل الزباين من الزحمة للفاضي. بس مين بيقوله فين الزحمة؟ <strong>مساعدين صغيرين</strong> واقفين عند الكاشيرات.</p>
+<svg class="draw" viewBox="0 0 360 130" role="img" aria-label="مساعد صغير عند كل كاشير بيقول للمدير فين الزحمة"><rect class="room " x="10" y="8" width="340" height="56" rx="8"/><g class="who boss"><circle cx="318" cy="19" r="7.5"/><path d="M307 52v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M294 43h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><text x="42" y="41" class="s">كاشير 1</text><g class="who "><circle cx="262" cy="25" r="7.5"/><path d="M251 58v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="228" cy="25" r="7.5"/><path d="M217 58v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="194" cy="25" r="7.5"/><path d="M183 58v-11a11 11 0 0 1 22 0v11z"/></g><g class="who helper"><circle cx="110" cy="25" r="7.5"/><path d="M99 58v-11a11 11 0 0 1 22 0v11z"/></g><rect class="room " x="10" y="72" width="340" height="56" rx="8"/><g class="who boss"><circle cx="318" cy="83" r="7.5"/><path d="M307 116v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M294 107h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><text x="42" y="105" class="s">كاشير 2</text><g class="who "><circle cx="262" cy="89" r="7.5"/><path d="M251 122v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="228" cy="89" r="7.5"/><path d="M217 122v-11a11 11 0 0 1 22 0v11z"/></g><g class="who helper"><circle cx="110" cy="89" r="7.5"/><path d="M99 122v-11a11 11 0 0 1 22 0v11z"/></g><text x="160" y="105" class="storage">مساعد</text></svg>
+
+<p><strong>المساعدين مشيوا؟</strong> الكاشيرات شغالة عادي، بس محدش بيوزع الزباين.</p>
+<svg class="draw" viewBox="0 0 360 150" role="img" aria-label="المساعدين مشيوا فكاشير زحمة وكاشير فاضي ومحدش بيوزع"><rect class="room hot" x="10" y="8" width="340" height="56" rx="8"/><g class="who boss"><circle cx="318" cy="19" r="7.5"/><path d="M307 52v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M294 43h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><text x="42" y="41" class="s">كاشير 1</text><g class="who "><circle cx="262" cy="25" r="7.5"/><path d="M251 58v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="228" cy="25" r="7.5"/><path d="M217 58v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="194" cy="25" r="7.5"/><path d="M183 58v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="160" cy="25" r="7.5"/><path d="M149 58v-11a11 11 0 0 1 22 0v11z"/></g><g class="who helper gone"><circle cx="110" cy="25" r="7.5"/><path d="M99 58v-11a11 11 0 0 1 22 0v11z"/></g><g class="no"><circle cx="110" cy="38" r="10"/><path d="M106 34l8 8m0-8l-8 8"/></g><rect class="room " x="10" y="72" width="340" height="56" rx="8"/><g class="who boss"><circle cx="318" cy="83" r="7.5"/><path d="M307 116v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M294 107h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><text x="42" y="105" class="s">كاشير 2</text><g class="who helper gone"><circle cx="110" cy="89" r="7.5"/><path d="M99 122v-11a11 11 0 0 1 22 0v11z"/></g><g class="no"><circle cx="110" cy="102" r="10"/><path d="M106 98l8 8m0-8l-8 8"/></g><text x="200" y="105" class="s">فاضي</text><text x="180" y="144" class="b">شغالين، بس محدش بيوزع</text></svg>
+
+<p><strong>مساعد واحد غاب؟</strong> صاحب المحل يبعت غيره لوحده. إنتي متعمليش حاجة.</p>
+<svg class="draw" viewBox="0 0 360 114" role="img" aria-label="مساعد غاب وصاحب المحل بعت مساعد جديد"><g class="who helper gone"><circle cx="300" cy="43" r="7.5"/><path d="M289 76v-11a11 11 0 0 1 22 0v11z"/></g><g class="no"><circle cx="300" cy="48" r="10"/><path d="M296 44l8 8m0-8l-8 8"/></g><g class="who boss"><circle cx="180" cy="43" r="7.5"/><path d="M169 76v-11a11 11 0 0 1 22 0v11z"/></g><g class="arrow "><path d="M156 54L94.0 54.0"/><path class="tip" d="M88 54L97.9 58.8L97.9 49.2z"/></g><g class="moves" style="--dx:110px;--dy:0px"><g class="who helper"><circle cx="60" cy="43" r="7.5"/><path d="M49 76v-11a11 11 0 0 1 22 0v11z"/></g></g><text x="300" y="102" class="">غاب</text><text x="180" y="102" class="accent">صاحب المحل</text><text x="60" y="102" class="b">مساعد جديد</text></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الكاشير</td>
+<td><strong dir="ltr">Host</strong></td>
+</tr>
+<tr>
+<td>الزبون</td>
+<td><strong dir="ltr">VM</strong> بتاعة الشغل</td>
+</tr>
+<tr>
+<td>المدير اللي بيوزع</td>
+<td><strong dir="ltr">DRS</strong></td>
+</tr>
+<tr>
+<td>المساعد الصغير</td>
+<td><strong dir="ltr">vCLS VM</strong></td>
+</tr>
+<tr>
+<td>صاحب المحل</td>
+<td><strong dir="ltr">vCenter</strong>، بيبعت المساعدين</td>
+</tr>
+</tbody></table></div>
+<p>الاسم الكامل <strong dir="ltr">vSphere Cluster Services</strong>، والاختصار <strong dir="ltr">vCLS</strong>.</p>
+<div class="note key"><b>الدرس كله في جملة</b>
+الـ <b>vCLS</b> هي VMs صغيرة بتنزل لوحدها في كل Cluster، ومن غيرها <b>DRS</b> مش بيشتغل. شوفيها، بس متلمسيهاش.</div>
+
+<h2 id="s2">إنتي شفتيهم قبل كده</h2>
+<p>في الـ demo بتاع فيديو 79، كان في القايمة <code>vCLS (2)</code> و <code>vCLS (3)</code> و <code>vCLS (4)</code>. المهندس معملهمش، دول نزلوا لوحدهم أول ما الـ Cluster بقى فيه Hosts.</p>
+<p>بدأوا مع <strong dir="ltr">vCenter 7.0 Update 1</strong>. والشرط على <strong>الـ vCenter بس</strong>. الـ Hosts نفسها ممكن تكون ESXi 6.5 أو 6.7 أو 7.0 <a class="stamp" href="https://www.youtube.com/watch?v=jhuWgR-TJn0&t=220s" target="_blank" rel="noopener">▶ 3:40</a>.</p>
+<h2 id="s3">إيه المشكلة اللي بيحلوها؟</h2>
+<p>زمان DRS كان جوه الـ vCenter. الـ vCenter وقف؟ مفيش توزيع <a class="stamp" href="https://www.youtube.com/watch?v=jhuWgR-TJn0&t=100s" target="_blank" rel="noopener">▶ 1:40</a>. فالفكرة إن شغل الـ Cluster يبقى معتمد على VMs صغيرة جوه الـ Cluster نفسه.</p>
+<div class="note"><b>تفصيلة مهمة</b>
+المهندس شرحها كأن DRS خلاص بقى يشتغل والـ vCenter واقف. بس الـ slide بتاعته مكتوب فيها <b>In a future release</b>، يعني ده الهدف في إصدار جاي. اللي مؤكد في 7.0: <b>DRS مش بيشتغل</b> من غير الـ vCLS، حتى لو الـ vCenter سليم.</div>
+
+<p>لو فيهم مشكلة، هتلاقي الرسالة دي في الـ Summary بتاع الـ Cluster <a class="stamp" href="https://www.youtube.com/watch?v=jhuWgR-TJn0&t=300s" target="_blank" rel="noopener">▶ 5:00</a>:</p>
+<a class="shot" href="img/80/01-alert.webp" target="_blank"><img src="img/80/01-alert.webp" alt="رسالة حمرا إن DRS متأثر بسبب vCLS" loading="lazy"></a>
+<p>معناها: DRS متأثر، لأن الـ vCLS VMs مش موجودة أو مش شغالة. والـ VMs بتاعة الشغل <strong>بتفضل شغالة عادي</strong>.</p>
+<h2 id="s4">شكل الـ vCLS VM</h2>
+<p>صغيرة جدًا <a class="stamp" href="https://www.youtube.com/watch?v=jhuWgR-TJn0&t=380s" target="_blank" rel="noopener">▶ 6:20</a>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحاجة</th>
+<th>القيمة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CPU</td>
+<td><strong dir="ltr">1</strong></td>
+</tr>
+<tr>
+<td>RAM</td>
+<td><strong dir="ltr">⁦128 MB⁩</strong></td>
+</tr>
+<tr>
+<td>Disk</td>
+<td><strong dir="ltr">⁦2 GB⁩</strong>، نوعه Thin</td>
+</tr>
+<tr>
+<td>Network</td>
+<td><strong>مفيش</strong> كارت شبكة ولا IP</td>
+</tr>
+<tr>
+<td>نظام التشغيل</td>
+<td><strong dir="ltr">Photon OS</strong>، لينكس صغير من VMware</td>
+</tr>
+<tr>
+<td>مكانها</td>
+<td><strong dir="ltr">Shared datastore</strong> لو موجود، ولو مفيش يبقى Local</td>
+</tr>
+</tbody></table></div>
+<h2 id="s5">كام واحدة؟</h2>
+<p>القاعدة سهلة <a class="stamp" href="https://www.youtube.com/watch?v=jhuWgR-TJn0&t=500s" target="_blank" rel="noopener">▶ 8:20</a>: <strong>على قد الـ Hosts، وآخرها 3</strong>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Hosts في الـ Cluster</th>
+<th>عدد الـ vCLS VMs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong dir="ltr">3</strong> برضو</td>
+</tr>
+</tbody></table></div>
+<p>والعدد ده <strong>لكل Cluster</strong>، مش للـ vCenter كله. ومينفعش تزوديه أو تقلليه. جربي:</p>
+<div data-widget="vcls"></div>
+
+<h2 id="s6">مين بيعمل لهم Update؟</h2>
+<p>الـ vCenter، لوحده <a class="stamp" href="https://www.youtube.com/watch?v=jhuWgR-TJn0&t=640s" target="_blank" rel="noopener">▶ 10:40</a>:</p>
+<ol class="flow">
+<li><b>إنتي بتعملي Update للـ vCenter</b><span>ومعاه ممكن يكون فيه نسخة جديدة من الـ vCLS.</span></li>
+<li><b>الـ vCenter ينزل vCLS VM جديدة</b><span>ويشغلها.</span></li>
+<li><b>القديمة تتقفل وتتمسح</b><span>كله في دقيقة أو اتنين.</span></li>
+</ol>
+
+<a class="shot" href="img/80/02-upgrade.webp" target="_blank"><img src="img/80/02-upgrade.webp" alt="خطوات الـ upgrade جوه الـ vCenter" loading="lazy"></a>
+<p>كلمة <strong dir="ltr">EAM</strong> في الصورة هي <strong dir="ltr">ESX Agent Manager</strong>. ده الجزء اللي في الـ vCenter ومسؤول ينزلهم ويتابعهم.</p>
+<p>عشان كده الأرقام ممكن تبدأ من 2 أو تبقى كبيرة. واحدة اتمسحت، وغيرها نزل برقم جديد. مش مشكلة.</p>
+<h2 id="s7">نقلت Host وعليه vCLS</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=jhuWgR-TJn0&t=780s" target="_blank" rel="noopener">▶ 13:00</a> هنا فيه حالتين:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>نقلتي الـ Host لفين؟</th>
+<th>الـ vCLS اللي عليه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Cluster تاني، والـ vCenter بتاعه <strong>Update 1 أو أحدث</strong></td>
+<td>بتتمسح <strong>لوحدها</strong></td>
+</tr>
+<tr>
+<td>vCenter <strong>أقدم من Update 1</strong></td>
+<td>إنتي تعملي لها <strong>Power Off وتمسحيها بإيدك</strong></td>
+</tr>
+</tbody></table></div>
+<p>السبب: الـ vCenter القديم ميعرفش يعني إيه vCLS. هيشوفها VM عادية ويسيبها.</p>
+<a class="shot" href="img/80/03-move.webp" target="_blank"><img src="img/80/03-move.webp" alt="نقل Host بين 2 Clusters" loading="lazy"></a>
+<h2 id="s8">الـ Demo: نشوفهم بعنينا</h2>
+<p>دوسي على أي صورة تكبر.</p>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jhuWgR-TJn0&t=940s" target="_blank" rel="noopener">▶ 15:40</a> من <strong dir="ltr">Hosts and Clusters</strong> مش هتلاقيهم في الشجرة. افتحي <strong dir="ltr">VMs and Templates</strong>، هتلاقي فولدر اسمه <strong dir="ltr">vCLS</strong>:</p>
+<a class="shot" href="img/80/04-folder.webp" target="_blank"><img src="img/80/04-folder.webp" alt="فولدر vCLS وجواه 3 VMs" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jhuWgR-TJn0&t=1040s" target="_blank" rel="noopener">▶ 17:20</a> جرب يعمل <strong dir="ltr">Edit Settings</strong>، طلع تحذير: لو لعبتي فيها، DRS ممكن يقف.</p>
+<a class="shot" href="img/80/05-warning.webp" target="_blank"><img src="img/80/05-warning.webp" alt="تحذير قبل تعديل vCLS VM" loading="lazy"></a>
+</li>
+<li><p>داس Yes، ولقى أغلب الإعدادات <strong>رمادي</strong> ومقفولة. بصي على الـ Memory، مكتوب ⁦128 MB⁩:</p>
+<a class="shot" href="img/80/06-settings.webp" target="_blank"><img src="img/80/06-settings.webp" alt="إعدادات vCLS مقفولة" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jhuWgR-TJn0&t=1140s" target="_blank" rel="noopener">▶ 19:00</a> من <strong dir="ltr">Menu</strong> ثم <strong dir="ltr">Administration</strong> ثم <strong dir="ltr">vCenter Server Extensions</strong> فتح <strong dir="ltr">vSphere ESX Agent Manager</strong>. هنا بتشوفي حالتهم كلهم، وكل واحدة على Host:</p>
+<a class="shot" href="img/80/07-eam.webp" target="_blank"><img src="img/80/07-eam.webp" alt="الـ 3 vCLS VMs جوه ESX Agent Manager" loading="lazy"></a>
+</li>
+</ol>
+<p>المهندس قال إن فيه حاجات بقت متاحة عليهم في الإصدارات الأحدث زي <strong dir="ltr">vSphere 7.0 Update 3</strong>، بس نصيحته واضحة: <strong>متعمليش عليهم أي حاجة</strong> <a class="stamp" href="https://www.youtube.com/watch?v=jhuWgR-TJn0&t=1260s" target="_blank" rel="noopener">▶ 21:00</a>.</p>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s9">جربي بنفسك</h2>
+<p><strong>الموقف:</strong> الـ Cluster عليه الرسالة الحمرا بتاعة DRS. هتتصرفي إزاي؟</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s10">الشروط</h2>
+<p>عشان الـ vCLS VMs تنزل وتشتغل:</p>
+<ul>
+<li><strong dir="ltr">vCenter 7.0 Update 1</strong> أو أحدث.</li>
+<li>الـ Cluster فيه <strong>Host واحد على الأقل</strong> شغال.</li>
+<li>فيه <strong dir="ltr">datastore</strong> عليه مساحة صغيرة. الأحسن Shared.</li>
+</ul>
+<p>مش محتاجة تفعلي حاجة، ولا تحجزي IP.</p>
+<h2 id="s11">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">vCLS</strong></td>
+<td>خدمة VMs صغيرة بتخدم الـ Cluster</td>
+</tr>
+<tr>
+<td><strong dir="ltr">vCLS VM</strong></td>
+<td>واحدة من الـ VMs دي</td>
+</tr>
+<tr>
+<td><strong dir="ltr">ESX Agent Manager</strong></td>
+<td>الجزء اللي بينزلهم ويتابعهم من الـ vCenter</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Photon OS</strong></td>
+<td>لينكس خفيف من VMware</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Thin disk</strong></td>
+<td>بياخد من المساحة على قد اللي جواه بس</td>
+</tr>
+</tbody></table></div>
+<h2 id="s12">خلي بالك</h2>
+<ul>
+<li><strong>لقيتي VMs غريبة اسمها vCLS؟</strong> متمسحيهاش. دي مش زيادة.</li>
+<li><strong>مش لاقياهم؟</strong> إنتي في Hosts and Clusters. روحي VMs and Templates.</li>
+<li><strong>CPU ومساحة؟</strong> صغيرين جدًا، متحسبيهمش في التخطيط.</li>
+<li><strong>DRS متفعل بس مش بينقل؟</strong> شوفي الـ vCLS كمان، مش الـ Datastore بس.</li>
+<li><strong>هتشيلي الـ datastore اللي هما عليه؟</strong> ده مش في الفيديو: فيه وضع اسمه <strong dir="ltr">Retreat Mode</strong> بيشيلهم مؤقتًا. وطول ما هو شغال، DRS واقف.</li>
+</ul>
+<h2 id="s13">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s14">مراجعة ليلة الامتحان</h2>
+<ol>
+<li><strong dir="ltr">vCLS</strong> بدأت من <strong dir="ltr">vCenter 7.0 Update 1</strong>، وبتنزل لوحدها.</li>
+<li>العدد على قد الـ Hosts، والحد الأقصى <strong>3 لكل Cluster</strong>.</li>
+<li>المواصفات: <strong dir="ltr">1 CPU</strong> و <strong dir="ltr">⁦128 MB⁩</strong> و <strong dir="ltr">⁦2 GB⁩</strong>، ومن غير شبكة.</li>
+<li>من غيرها <strong dir="ltr">DRS</strong> مش بيشتغل، والـ VMs بتاعة الشغل مكملة.</li>
+<li>نقل Host لـ vCenter <strong>أقدم</strong>: امسحي الـ vCLS بإيدك.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: Enhanced vMotion Compatibility (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2080%3A%20vSphere%20Cluster%20Services%20(vCLS).%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F80.html%0ATopic%3A%20vSphere%20Cluster%20Services%20(vCLS)%2C%20introduced%20in%20vCenter%207.0%20Update%201.%0ASmall%20agent%20VMs%20deployed%20automatically%20in%20every%20cluster%20by%20vCenter%20(ESX%20Agent%20Manager).%20Requirement%20is%20on%20vCenter%20only%3B%20hosts%20can%20be%20ESXi%206.5%2C%206.7%20or%207.0.%0ACount%20per%20cluster%3A%201%20host%20%3D%201%2C%202%20hosts%20%3D%202%2C%203%20or%20more%20%3D%203%20(maximum).%20Not%20adjustable.%0ASpecs%3A%201%20vCPU%2C%20128%20MB%20RAM%2C%202%20GB%20thin%20disk%2C%20Photon%20OS%2C%20no%20NIC%20or%20IP%3B%20placed%20on%20a%20shared%20datastore%20when%20possible.%0ADRS%20cannot%20function%20without%20healthy%20vCLS%20VMs%3B%20the%20cluster%20Summary%20shows%20a%20red%20alert.%20Workload%20VMs%20keep%20running.%20Running%20DRS%20while%20vCenter%20is%20offline%20is%20described%20on%20the%20instructor's%20slide%20as%20a%20goal%20for%20a%20future%20release.%0AUpdates%20come%20with%20vCenter%3A%20a%20new%20VM%20is%20deployed%2C%20the%20old%20one%20deleted%3B%20numbering%20may%20skip.%0AMoving%20a%20host%3A%20to%20a%20cluster%20on%20vCenter%207.0%20U1%20or%20later%20its%20vCLS%20VMs%20are%20deleted%20automatically%3B%20to%20an%20older%20vCenter%20they%20must%20be%20powered%20off%20and%20deleted%20by%20hand.%0ADemo%3A%20vCLS%20folder%20in%20VMs%20and%20Templates%3B%20Edit%20Settings%20warns%20and%20most%20fields%20are%20locked%3B%20status%20in%20Administration%20%3E%20vCenter%20Server%20Extensions%20%3E%20vSphere%20ESX%20Agent%20Manager.%20Advice%3A%20do%20not%20touch%20them.%0AAnalogy%20used%3A%20a%20supermarket%3A%20small%20helpers%20(vCLS%20VMs)%20at%20the%20tills%20(hosts)%20tell%20the%20manager%20(DRS)%20where%20it%20is%20crowded%3B%20without%20them%20the%20tills%20work%20but%20nobody%20redistributes%20customers%3B%20the%20owner%20(vCenter)%20sends%20a%20replacement%20when%20one%20is%20missing.%0ANext%20lesson%3A%2081.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 80: vSphere Cluster Services (vCLS).
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/80.html
+Topic: vSphere Cluster Services (vCLS), introduced in vCenter 7.0 Update 1.
+Small agent VMs deployed automatically in every cluster by vCenter (ESX Agent Manager). Requirement is on vCenter only; hosts can be ESXi 6.5, 6.7 or 7.0.
+Count per cluster: 1 host = 1, 2 hosts = 2, 3 or more = 3 (maximum). Not adjustable.
+Specs: 1 vCPU, 128 MB RAM, 2 GB thin disk, Photon OS, no NIC or IP; placed on a shared datastore when possible.
+DRS cannot function without healthy vCLS VMs; the cluster Summary shows a red alert. Workload VMs keep running. Running DRS while vCenter is offline is described on the instructor's slide as a goal for a future release.
+Updates come with vCenter: a new VM is deployed, the old one deleted; numbering may skip.
+Moving a host: to a cluster on vCenter 7.0 U1 or later its vCLS VMs are deleted automatically; to an older vCenter they must be powered off and deleted by hand.
+Demo: vCLS folder in VMs and Templates; Edit Settings warns and most fields are locked; status in Administration &gt; vCenter Server Extensions &gt; vSphere ESX Agent Manager. Advice: do not touch them.
+Analogy used: a supermarket: small helpers (vCLS VMs) at the tills (hosts) tell the manager (DRS) where it is crowded; without them the tills work but nobody redistributes customers; the owner (vCenter) sends a replacement when one is missing.
+Next lesson: 81.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"Cluster فيه 10 Hosts. كام vCLS VM؟","options":["1","3","10","30"],"answer":1,"why":"الحد الأقصى 3 لكل Cluster."},{"q":"vCenter فيه 4 Clusters، وكل واحد فيه 5 Hosts. الإجمالي كام vCLS VM؟","options":["3","4","20","12"],"answer":3,"why":"العدد لكل Cluster: يعني 4 في 3."},{"q":"الـ vCLS VMs كلها وقفت. إيه اللي يتأثر؟","options":["DRS","كل الـ VMs تقف","الـ Datastore يتمسح","الـ license"],"answer":0,"why":"التوزيع بيقف، والـ VMs بتاعة الشغل مكملة."},{"q":"إيه أقل إصدار محتاجينه عشان الـ vCLS تظهر؟","options":["كل الـ Hosts على ESXi 7.0 U1","ESXi 6.5 بس","vCenter 7.0 Update 1","vCenter 6.7"],"answer":2,"why":"الشرط على الـ vCenter. الـ Hosts ممكن تكون أقدم."},{"q":"الـ RAM بتاعة الـ vCLS VM؟","options":["⁦2 GB⁩","⁦128 MB⁩","⁦1 GB⁩","⁦16 MB⁩"],"answer":1,"why":"الـ ⁦2 GB⁩ ده الـ disk."},{"q":"إيه عنوان الـ IP بتاع الـ vCLS VM؟","options":["ملهاش IP","بتاخده من DHCP","نفس IP الـ Host","إنتي بتكتبيه"],"answer":0,"why":"ملهاش كارت شبكة أصلًا."},{"q":"تلاقي فولدر vCLS فين؟","options":["Networking","Hosts and Clusters","VMs and Templates","Storage Policies"],"answer":2,"why":"في Hosts and Clusters مش بيظهروا."},{"q":"نقلتي Host عليه vCLS VM لـ vCenter 7.0 من غير Updates. تعملي إيه؟","options":["ولا حاجة، بتتمسح لوحدها","تعملي لها backup","تزودي لها RAM","Power Off وتمسحيها بإيدك"],"answer":3,"why":"الـ vCenter القديم ميعرفش vCLS، فمش هيمسحها."},{"q":"لقيتي vCLS (7) و vCLS (8) و vCLS (9). ده معناه إيه؟","options":["فيه 9 VMs وناقص 6","عادي، القديمة اتمسحت ونزل غيرها","الـ Cluster بايظ","لازم تغيري الاسم"],"answer":1,"why":"الترقيم بيكمل، والمهم إن العدد 3 وشغالين."},{"q":"مين المسؤول عن تشغيل ومتابعة الـ vCLS VMs؟","options":["ESX Agent Manager في الـ vCenter","الـ admin كل يوم","vMotion","Update Manager"],"answer":0,"why":"عشان كده بنسيبها ومنعدلش فيها."}]</script>
+<script type="application/json" id="wizard-data">{"title":"DRS alert | Cairo-Cluster","task":"Check vCLS health","steps":[{"name":"Read the alert","ask":"الرسالة بتقول DRS functionality was impacted. إيه اللي متأثر؟","ok":1,"options":[["All VMs are down","لأ. الـ VMs بتاعة الشغل مكملة عادي."],["Load balancing","مظبوط. التوزيع هو اللي واقف."],["The network","الـ vCLS أصلًا ملهاش كارت شبكة."]]},{"name":"Find the vCLS VMs","ask":"نشوفهم منين؟","ok":2,"options":[["Hosts and Clusters","مش بيظهروا في الشجرة دي."],["Networking","ملهمش شبكة أصلًا."],["VMs and Templates","مظبوط. فولدر اسمه vCLS."]]},{"name":"Look for the cause","ask":"الـ 3 مش شغالين. ندور على إيه الأول؟","ok":0,"options":[["Their datastore and hosts","مظبوط. لو الـ datastore وقع، هما كمان يقعوا."],["Their IP addresses","ملهمش IP."],["Their CPU settings","مقفولة، ومش إنتي اللي بتحدديها."]]},{"name":"After the datastore is back","ask":"الـ datastore رجع. نعمل إيه؟","ok":1,"options":[["Create new vCLS VMs by hand","مش محتاجة. دي مش شغلتك."],["Let vCenter start them","مظبوط. الـ vCenter بيشغلهم أو ينزل غيرهم. وبعدها تتأكدي إن الرسالة راحت."],["Turn vSphere HA off","ده مالوش علاقة بالمشكلة."]]}],"summary":[["Alert","DRS impacted"],["Cause","vCLS VMs down"],["Fix","Restore the datastore"],["vCLS VMs","Managed by vCenter"]],"done":"صلحتي السبب، والـ vCenter رجع المساعدين، و DRS رجع يوزع."}</script>
+<script src="app.js?v=8defe90e"></script>
+</body>
+</html>

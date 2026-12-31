@@ -1,0 +1,12 @@
+[
+ {"q":"Cluster فيه 10 Hosts. كام vCLS VM؟","options":["1","3","10","30"],"answer":1,"why":"الحد الأقصى 3 لكل Cluster."},
+ {"q":"vCenter فيه 4 Clusters، وكل واحد فيه 5 Hosts. الإجمالي كام vCLS VM؟","options":["3","4","20","12"],"answer":3,"why":"العدد لكل Cluster: يعني 4 في 3."},
+ {"q":"الـ vCLS VMs كلها وقفت. إيه اللي يتأثر؟","options":["DRS","كل الـ VMs تقف","الـ Datastore يتمسح","الـ license"],"answer":0,"why":"التوزيع بيقف، والـ VMs بتاعة الشغل مكملة."},
+ {"q":"إيه أقل إصدار محتاجينه عشان الـ vCLS تظهر؟","options":["كل الـ Hosts على ESXi 7.0 U1","ESXi 6.5 بس","vCenter 7.0 Update 1","vCenter 6.7"],"answer":2,"why":"الشرط على الـ vCenter. الـ Hosts ممكن تكون أقدم."},
+ {"q":"الـ RAM بتاعة الـ vCLS VM؟","options":["2 GB","128 MB","1 GB","16 MB"],"answer":1,"why":"الـ 2 GB ده الـ disk."},
+ {"q":"إيه عنوان الـ IP بتاع الـ vCLS VM؟","options":["ملهاش IP","بتاخده من DHCP","نفس IP الـ Host","إنتي بتكتبيه"],"answer":0,"why":"ملهاش كارت شبكة أصلًا."},
+ {"q":"تلاقي فولدر vCLS فين؟","options":["Networking","Hosts and Clusters","VMs and Templates","Storage Policies"],"answer":2,"why":"في Hosts and Clusters مش بيظهروا."},
+ {"q":"نقلتي Host عليه vCLS VM لـ vCenter 7.0 من غير Updates. تعملي إيه؟","options":["ولا حاجة، بتتمسح لوحدها","تعملي لها backup","تزودي لها RAM","Power Off وتمسحيها بإيدك"],"answer":3,"why":"الـ vCenter القديم ميعرفش vCLS، فمش هيمسحها."},
+ {"q":"لقيتي vCLS (7) و vCLS (8) و vCLS (9). ده معناه إيه؟","options":["فيه 9 VMs وناقص 6","عادي، القديمة اتمسحت ونزل غيرها","الـ Cluster بايظ","لازم تغيري الاسم"],"answer":1,"why":"الترقيم بيكمل، والمهم إن العدد 3 وشغالين."},
+ {"q":"مين المسؤول عن تشغيل ومتابعة الـ vCLS VMs؟","options":["ESX Agent Manager في الـ vCenter","الـ admin كل يوم","vMotion","Update Manager"],"answer":0,"why":"عشان كده بنسيبها ومنعدلش فيها."}
+]

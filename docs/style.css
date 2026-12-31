@@ -78,7 +78,7 @@ thead th { background: var(--accent-bg); }
 .draw .say-box { fill: var(--accent-bg); } .draw .icon { fill: var(--soft); } .draw .icon.red { fill: var(--wrong); } .draw .icon.paper { fill: var(--card); stroke: var(--soft); stroke-width: 1.5; }
 .draw .line { fill: none; stroke: var(--soft); stroke-width: 3; } .draw .paper .line { stroke-width: 1.5; }
 .draw .lap { fill: var(--compute-bg); stroke: var(--compute); stroke-width: 2; } .draw .lap path { fill: var(--compute); }
-.draw .bad { fill: var(--wrong); } .draw .lap .dot { fill: var(--compute); stroke: none; } .draw .lap .line { fill: none; stroke: var(--compute); stroke-width: 3; }
+.draw .helper { fill: var(--storage); } .draw .bad { fill: var(--wrong); } .draw .lap .dot { fill: var(--compute); stroke: none; } .draw .lap .line { fill: none; stroke: var(--compute); stroke-width: 3; }
 .draw .seat { fill: var(--card); stroke: var(--soft); stroke-width: 1.5; stroke-dasharray: 3 2; } .draw .taken { fill: var(--compute); stroke: none; } .draw .new { fill: var(--accent); }
 .draw .cable { stroke: var(--right); stroke-width: 5; } .draw .cut { stroke: var(--wrong); }
 .draw .doc { fill: var(--card); stroke: var(--storage); stroke-width: 1.8; } .draw .cloud { fill: var(--storage-bg); stroke: var(--storage); stroke-width: 1.5; }

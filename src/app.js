@@ -446,6 +446,17 @@ function rules(root) {
   });
 }
 
+/* Lesson 80: vCLS VMs = one per host up to three, for each cluster */
+function vcls(root) {
+  picker(root, 'vcls', [
+    ['hosts', 'Hosts في كل Cluster', [['1', '1'], ['2', '2'], ['3', '3'], ['10', '10']]],
+    ['clusters', 'عدد الـ Clusters', [['1', '1'], ['3', '3'], ['10', '10']]],
+  ], ({ hosts, clusters }) => {
+    const each = Math.min(hosts, 3);
+    return [true, `${each} في كل Cluster، يعني الإجمالي ${each * clusters}.${hosts > 3 ? ' الـ Hosts كتير، بس الحد الأقصى 3.' : ''}`];
+  });
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -482,7 +493,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

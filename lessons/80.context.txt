@@ -1,0 +1,10 @@
+Topic: vSphere Cluster Services (vCLS), introduced in vCenter 7.0 Update 1.
+Small agent VMs deployed automatically in every cluster by vCenter (ESX Agent Manager). Requirement is on vCenter only; hosts can be ESXi 6.5, 6.7 or 7.0.
+Count per cluster: 1 host = 1, 2 hosts = 2, 3 or more = 3 (maximum). Not adjustable.
+Specs: 1 vCPU, 128 MB RAM, 2 GB thin disk, Photon OS, no NIC or IP; placed on a shared datastore when possible.
+DRS cannot function without healthy vCLS VMs; the cluster Summary shows a red alert. Workload VMs keep running. Running DRS while vCenter is offline is described on the instructor's slide as a goal for a future release.
+Updates come with vCenter: a new VM is deployed, the old one deleted; numbering may skip.
+Moving a host: to a cluster on vCenter 7.0 U1 or later its vCLS VMs are deleted automatically; to an older vCenter they must be powered off and deleted by hand.
+Demo: vCLS folder in VMs and Templates; Edit Settings warns and most fields are locked; status in Administration > vCenter Server Extensions > vSphere ESX Agent Manager. Advice: do not touch them.
+Analogy used: a supermarket: small helpers (vCLS VMs) at the tills (hosts) tell the manager (DRS) where it is crowded; without them the tills work but nobody redistributes customers; the owner (vCenter) sends a replacement when one is missing.
+Next lesson: 81.
