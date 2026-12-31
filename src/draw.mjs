@@ -15,6 +15,9 @@ const no = (x, y) => `<g class="no"><circle cx="${x}" cy="${y}" r="10"/><path d=
 const yes = (x, y) => `<g class="yes"><circle cx="${x}" cy="${y}" r="10"/><path d="M${x - 5} ${y}l4 4l6-7"/></g>`;
 const say = (x, y, w, s) => `<rect class="say-box" x="${x - w / 2}" y="${y - 16}" width="${w}" height="23" rx="11"/>${t(x, y, s)}`;
 
+const laptop = (x, y, c = '') => `<g class="lap ${c}"><rect x="${x - 36}" y="${y - 50}" width="72" height="46" rx="5"/><path d="M${x - 46} ${y - 2}h92l-5 7h-82z"/></g>`;
+const file = (x, y) => `<g class="doc"><path d="M${x - 11} ${y - 30}h15l7 7v23h-22z"/><path d="M${x - 6} ${y - 17}h12M${x - 6} ${y - 11}h12M${x - 6} ${y - 5}h8"/></g>`;
+const cloud = (x, y) => `<path class="cloud" d="M${x - 30} ${y + 26}a17 17 0 0 1-3-34a26 26 0 0 1 48-10a19 19 0 0 1 21 20a13 13 0 0 1-4 24z"/>`;
 // Slides in from (dx, dy) to where it is drawn, over and over; stands still at the end for people who turned motion off.
 const moves = (dx, dy, shapes) => `<g class="moves" style="--dx:${dx}px;--dy:${dy}px">${shapes}</g>`;
 
@@ -25,19 +28,19 @@ const scenes = {
     arrow(215, 65, 147, 65) + t(181, 52, 'مرة واحدة', 's') +
     room(10, 10, 125, 100, 'Host B') + moves(215, 0, worker(100, 100) + cabinet(40, 100)) +
     t(100, 130, 'المكتب: Host', 'compute') + t(258, 130, 'الدولاب: Datastore', 'storage')],
-  66: [330, 'فوق: أرشيف مشترك ليه باب على المبنيين فالموظفة بتتنقل لوحدها. تحت: دولاب جوه مبنى واحد فلازم يتنقل معاها', () =>
-    t(180, 16, 'أرشيف مشترك: Shared Datastore', 'b storage') +
-    room(250, 26, 100, 112, 'المبنى القديم') + worker(300, 130, 'gone') +
-    room(10, 26, 100, 112, 'المبنى الجديد') +
-    room(135, 62, 90, 76, '', 'store') + cabinet(163, 130) + cabinet(197, 130) +
-    `<path class="door" d="M229 128h17M114 128h17"/>` + t(180, 80, 'باب للاتنين', 's') +
-    arrow(246, 48, 114, 48) + yes(180, 48) + moves(240, 0, person(60, 122)) + desk(60, 130) +
-    `<path class="split" d="M10 158h340"/>` +
-    t(180, 182, 'دولاب جوه أوضتها: Local Datastore', 'b storage') +
-    room(215, 194, 135, 100, 'المبنى القديم') + worker(318, 286) + cabinet(250, 286) +
-    room(10, 194, 100, 100, 'المبنى الجديد') + t(60, 250, 'مش شايف', 's') + t(60, 268, 'الدولاب', 's') +
-    arrow(211, 245, 114, 245, 'bad') + no(163, 245) +
-    t(180, 318, 'عشان تتنقل، لازم الدولاب يروح معاها')],
+  '66a': [172, 'الملف على Google Drive، واللابتوب القديم والجديد الاتنين شايفينه', () =>
+    cloud(180, 44) + file(180, 60) + t(180, 88, 'Google Drive', 'b storage') +
+    laptop(300, 130, 'gone') + laptop(60, 130) + yes(60, 106) +
+    arrow(266, 92, 228, 62, 'store') + arrow(94, 92, 132, 62, 'store') +
+    t(300, 160, 'اللابتوب القديم') + t(60, 160, 'اللابتوب الجديد') + t(180, 130, 'الاتنين شايفينه', 's')],
+  '66b': [114, 'الملف جوه اللابتوب القديم، والجديد مش شايفه', () =>
+    '<g transform="translate(0 -28)">' + laptop(300, 98) + file(300, 86) + laptop(60, 98) + t(60, 80, '؟', 'b') +
+    arrow(100, 72, 256, 72, 'bad') + no(180, 72) +
+    t(300, 128, 'الملف جوه القديم', 'b storage') + t(60, 128, 'الجديد مش شايفه') + '</g>'],
+  '66c': [114, 'الملف بيتنقل من اللابتوب القديم للجديد', () =>
+    '<g transform="translate(0 -28)">' + laptop(300, 98, 'gone') + laptop(60, 98) + arrow(250, 72, 110, 72) +
+    moves(240, 0, file(60, 86)) + t(180, 58, 'الملف بيتنقل كمان', 'compute') +
+    t(300, 128, 'القديم') + t(60, 128, 'الملف بقى هنا', 'b storage') + '</g>'],
   67: [178, 'شركتين، كل واحدة ليها إدارة وكارنيهات لوحدها، والموظفة بتتنقل بينهم ببيانات دخول', () =>
     room(225, 10, 125, 130, 'شركتك') + say(287, 50, 104, 'إدارة: vCenter') + worker(318, 132, 'gone') + `<g class="gone">${cabinet(258, 132)}</g>` +
     room(10, 10, 125, 130, 'الشركة الشقيقة') + say(72, 50, 104, 'إدارة: vCenter') + moves(215, 0, worker(103, 132) + cabinet(43, 132)) +

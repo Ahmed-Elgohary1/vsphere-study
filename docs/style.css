@@ -77,6 +77,8 @@ thead th { background: var(--accent-bg); }
 .draw .no circle { fill: var(--wrong); } .draw .yes circle { fill: var(--right); } .draw .no path, .draw .yes path { fill: none; stroke: var(--card); stroke-width: 2.5; }
 .draw .say-box { fill: var(--accent-bg); } .draw .icon { fill: var(--soft); } .draw .icon.red { fill: var(--wrong); } .draw .icon.paper { fill: var(--card); stroke: var(--soft); stroke-width: 1.5; }
 .draw .line { fill: none; stroke: var(--soft); stroke-width: 3; } .draw .paper .line { stroke-width: 1.5; }
+.draw .lap { fill: var(--compute-bg); stroke: var(--compute); stroke-width: 2; } .draw .lap path { fill: var(--compute); }
+.draw .doc { fill: var(--card); stroke: var(--storage); stroke-width: 1.8; } .draw .cloud { fill: var(--storage-bg); stroke: var(--storage); stroke-width: 1.5; }
 .draw .split { stroke: var(--line); stroke-dasharray: 4 4; } .draw .door { stroke: var(--storage); stroke-width: 4; } .draw .road { stroke: var(--wrong); stroke-width: 4; stroke-dasharray: 8 5; }
 .draw .hop { fill: none; stroke: var(--compute); stroke-width: 2.5; } .draw .key { fill: none; stroke: var(--storage); stroke-width: 2.5; } .draw .moon { fill: var(--soft); }
 @media (prefers-reduced-motion: no-preference) { .draw .moves { animation: moves 5s ease-in-out infinite; } }

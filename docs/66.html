@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=e9362884">
+<link rel="stylesheet" href="style.css?v=62a3cdb6">
 </head>
 <body>
 <header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=HaD7rNvAEGc" target="_blank" rel="noopener">الفيديو على YouTube (13:23)</a></header>
@@ -16,14 +16,46 @@
 <h1>Shared Nothing vSphere vMotion</h1>
 <nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">مين شايف إيه؟</a></li><li><a href="#s3">هينفع ولا لأ؟</a></li><li><a href="#s4">إيه الفرق عن فيديو 65؟</a></li><li><a href="#s5">جدول الأنواع كلها</a></li><li><a href="#s6">الـ Demo خطوة بخطوة</a></li><li><a href="#s7">جربي بنفسك</a></li><li><a href="#s8">الشروط</a></li><li><a href="#s9">كلمات مهمة</a></li><li><a href="#s10">خلي بالك</a></li><li><a href="#s11">اختبري نفسك</a></li><li><a href="#s12">مراجعة ليلة الامتحان</a></li></ol></nav>
 <h2 id="s1">الفكرة في دقيقة</h2>
-<p>فاكرة الموظفة اللي ليها مكتب ودولاب ملفات؟ المرة دي ركزي على <strong>الدولاب محطوط فين</strong>:</p>
-<ul>
-<li><strong>أرشيف مشترك</strong> ليه باب على كل مباني الشركة. ده الـ <strong dir="ltr">Shared Datastore</strong>.</li>
-<li><strong>دولاب جوه أوضتها</strong> في المبنى القديم، ومحدش من المباني التانية يعرف يدخله. ده الـ <strong dir="ltr">Local Datastore</strong>.</li>
-</ul>
-<p>لو ملفاتها في الأرشيف المشترك، تنقل مكتبها لأي مبنى وتكمل شغل. لكن لو ملفاتها في الدولاب المحلي، لازم <strong>الدولاب يتنقل معاها</strong>.</p>
-<p>نقل الـ VM بالـ disk بتاعها، وهي شغالة ومن غير أي تخزين مشترك، اسمه <strong dir="ltr">Shared-nothing vMotion</strong>.</p>
-<svg class="draw" viewBox="0 0 360 330" role="img" aria-label="فوق: أرشيف مشترك ليه باب على المبنيين فالموظفة بتتنقل لوحدها. تحت: دولاب جوه مبنى واحد فلازم يتنقل معاها"><text x="180" y="16" class="b storage">أرشيف مشترك: Shared Datastore</text><rect class="room " x="250" y="26" width="100" height="112" rx="8"/><text x="300" y="43" class="b">المبنى القديم</text><g class="who gone"><circle cx="300" cy="89" r="7.5"/><path d="M289 122v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M276 113h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><rect class="room " x="10" y="26" width="100" height="112" rx="8"/><text x="60" y="43" class="b">المبنى الجديد</text><rect class="room store" x="135" y="62" width="90" height="76" rx="8"/><g class="cab"><rect x="149" y="90" width="28" height="40" rx="3"/><path d="M149 103h28M149 116h28M159 97h8M159 110h8M159 123h8"/></g><g class="cab"><rect x="183" y="90" width="28" height="40" rx="3"/><path d="M183 103h28M183 116h28M193 97h8M193 110h8M193 123h8"/></g><path class="door" d="M229 128h17M114 128h17"/><text x="180" y="80" class="s">باب للاتنين</text><g class="arrow "><path d="M246 48L120.0 48.0"/><path class="tip" d="M114 48L123.9 52.8L123.9 43.2z"/></g><g class="yes"><circle cx="180" cy="48" r="10"/><path d="M175 48l4 4l6-7"/></g><g class="moves" style="--dx:240px;--dy:0px"><g class="who "><circle cx="60" cy="89" r="7.5"/><path d="M49 122v-11a11 11 0 0 1 22 0v11z"/></g></g><path class="desk" d="M36 113h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><path class="split" d="M10 158h340"/><text x="180" y="182" class="b storage">دولاب جوه أوضتها: Local Datastore</text><rect class="room " x="215" y="194" width="135" height="100" rx="8"/><text x="282.5" y="211" class="b">المبنى القديم</text><g class="who "><circle cx="318" cy="245" r="7.5"/><path d="M307 278v-11a11 11 0 0 1 22 0v11z"/></g><path class="desk" d="M294 269h48v5h-4v12h-4v-12h-32v12h-4v-12h-4z"/><g class="cab"><rect x="236" y="246" width="28" height="40" rx="3"/><path d="M236 259h28M236 272h28M246 253h8M246 266h8M246 279h8"/></g><rect class="room " x="10" y="194" width="100" height="100" rx="8"/><text x="60" y="211" class="b">المبنى الجديد</text><text x="60" y="250" class="s">مش شايف</text><text x="60" y="268" class="s">الدولاب</text><g class="arrow bad"><path d="M211 245L120.0 245.0"/><path class="tip" d="M114 245L123.9 249.8L123.9 240.2z"/></g><g class="no"><circle cx="163" cy="245" r="10"/><path d="M159 241l8 8m0-8l-8 8"/></g><text x="180" y="318" class="">عشان تتنقل، لازم الدولاب يروح معاها</text></svg>
+<p>عندك ملف Word شغالة عليه، وعايزة تكملي على <strong>لابتوب جديد</strong>. هتعرفي؟ على حسب الملف <strong>محفوظ فين</strong>.</p>
+<p><strong>الحالة الأولى: الملف على Google Drive.</strong> افتحي اللابتوب الجديد وكملي. الملف متحركش من مكانه.</p>
+<svg class="draw" viewBox="0 0 360 172" role="img" aria-label="الملف على Google Drive، واللابتوب القديم والجديد الاتنين شايفينه"><path class="cloud" d="M150 70a17 17 0 0 1-3-34a26 26 0 0 1 48-10a19 19 0 0 1 21 20a13 13 0 0 1-4 24z"/><g class="doc"><path d="M169 30h15l7 7v23h-22z"/><path d="M174 43h12M174 49h12M174 55h8"/></g><text x="180" y="88" class="b storage">Google Drive</text><g class="lap gone"><rect x="264" y="80" width="72" height="46" rx="5"/><path d="M254 128h92l-5 7h-82z"/></g><g class="lap "><rect x="24" y="80" width="72" height="46" rx="5"/><path d="M14 128h92l-5 7h-82z"/></g><g class="yes"><circle cx="60" cy="106" r="10"/><path d="M55 106l4 4l6-7"/></g><g class="arrow store"><path d="M266 92L232.7 65.7"/><path class="tip" d="M228 62L232.8 71.9L238.7 64.4z"/></g><g class="arrow store"><path d="M94 92L127.3 65.7"/><path class="tip" d="M132 62L121.3 64.4L127.2 71.9z"/></g><text x="300" y="160" class="">اللابتوب القديم</text><text x="60" y="160" class="">اللابتوب الجديد</text><text x="180" y="130" class="s">الاتنين شايفينه</text></svg>
+
+<p><strong>الحالة التانية: الملف على هارد اللابتوب القديم.</strong> اللابتوب الجديد مش شايفه أصلًا.</p>
+<svg class="draw" viewBox="0 0 360 114" role="img" aria-label="الملف جوه اللابتوب القديم، والجديد مش شايفه"><g transform="translate(0 -28)"><g class="lap "><rect x="264" y="48" width="72" height="46" rx="5"/><path d="M254 96h92l-5 7h-82z"/></g><g class="doc"><path d="M289 56h15l7 7v23h-22z"/><path d="M294 69h12M294 75h12M294 81h8"/></g><g class="lap "><rect x="24" y="48" width="72" height="46" rx="5"/><path d="M14 96h92l-5 7h-82z"/></g><text x="60" y="80" class="b">؟</text><g class="arrow bad"><path d="M100 72L250.0 72.0"/><path class="tip" d="M256 72L246.1 67.2L246.1 76.8z"/></g><g class="no"><circle cx="180" cy="72" r="10"/><path d="M176 68l8 8m0-8l-8 8"/></g><text x="300" y="128" class="b storage">الملف جوه القديم</text><text x="60" y="128" class="">الجديد مش شايفه</text></g></svg>
+
+<p><strong>الحل:</strong> انقلي <strong>الملف كمان</strong> للجديد، مش نفسك بس.</p>
+<svg class="draw" viewBox="0 0 360 114" role="img" aria-label="الملف بيتنقل من اللابتوب القديم للجديد"><g transform="translate(0 -28)"><g class="lap gone"><rect x="264" y="48" width="72" height="46" rx="5"/><path d="M254 96h92l-5 7h-82z"/></g><g class="lap "><rect x="24" y="48" width="72" height="46" rx="5"/><path d="M14 96h92l-5 7h-82z"/></g><g class="arrow "><path d="M250 72L116.0 72.0"/><path class="tip" d="M110 72L119.9 76.8L119.9 67.2z"/></g><g class="moves" style="--dx:240px;--dy:0px"><g class="doc"><path d="M49 56h15l7 7v23h-22z"/><path d="M54 69h12M54 75h12M54 81h8"/></g></g><text x="180" y="58" class="compute">الملف بيتنقل كمان</text><text x="300" y="128" class="">القديم</text><text x="60" y="128" class="b storage">الملف بقى هنا</text></g></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>اللابتوب</td>
+<td><strong dir="ltr">Host</strong></td>
+</tr>
+<tr>
+<td>الشغل اللي فاتحاه</td>
+<td><strong dir="ltr">VM</strong> شغالة</td>
+</tr>
+<tr>
+<td>الملف</td>
+<td>الـ <strong dir="ltr">disk</strong> بتاع الـ VM</td>
+</tr>
+<tr>
+<td>Google Drive، كله شايفه</td>
+<td><strong dir="ltr">Shared Datastore</strong></td>
+</tr>
+<tr>
+<td>هارد اللابتوب، هو بس اللي شايفه</td>
+<td><strong dir="ltr">Local Datastore</strong></td>
+</tr>
+</tbody></table></div>
+<p>الحل اللي في الصورة التالتة، والـ VM <strong>شغالة</strong> ومن غير تخزين مشترك، اسمه <strong dir="ltr">Shared-nothing vMotion</strong>.</p>
 <div class="note key"><b>الدرس كله في جملة</b>
 الـ VM على Local Datastore؟ يبقى متقدريش تغيري الـ Host لوحده. لازم تغيري الـ Host والـ Datastore مع بعض.</div>
 
@@ -274,14 +306,14 @@
 <footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="67.html">الدرس الجاي: Advanced Cross vCenter vMotion (XVM)</a></footer>
 </main>
 <div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
-<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2066%3A%20Shared%20Nothing%20vSphere%20vMotion.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F66.html%0ATopic%3A%20Shared-nothing%20vMotion%20(vMotion%20without%20shared%20storage)%3A%20moving%20a%20powered-on%20VM%20whose%20disk%20is%20on%20a%20local%20datastore.%0ADemo%3A%20VM%20CentOS%20on%20host%20192.168.100.111%2C%20disk%20on%20local%20datastore%20vESXi111-50G.%20%22Change%20compute%20resource%20only%22%20does%20not%20list%20host%20112%2C%20because%20112%20cannot%20see%20that%20datastore.%20%22Change%20both%20compute%20resource%20and%20storage%22%20works%3B%20destination%20is%20host%20112%20and%20SAN-DS20.%20One%20ping%20reply%20is%20lost%20at%20switchover.%0AKey%20points%3A%20same%20wizard%20option%20as%20lesson%2065%2C%20the%20difference%20is%20where%20the%20disk%20is%3B%20destination%20may%20be%20local%20or%20shared%3B%20only%20normal%20vMotion%20needs%20shared%20storage%3B%20CPU%20must%20be%20compatible%20for%20vMotion%2C%20shared-nothing%20and%20suspended%20VMs%2C%20not%20for%20cold%20migration%2C%20and%20it%20does%20not%20matter%20for%20Storage%20vMotion%3B%20Intel%20to%20AMD%20is%20not%20possible%20live%3B%20EVC%20helps%20across%20generations%20of%20one%20vendor.%0AAnalogy%20used%3A%20a%20local%20datastore%20is%20a%20filing%20cabinet%20inside%20the%20employee's%20old%20building%3B%20a%20shared%20datastore%20is%20an%20archive%20with%20a%20door%20to%20every%20building.%0ANext%20lesson%3A%2067%2C%20Advanced%20Cross%20vCenter%20vMotion.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 66: Shared Nothing vSphere vMotion.
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2066%3A%20Shared%20Nothing%20vSphere%20vMotion.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F66.html%0ATopic%3A%20Shared-nothing%20vMotion%20(vMotion%20without%20shared%20storage)%3A%20moving%20a%20powered-on%20VM%20whose%20disk%20is%20on%20a%20local%20datastore.%0ADemo%3A%20VM%20CentOS%20on%20host%20192.168.100.111%2C%20disk%20on%20local%20datastore%20vESXi111-50G.%20%22Change%20compute%20resource%20only%22%20does%20not%20list%20host%20112%2C%20because%20112%20cannot%20see%20that%20datastore.%20%22Change%20both%20compute%20resource%20and%20storage%22%20works%3B%20destination%20is%20host%20112%20and%20SAN-DS20.%20One%20ping%20reply%20is%20lost%20at%20switchover.%0AKey%20points%3A%20same%20wizard%20option%20as%20lesson%2065%2C%20the%20difference%20is%20where%20the%20disk%20is%3B%20destination%20may%20be%20local%20or%20shared%3B%20only%20normal%20vMotion%20needs%20shared%20storage%3B%20CPU%20must%20be%20compatible%20for%20vMotion%2C%20shared-nothing%20and%20suspended%20VMs%2C%20not%20for%20cold%20migration%2C%20and%20it%20does%20not%20matter%20for%20Storage%20vMotion%3B%20Intel%20to%20AMD%20is%20not%20possible%20live%3B%20EVC%20helps%20across%20generations%20of%20one%20vendor.%0AAnalogy%20used%3A%20a%20Word%20file%20on%20Google%20Drive%20(shared%20datastore)%20opens%20from%20any%20laptop%20(host)%3B%20a%20file%20on%20the%20old%20laptop's%20own%20disk%20(local%20datastore)%20must%20be%20moved%20to%20the%20new%20laptop%20too.%0ANext%20lesson%3A%2067%2C%20Advanced%20Cross%20vCenter%20vMotion.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 66: Shared Nothing vSphere vMotion.
 Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
 
 Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/66.html
 Topic: Shared-nothing vMotion (vMotion without shared storage): moving a powered-on VM whose disk is on a local datastore.
 Demo: VM CentOS on host 192.168.100.111, disk on local datastore vESXi111-50G. &quot;Change compute resource only&quot; does not list host 112, because 112 cannot see that datastore. &quot;Change both compute resource and storage&quot; works; destination is host 112 and SAN-DS20. One ping reply is lost at switchover.
 Key points: same wizard option as lesson 65, the difference is where the disk is; destination may be local or shared; only normal vMotion needs shared storage; CPU must be compatible for vMotion, shared-nothing and suspended VMs, not for cold migration, and it does not matter for Storage vMotion; Intel to AMD is not possible live; EVC helps across generations of one vendor.
-Analogy used: a local datastore is a filing cabinet inside the employee's old building; a shared datastore is an archive with a door to every building.
+Analogy used: a Word file on Google Drive (shared datastore) opens from any laptop (host); a file on the old laptop's own disk (local datastore) must be moved to the new laptop too.
 Next lesson: 67, Advanced Cross vCenter vMotion.
 
 سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
