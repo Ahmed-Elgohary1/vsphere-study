@@ -1,5 +1,6 @@
 // Turns lessons/NN.md + lessons/NN.quiz.json into static pages in docs/ (served by GitHub Pages).
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { marked } from 'marked';
 import { drawing } from './src/draw.mjs';
 
@@ -15,6 +16,9 @@ const nameOf = (v) => v.title ?? `محاضرة ${v.n}`;
 const ltr = (s) => s.replace(/(?<![\w.])\d+(?:\.\d+)? ?(?:[KMGT]B|[MG]Hz|[MG]bps|ms)\b|\(?\d[\d() −]* ÷ \d+(?: = \d+%?)?/g, '\u2066$&\u2069');
 const ltrText = (html) => html.replace(/<code>[\s\S]*?<\/code>|<[^>]*>|[^<]+/g, (part) => (part[0] === '<' ? part : ltr(part)));
 
+// The address changes whenever the file does, so a phone never pairs a new page with an old cached stylesheet or script.
+const fresh = (f) => `${f}?v=${createHash('sha256').update(read(`src/${f}`)).digest('hex').slice(0, 8)}`;
+
 mkdirSync(here('docs/'), { recursive: true });
 
 const page = (title, body, scripts = '') => `<!doctype html>
@@ -26,7 +30,7 @@ const page = (title, body, scripts = '') => `<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="${fresh('style.css')}">
 </head>
 <body>
 ${body}
@@ -84,7 +88,7 @@ ${html}
   const wizardFile = `lessons/${v.n}.wizard.json`;
   const json = (id, value) => `<script type="application/json" id="${id}">${ltr(JSON.stringify(value)).replace(/</g, '\\u003c')}</script>\n`;
   writeFileSync(here(`docs/${v.n}.html`), page(`${v.n} - ${nameOf(v)}`, body,
-    json('quiz-data', quiz) + (existsSync(here(wizardFile)) ? json('wizard-data', JSON.parse(read(wizardFile))) : '') + '<script src="app.js"></script>'));
+    json('quiz-data', quiz) + (existsSync(here(wizardFile)) ? json('wizard-data', JSON.parse(read(wizardFile))) : '') + `<script src="${fresh('app.js')}"></script>`));
 }
 
 const list = course.map((g) => `<section class="group"><h2>${esc(g.title)}</h2><ul>${g.videos.map((v) => {
@@ -98,7 +102,7 @@ writeFileSync(here('docs/index.html'), page('مذاكرة VMware vSphere 7', `<m
 <p class="lead">شرح مبسط لكورس المهندس إبراهيم الدسوقي، من فيديو 65 لحد 127. كل درس فيه شرح ورسومات وتجربة عملية وأسئلة.</p>
 <p id="progress" class="muted"></p>
 ${list}
-</main>`, '<script src="app.js"></script>'));
+</main>`, `<script src="${fresh('app.js')}"></script>`));
 
 for (const f of ['style.css', 'app.js']) copyFileSync(here(`src/${f}`), here(`docs/${f}`));
 cpSync(here('lessons/img/'), here('docs/img/'), { recursive: true });

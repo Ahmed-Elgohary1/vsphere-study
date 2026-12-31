@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
@@ -68,4 +69,14 @@ test('sizes keep their order inside Arabic text', () => {
 
 test('site assets exist', () => {
   for (const f of ['style.css', 'app.js', '.nojekyll']) assert.ok(existsSync(new URL(`docs/${f}`, root)), f);
+});
+
+test('every page asks for the current stylesheet and script, not a cached old one', () => {
+  for (const page of ['index', ...lessons]) {
+    const html = read(`docs/${page}.html`);
+    for (const f of ['style.css', 'app.js']) {
+      const hash = createHash('sha256').update(read(`docs/${f}`)).digest('hex').slice(0, 8);
+      assert.ok(html.includes(`"${f}?v=${hash}"`), `${page}: ${f}`);
+    }
+  }
 });
