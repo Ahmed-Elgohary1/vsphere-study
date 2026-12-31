@@ -45,30 +45,11 @@ function sim(root) {
 
 /* Practice version of the vSphere Migrate wizard */
 function wizard(root) {
-  const steps = [
-    { name: 'Select a migration type', ask: 'عايزين نغير الـ Host والـ Datastore مع بعض.', ok: 2, options: [
-      ['Change compute resource only', 'ده هيغير الـ Host بس، والـ disk هيفضل على SAN-DS15.'],
-      ['Change storage only', 'ده هيغير الـ Datastore بس، والـ VM هتفضل على Host 111.'],
-      ['Change both compute resource and storage', 'مظبوط. كده هيظهرلك خطوة للـ Host وخطوة للـ Datastore.'],
-      ['Cross vCenter Server export', 'ده لنقل الـ VM لـ vCenter تاني، وإحنا جوه نفس الـ vCenter.']] },
-    { name: 'Select a compute resource', ask: 'هننقل لأنهي Host؟', ok: 1, options: [
-      ['192.168.100.111', 'ده الـ Host اللي الـ VM عليه دلوقتي.'],
-      ['192.168.100.112', 'مظبوط. Compatibility checks succeeded.'],
-      ['192.168.100.113', 'Host موجود فعلًا، بس المطلوب 112.']] },
-    { name: 'Select storage', ask: 'دي الـ Datastores اللي Host 112 شايفها. هنختار أنهي؟', ok: 2, options: [
-      ['datastore1 (20.34 GB free)', 'هتنفع من ناحية المساحة، بس المطلوب SAN-DS20.'],
-      ['SAN-DS15 (10.22 GB free)', 'دي الـ Datastore الحالية، يعني الـ disk مش هيتنقل.'],
-      ['SAN-DS20 (18.2 GB free)', 'مظبوط، وفيها مساحة كافية.']] },
-    { name: 'Select networks', ask: 'الـ VM على VM Network، والشبكة دي موجودة عند Host 112.', ok: 0, options: [
-      ['VM Network', 'مظبوط. نفس الشبكة، فالـ VM هتفضل متوصلة عادي.']] },
-    { name: 'Select vMotion priority', ask: 'هنمشي على الاختيار اللي VMware بتنصح بيه.', ok: 0, options: [
-      ['Schedule vMotion with high priority (recommended)', 'مظبوط. النقل ممكن يخلص أسرع.'],
-      ['Schedule normal vMotion', 'بيشتغل، بس النقل ممكن ياخد وقت أطول. المطلوب الـ recommended.']] },
-  ];
+  const { title, steps, summary: rows, done: doneText } = JSON.parse(document.getElementById('wizard-data').textContent);
   let at = 0;
   const side = el('ol', { class: 'wsteps' });
   const pane = el('div', { class: 'wpane' });
-  root.append(el('div', { class: 'wizard', dir: 'ltr' }, el('div', { class: 'wtitle' }, 'Migrate | CentOS'), side, pane));
+  root.append(el('div', { class: 'wizard', dir: 'ltr' }, el('div', { class: 'wtitle' }, title), side, pane));
   const names = [...steps.map((s) => s.name), 'Ready to complete'];
 
   function draw(focus) {
@@ -89,8 +70,6 @@ function wizard(root) {
     if (focus) heading.focus({ preventScroll: true });
   }
   function summary(focus) {
-    const rows = [['Migration Type', 'Change compute resource and storage'], ['Virtual Machine', 'CentOS'], ['Host', '192.168.100.112'],
-      ['vMotion Priority', 'High'], ['Storage', 'SAN-DS20'], ['Disk Format', 'Same format as source'], ['Networks', 'No network reassignments']];
     const table = el('table', {}, el('tbody', {}, ...rows.map(([k, v]) => el('tr', {}, el('th', { scope: 'row' }, k), el('td', {}, v)))));
     const heading = el('p', { class: 'wname', tabindex: '-1' }, 'Ready to complete');
     const out = el('div', { 'aria-live': 'polite' });
@@ -107,7 +86,7 @@ function wizard(root) {
         if (p < 100) return;
         clearInterval(t);
         label.textContent = 'Relocate virtual machine: Completed';
-        out.append(el('p', { class: 'say right', dir: 'rtl' }, 'برافو! CentOS بقت على Host 112 و SAN-DS20، وفضلت شغالة طول النقل.'),
+        out.append(el('p', { class: 'say right', dir: 'rtl' }, doneText),
           el('button', { type: 'button', class: 'btn ghost', onclick() { at = 0; draw(true); } }, 'من الأول'));
       }, 120);
     } }, 'FINISH');
@@ -115,6 +94,34 @@ function wizard(root) {
     if (focus) heading.focus({ preventScroll: true });
   }
   draw(false);
+}
+
+/* Lesson 66: which migrations are possible for a given power state and disk location */
+function can(root) {
+  const groups = {
+    power: ['حالة الـ VM', [['on', 'شغالة'], ['off', 'مقفولة']]],
+    disk: ['الـ disk فين؟', [['local', 'Local على Host 111'], ['shared', 'Shared (SAN)']]],
+    move: ['هتغيري إيه؟', [['host', 'الـ Host بس'], ['ds', 'الـ Datastore بس'], ['both', 'الاتنين']]],
+  };
+  const pick = { power: 'on', disk: 'local', move: 'host' };
+  const say = el('p', { class: 'say', 'aria-live': 'polite' });
+  const answer = () => {
+    const { power, disk, move } = pick;
+    if (move === 'host' && disk === 'local') return [false, 'مش هينفع. Host 112 مش هيعرف يوصل للـ disk، حتى لو الـ VM مقفولة. غيري الاتنين.'];
+    if (power === 'off') return [true, 'هينفع، واسمه Cold Migration. الـ VM مقفولة، فاختلاف الـ CPU مش بيمنع النقل.'];
+    if (move === 'host') return [true, 'هينفع، واسمه vMotion. الـ disk ثابت والاتنين Hosts شايفينه.'];
+    if (move === 'ds') return [true, 'هينفع، واسمه Storage vMotion. الـ Host مش بيتغير، بس لازم يكون شايف الـ Datastore الجديدة.'];
+    return disk === 'local'
+      ? [true, 'هينفع، وده الـ Shared-nothing vMotion بتاع درس النهارده.']
+      : [true, 'هينفع. نقل الاتنين مع بعض زي فيديو 65.'];
+  };
+  const show = () => { const [ok, text] = answer(); say.className = 'say ' + (ok ? 'right' : 'wrong'); say.textContent = text; };
+  for (const [key, [title, options]] of Object.entries(groups)) {
+    root.append(el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map(([value, text]) =>
+      el('label', {}, el('input', { type: 'radio', name: key, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text)))));
+  }
+  root.append(say);
+  show();
 }
 
 /* Scored quiz; options are shuffled on every attempt */
@@ -129,7 +136,7 @@ function quiz(root) {
     const cards = data.map((item, n) => {
       const why = el('p', { class: 'say', 'aria-live': 'polite' });
       const btns = shuffle(item.options.map((text, i) => ({ text, ok: i === item.answer }))).map((o) => {
-        const b = el('button', { type: 'button', dir: 'auto', onclick() {
+        const b = el('button', { type: 'button', dir: /[\u0600-\u06FF]/.test(o.text) ? 'rtl' : 'ltr', onclick() {
           btns.forEach((x) => { x.b.disabled = true; if (x.ok) x.b.classList.add('right'); });
           if (o.ok) right++; else b.classList.add('wrong');
           answered++;
@@ -153,7 +160,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, quiz };
+const widgets = { sim, wizard, can, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

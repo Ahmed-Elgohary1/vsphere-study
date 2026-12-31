@@ -1,0 +1,62 @@
+[
+  {
+    "q": "VM شغالة والـ disk بتاعها على local datastore في Host 111. اخترتي Change compute resource only. هيحصل إيه؟",
+    "options": ["Host 112 هيظهر عادي", "Host 112 مش هيظهر في القايمة", "الـ disk هيتنقل لوحده لـ Host 112", "الـ VM هتتقفل"],
+    "answer": 1,
+    "why": "Host 112 مش شايف الـ local datastore، فـ vCenter مش بيعرضه كاختيار."
+  },
+  {
+    "q": "إيه اللي بيخلينا نسمي النقل Shared-nothing vMotion؟",
+    "options": ["اختيار خاص بالاسم ده في الـ wizard", "إن الـ VM مقفولة", "نقل VM شغالة هي والـ disk من غير تخزين مشترك بين الاتنين Hosts", "إن مفيش شبكة بين الاتنين Hosts"],
+    "answer": 2,
+    "why": "الاسم بيوصف الحالة. الاختيار في الـ wizard هو Change both compute resource and storage."
+  },
+  {
+    "q": "أنهي نوع محتاج Shared Storage؟",
+    "options": ["vMotion", "Storage vMotion", "Cold migration", "Shared-nothing vMotion"],
+    "answer": 0,
+    "why": "في vMotion العادي الـ disk مش بيتحرك، فلازم الاتنين Hosts يكونوا شايفينه."
+  },
+  {
+    "q": "ليه Storage vMotion مش فارق معاها توافق الـ CPU؟",
+    "options": ["لأنها بتقفل الـ VM", "لأن الـ disk صغير", "لأن EVC بيشتغل لوحده", "لأن الـ VM بتفضل على نفس الـ Host"],
+    "answer": 3,
+    "why": "الـ disk بس هو اللي بيتنقل، والـ VM مكملة على نفس الـ CPU."
+  },
+  {
+    "q": "عايزة تنقلي VM من سيرفر Intel لسيرفر AMD. الطريقة المناسبة:",
+    "options": ["vMotion", "Cold migration", "Shared-nothing vMotion", "نقلها وهي Suspended"],
+    "answer": 1,
+    "why": "بين Intel و AMD مش هينفع والـ VM شغالة أو Suspended. في Cold الـ VM مقفولة وبتبدأ من جديد على الـ CPU التاني."
+  },
+  {
+    "q": "الـ disk على local datastore في Host A. ينفع أنقل الـ VM وهي شغالة لـ local datastore في Host B؟",
+    "options": ["أيوه، لو غيرت الـ Host والـ Datastore مع بعض", "لأ، لازم المكان الجديد Shared", "لأ، لازم أقفلها الأول", "أيوه، بـ Storage vMotion بس"],
+    "answer": 0,
+    "why": "المكان الجديد ينفع يكون Local أو Shared. المهم إن Host B يكون شايفه."
+  },
+  {
+    "q": "وصلتي لخطوة Select storage ولقيتي رسالة Select a valid destination storage. ده معناه:",
+    "options": ["الـ Host الجديد عطلان", "الـ CPU مش متوافق", "لسه مخترتيش Datastore للمكان الجديد", "الـ disk تالف"],
+    "answer": 2,
+    "why": "المكان القديم مش موجود عند الـ Host الجديد، فمفيش اختيار جاهز. حددي Datastore والرسالة هتختفي."
+  },
+  {
+    "q": "وقت النقل وقع رد ping واحد وبعده الردود كملت. أدق وصف:",
+    "options": ["النقل فشل", "الـ VM عملت restart", "الـ IP اتغير", "لحظة التحويل، والخدمة كملت عادي"],
+    "answer": 3,
+    "why": "ده اللي حصل في الفيديو. التوقف لحظي، والـ VM معملتش restart."
+  },
+  {
+    "q": "VM حالتها Suspended وعايزة تنقليها لـ Host تاني. لازم إيه؟",
+    "options": ["CPU متوافق في الـ Host الجديد", "Shared Storage إجباري", "تشغليها الأول", "مفيش أي شرط للـ CPU"],
+    "answer": 0,
+    "why": "الـ Suspended هتكمل من نفس النقطة، فلازم الـ CPU الجديد يقدر يكمل."
+  },
+  {
+    "q": "Host 111 فيه أعطال وعايزة تفضيه. عليه 3 VMs على SAN و VM واحدة على local datastore، وكلهم شغالين. أسرع خطة سليمة:",
+    "options": ["vMotion للأربعة", "تقفلي الأربعة وتعملي Cold", "vMotion للتلاتة، و Change both للرابعة", "Storage vMotion للأربعة"],
+    "answer": 2,
+    "why": "اللي على SAN كفاية تغيري الـ Host، من غير نسخ disk. اللي على local لازم الـ disk يتنقل معاها."
+  }
+]

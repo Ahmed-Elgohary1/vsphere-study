@@ -1,0 +1,5 @@
+Topic: Shared-nothing vMotion (vMotion without shared storage): moving a powered-on VM whose disk is on a local datastore.
+Demo: VM CentOS on host 192.168.100.111, disk on local datastore vESXi111-50G. "Change compute resource only" does not list host 112, because 112 cannot see that datastore. "Change both compute resource and storage" works; destination is host 112 and SAN-DS20. One ping reply is lost at switchover.
+Key points: same wizard option as lesson 65, the difference is where the disk is; destination may be local or shared; only normal vMotion needs shared storage; CPU must be compatible for vMotion, shared-nothing and suspended VMs, not for cold migration, and it does not matter for Storage vMotion; Intel to AMD is not possible live; EVC helps across generations of one vendor.
+Analogy used: a local datastore is a filing cabinet inside the employee's old building; a shared datastore is an archive with a door to every building.
+Next lesson: 67, Advanced Cross vCenter vMotion.

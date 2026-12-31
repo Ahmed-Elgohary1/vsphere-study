@@ -24,6 +24,12 @@ for (const n of lessons) {
     }
   });
 
+  test(`lesson ${n}: practice wizard is well formed`, { skip: !existsSync(new URL(`lessons/${n}.wizard.json`, root)) }, () => {
+    const w = JSON.parse(read(`lessons/${n}.wizard.json`));
+    assert.ok(w.title && w.done && w.summary.length);
+    for (const s of w.steps) assert.ok(s.ask && s.options[s.ok] && s.options.every((o) => o.length === 2), s.name);
+  });
+
   test(`lesson ${n}: timestamps fall inside the video`, () => {
     const [m, s] = videos.find((v) => v.n === n).duration.split(':').map(Number);
     for (const [, a, b] of read(`lessons/${n}.md`).matchAll(/\[\[(\d+):(\d\d)\]\]/g)) assert.ok(+a * 60 + +b < m * 60 + s, `${a}:${b}`);
@@ -31,7 +37,7 @@ for (const n of lessons) {
 
   test(`lesson ${n}: page is built and linked`, () => {
     const html = read(`docs/${n}.html`);
-    assert.ok(!html.includes('[['), 'unprocessed timestamp');
+    assert.ok(!/\[\[\d+:/.test(html), 'unprocessed timestamp');
     for (const [, id] of html.matchAll(/href="#(s\d+)"/g)) assert.ok(html.includes(`id="${id}"`));
     for (const [, alt, src] of read(`lessons/${n}.md`).matchAll(/!\[(.*?)\]\((.+?)\)/g)) {
       assert.ok(alt, `missing description: ${src}`);

@@ -71,9 +71,10 @@ ${html}
 </main>
 <div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
 <a class="btn" id="ask" href="https://claude.ai/new?q=${encodeURIComponent(prompt)}" data-prompt="${esc(prompt)}" target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>`;
-  const data = JSON.stringify(quiz).replace(/</g, '\\u003c');
+  const wizardFile = `lessons/${v.n}.wizard.json`;
+  const json = (id, value) => `<script type="application/json" id="${id}">${JSON.stringify(value).replace(/</g, '\\u003c')}</script>\n`;
   writeFileSync(here(`docs/${v.n}.html`), page(`${v.n} - ${nameOf(v)}`, body,
-    `<script type="application/json" id="quiz-data">${data}</script>\n<script src="app.js"></script>`));
+    json('quiz-data', quiz) + (existsSync(here(wizardFile)) ? json('wizard-data', JSON.parse(read(wizardFile))) : '') + '<script src="app.js"></script>'));
 }
 
 const list = course.map((g) => `<section class="group"><h2>${esc(g.title)}</h2><ul>${g.videos.map((v) => {

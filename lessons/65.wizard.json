@@ -1,0 +1,123 @@
+{
+ "title": "Migrate | CentOS",
+ "steps": [
+  {
+   "name": "Select a migration type",
+   "ask": "عايزين نغير الـ Host والـ Datastore مع بعض.",
+   "ok": 2,
+   "options": [
+    [
+     "Change compute resource only",
+     "ده هيغير الـ Host بس، والـ disk هيفضل على SAN-DS15."
+    ],
+    [
+     "Change storage only",
+     "ده هيغير الـ Datastore بس، والـ VM هتفضل على Host 111."
+    ],
+    [
+     "Change both compute resource and storage",
+     "مظبوط. كده هيظهرلك خطوة للـ Host وخطوة للـ Datastore."
+    ],
+    [
+     "Cross vCenter Server export",
+     "ده لنقل الـ VM لـ vCenter تاني، وإحنا جوه نفس الـ vCenter."
+    ]
+   ]
+  },
+  {
+   "name": "Select a compute resource",
+   "ask": "هننقل لأنهي Host؟",
+   "ok": 1,
+   "options": [
+    [
+     "192.168.100.111",
+     "ده الـ Host اللي الـ VM عليه دلوقتي."
+    ],
+    [
+     "192.168.100.112",
+     "مظبوط. Compatibility checks succeeded."
+    ],
+    [
+     "192.168.100.113",
+     "Host موجود فعلًا، بس المطلوب 112."
+    ]
+   ]
+  },
+  {
+   "name": "Select storage",
+   "ask": "دي الـ Datastores اللي Host 112 شايفها. هنختار أنهي؟",
+   "ok": 2,
+   "options": [
+    [
+     "datastore1 (20.34 GB free)",
+     "هتنفع من ناحية المساحة، بس المطلوب SAN-DS20."
+    ],
+    [
+     "SAN-DS15 (10.22 GB free)",
+     "دي الـ Datastore الحالية، يعني الـ disk مش هيتنقل."
+    ],
+    [
+     "SAN-DS20 (18.2 GB free)",
+     "مظبوط، وفيها مساحة كافية."
+    ]
+   ]
+  },
+  {
+   "name": "Select networks",
+   "ask": "الـ VM على VM Network، والشبكة دي موجودة عند Host 112.",
+   "ok": 0,
+   "options": [
+    [
+     "VM Network",
+     "مظبوط. نفس الشبكة، فالـ VM هتفضل متوصلة عادي."
+    ]
+   ]
+  },
+  {
+   "name": "Select vMotion priority",
+   "ask": "هنمشي على الاختيار اللي VMware بتنصح بيه.",
+   "ok": 0,
+   "options": [
+    [
+     "Schedule vMotion with high priority (recommended)",
+     "مظبوط. النقل ممكن يخلص أسرع."
+    ],
+    [
+     "Schedule normal vMotion",
+     "بيشتغل، بس النقل ممكن ياخد وقت أطول. المطلوب الـ recommended."
+    ]
+   ]
+  }
+ ],
+ "summary": [
+  [
+   "Migration Type",
+   "Change compute resource and storage"
+  ],
+  [
+   "Virtual Machine",
+   "CentOS"
+  ],
+  [
+   "Host",
+   "192.168.100.112"
+  ],
+  [
+   "vMotion Priority",
+   "High"
+  ],
+  [
+   "Storage",
+   "SAN-DS20"
+  ],
+  [
+   "Disk Format",
+   "Same format as source"
+  ],
+  [
+   "Networks",
+   "No network reassignments"
+  ]
+ ],
+ "done": "برافو! CentOS بقت على Host 112 و SAN-DS20، وفضلت شغالة طول النقل."
+}
