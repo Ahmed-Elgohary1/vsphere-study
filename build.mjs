@@ -1,5 +1,5 @@
 // Turns lessons/NN.md + lessons/NN.quiz.json into static pages in docs/ (served by GitHub Pages).
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync } from 'node:fs';
 import { marked } from 'marked';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -44,6 +44,7 @@ for (const v of videos.filter((v) => hasLesson(v.n))) {
     return `<h2 id="s${toc.length}">${t}</h2>`;
   });
   html = html.replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>');
+  html = html.replace(/<p>(<img src="([^"]+)"[^>]*)><\/p>/g, '<a class="shot" href="$2" target="_blank">$1 loading="lazy"></a>');
   const next = videos.find((x) => x.n === v.n + 1);
   const nextHtml = next
     ? hasLesson(next.n)
@@ -77,5 +78,6 @@ ${list}
 </main>`, '<script src="app.js"></script>'));
 
 for (const f of ['style.css', 'app.js']) copyFileSync(here(`src/${f}`), here(`docs/${f}`));
+cpSync(here('lessons/img/'), here('docs/img/'), { recursive: true });
 writeFileSync(here('docs/.nojekyll'), '');
 console.log(`Built ${videos.filter((v) => hasLesson(v.n)).length} lesson(s), ${videos.length} videos listed.`);

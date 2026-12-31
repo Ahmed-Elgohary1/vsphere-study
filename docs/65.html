@@ -95,7 +95,8 @@
 <li>عدد النقلات اللي شغالة في نفس الوقت. كل ما زادت، كل واحدة بتبطأ.</li>
 </ul>
 <h2 id="s5">الـ Demo خطوة بخطوة</h2>
-<p>ده الوضع في الفيديو قبل وبعد:</p>
+<p>الصور دي من الفيديو نفسه، والمربع البمبي على الحاجة اللي تبصي عليها. دوسي على أي صورة تكبر.</p>
+<p>ده الوضع قبل وبعد:</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -126,17 +127,42 @@
 </tr>
 </tbody></table></div>
 <ol>
-<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=90s" target="_blank" rel="noopener">▶ 1:30</a> بيفتح تبويب <strong>Datastores</strong> بتاع الـ VM ويتأكد إنها على <code>SAN-DS15</code>.</li>
-<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=120s" target="_blank" rel="noopener">▶ 2:00</a> بيبص على الـ Host <code>112</code> ويشوف الـ Datastores اللي هو شايفها: <code>datastore1</code> و <code>SAN-DS15</code> و <code>SAN-DS20</code>.</li>
-<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=135s" target="_blank" rel="noopener">▶ 2:15</a> بيفتح <strong>Migrate</strong> ويختار <strong>Change both compute resource and storage</strong>.</li>
-<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=165s" target="_blank" rel="noopener">▶ 2:45</a> <strong>Select a compute resource:</strong> بيختار <code>192.168.100.112</code>، وتحت تظهر <em>Compatibility checks succeeded</em>.</li>
-<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=195s" target="_blank" rel="noopener">▶ 3:15</a> <strong>Select storage:</strong> القايمة فيها الـ Datastores اللي الـ Host <strong>اللي اخترناه</strong> شايفها. بيختار <code>SAN-DS20</code> ويسيب الـ disk format على <em>Same format as source</em>.</li>
-<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=240s" target="_blank" rel="noopener">▶ 4:00</a> <strong>Select networks:</strong> بيسيبها على <code>VM Network</code>.</li>
-<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=300s" target="_blank" rel="noopener">▶ 5:00</a> <strong>Select vMotion priority:</strong> بيسيبها على <em>High priority (recommended)</em>.</li>
-<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=315s" target="_blank" rel="noopener">▶ 5:15</a> <strong>Ready to complete:</strong> بيراجع الملخص ويدوس <strong>Finish</strong>.</li>
-<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=405s" target="_blank" rel="noopener">▶ 6:45</a> بيبص على <code>ping -t</code> اللي شغال على الـ VM، والردود لسه بتيجي.</li>
-<li><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=540s" target="_blank" rel="noopener">▶ 9:00</a> الـ Task بقت <em>Completed</em>، والـ VM ظهرت تحت <code>112</code> وعلى <code>SAN-DS20</code>.</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=90s" target="_blank" rel="noopener">▶ 1:30</a> بيفتح تبويب <strong>Datastores</strong> بتاع الـ VM ويتأكد إنها على <code>SAN-DS15</code>.</p>
+<a class="shot" href="img/65/01-before.webp" target="_blank"><img src="img/65/01-before.webp" alt="الـ VM اسمها CentOS تحت Host 111، والـ Datastore بتاعتها SAN-DS15" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=120s" target="_blank" rel="noopener">▶ 2:00</a> بيبص على الـ Host <code>112</code> ويشوف الـ Datastores اللي هو شايفها: <code>datastore1</code> و <code>SAN-DS15</code> و <code>SAN-DS20</code>.</p>
+<a class="shot" href="img/65/02-host-datastores.webp" target="_blank"><img src="img/65/02-host-datastores.webp" alt="Host 112 شايف تلات Datastores" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=135s" target="_blank" rel="noopener">▶ 2:15</a> بيفتح <strong>Migrate</strong> ويختار <strong>Change both compute resource and storage</strong>.</p>
+<a class="shot" href="img/65/03-type.webp" target="_blank"><img src="img/65/03-type.webp" alt="الاختيار التالت متعلم عليه في شاشة Select a migration type" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=165s" target="_blank" rel="noopener">▶ 2:45</a> <strong>Select a compute resource:</strong> بيختار <code>192.168.100.112</code>، وتحت تظهر <em>Compatibility checks succeeded</em>.</p>
+<a class="shot" href="img/65/04-host.webp" target="_blank"><img src="img/65/04-host.webp" alt="Host 112 متحدد، والـ Compatibility check ناجح" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=195s" target="_blank" rel="noopener">▶ 3:15</a> <strong>Select storage:</strong> القايمة فيها الـ Datastores اللي الـ Host <strong>اللي اخترناه</strong> شايفها. بيختار <code>SAN-DS20</code> ويسيب الـ disk format على <em>Same format as source</em>.</p>
+<a class="shot" href="img/65/05-storage.webp" target="_blank"><img src="img/65/05-storage.webp" alt="SAN-DS20 متحددة في شاشة Select storage" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=240s" target="_blank" rel="noopener">▶ 4:00</a> <strong>Select networks:</strong> بيسيبها على <code>VM Network</code>.</p>
+<a class="shot" href="img/65/06-network.webp" target="_blank"><img src="img/65/06-network.webp" alt="الشبكة الجديدة هي نفس الشبكة القديمة VM Network" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=300s" target="_blank" rel="noopener">▶ 5:00</a> <strong>Select vMotion priority:</strong> بيسيبها على <em>High priority (recommended)</em>.</p>
+<a class="shot" href="img/65/07-priority.webp" target="_blank"><img src="img/65/07-priority.webp" alt="اختيار High priority متحدد" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=315s" target="_blank" rel="noopener">▶ 5:15</a> <strong>Ready to complete:</strong> بيراجع الملخص ويدوس <strong>Finish</strong>. بصي على الـ Host والـ Storage: الاتنين هيتغيروا.</p>
+<a class="shot" href="img/65/08-summary.webp" target="_blank"><img src="img/65/08-summary.webp" alt="الملخص فيه Host 112 و Storage SAN-DS20" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=405s" target="_blank" rel="noopener">▶ 6:45</a> النقل شغال، والنسبة بتزيد تحت في <strong>Recent Tasks</strong>.</p>
+<a class="shot" href="img/65/09-progress.webp" target="_blank"><img src="img/65/09-progress.webp" alt="الـ Task اسمها Relocate virtual machine ووصلت 46 في المية" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=420s" target="_blank" rel="noopener">▶ 7:00</a> وفي نفس الوقت <code>ping -t</code> شغال على الـ VM. كل سطر <em>Reply</em> معناه إنها لسه بترد.</p>
+<a class="shot" href="img/65/10-ping.webp" target="_blank"><img src="img/65/10-ping.webp" alt="ردود ping بتيجي من الـ VM ورا بعض" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=q58NrrPyu7s&t=540s" target="_blank" rel="noopener">▶ 9:00</a> الـ Task بقت <em>Completed</em>، والـ VM ظهرت تحت <code>112</code> وعلى <code>SAN-DS20</code>. قارنيها بأول صورة.</p>
+<a class="shot" href="img/65/11-after.webp" target="_blank"><img src="img/65/11-after.webp" alt="CentOS بقت تحت Host 112 وعلى SAN-DS20، والـ Task مكتوب عليها Completed" loading="lazy"></a>
+</li>
 </ol>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
 <div class="note"><b>ليه الـ Host قبل الـ Datastore؟</b>
 عشان كل Host بيشوف Datastores معينة. لما تختاري الـ Host الأول، vCenter يعرف يعرض عليكي الأماكن اللي تنفع. زي ما بتختاري الشقة قبل ما تختاري الدولاب هيتحط في أنهي أوضة.</div>
 

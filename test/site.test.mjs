@@ -33,6 +33,11 @@ for (const n of lessons) {
     const html = read(`docs/${n}.html`);
     assert.ok(!html.includes('[['), 'unprocessed timestamp');
     for (const [, id] of html.matchAll(/href="#(s\d+)"/g)) assert.ok(html.includes(`id="${id}"`));
+    for (const [, alt, src] of read(`lessons/${n}.md`).matchAll(/!\[(.*?)\]\((.+?)\)/g)) {
+      assert.ok(alt, `missing description: ${src}`);
+      assert.ok(existsSync(new URL(`docs/${src}`, root)), src);
+      assert.ok(html.includes(`class="shot" href="${src}"`), src);
+    }
     assert.ok(read('docs/index.html').includes(`href="${n}.html"`));
   });
 }

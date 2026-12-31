@@ -55,6 +55,9 @@ thead th { background: var(--accent-bg); }
 .say.right { background: var(--right-bg); color: var(--right); }
 .say.wrong { background: var(--wrong-bg); color: var(--wrong); }
 
+.shot { display: block; margin: .6rem 0 1.4rem; }
+.shot img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+
 /* Migration animation */
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .6rem; }
 .choices button { font: inherit; line-height: 1.6; padding: .5rem; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); cursor: pointer; }
@@ -124,6 +127,7 @@ fieldset button.wrong { border-color: var(--wrong); background: var(--wrong-bg);
   table { font-size: .82rem; }
   th, td { padding: .45rem .4rem; }
   td code { padding: 0; border: 0; background: none; font-size: .8em; }
+  .shot { margin-inline: -2.4rem 0; }
   .wizard { grid-template-columns: 1fr; }
   .wsteps { padding-block: .7rem; border-bottom: 1px solid var(--line); }
   .wsteps li:not(.now) { display: none; }
