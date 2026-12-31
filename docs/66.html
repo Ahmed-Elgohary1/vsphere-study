@@ -18,11 +18,11 @@
 <h2 id="s1">الفكرة في دقيقة</h2>
 <p>فاكرة الموظفة اللي ليها مكتب ودولاب ملفات؟ المرة دي ركزي على <strong>الدولاب محطوط فين</strong>:</p>
 <ul>
-<li><strong>أرشيف مشترك</strong> ليه باب على كل مباني الشركة. ده الـ <strong>Shared Datastore</strong>.</li>
-<li><strong>دولاب جوه أوضتها</strong> في المبنى القديم، ومحدش من المباني التانية يعرف يدخله. ده الـ <strong>Local Datastore</strong>.</li>
+<li><strong>أرشيف مشترك</strong> ليه باب على كل مباني الشركة. ده الـ <strong dir="ltr">Shared Datastore</strong>.</li>
+<li><strong>دولاب جوه أوضتها</strong> في المبنى القديم، ومحدش من المباني التانية يعرف يدخله. ده الـ <strong dir="ltr">Local Datastore</strong>.</li>
 </ul>
 <p>لو ملفاتها في الأرشيف المشترك، تنقل مكتبها لأي مبنى وتكمل شغل. لكن لو ملفاتها في الدولاب المحلي، لازم <strong>الدولاب يتنقل معاها</strong>.</p>
-<p>نقل الـ VM بالـ disk بتاعها، وهي شغالة ومن غير أي تخزين مشترك، اسمه <strong>Shared-nothing vMotion</strong>.</p>
+<p>نقل الـ VM بالـ disk بتاعها، وهي شغالة ومن غير أي تخزين مشترك، اسمه <strong dir="ltr">Shared-nothing vMotion</strong>.</p>
 <div class="note key"><b>الدرس كله في جملة</b>
 الـ VM على Local Datastore؟ يبقى متقدريش تغيري الـ Host لوحده. لازم تغيري الـ Host والـ Datastore مع بعض.</div>
 
@@ -42,7 +42,7 @@
 <div data-widget="can"></div>
 
 <h2 id="s4">إيه الفرق عن فيديو 65؟</h2>
-<p>المهندس سأل نفس السؤال، لأن الاختيار في الـ wizard هو هو: <strong>Change both compute resource and storage</strong>. <a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=60s" target="_blank" rel="noopener">▶ 1:00</a></p>
+<p>المهندس سأل نفس السؤال، لأن الاختيار في الـ wizard هو هو: <strong dir="ltr">Change both compute resource and storage</strong>. <a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=60s" target="_blank" rel="noopener">▶ 1:00</a></p>
 <p>الفرق مش في الزرار، الفرق في <strong>مكان الـ disk</strong>:</p>
 <div class="scroll"><table>
 <thead>
@@ -117,7 +117,7 @@
 <td>مش فارق</td>
 </tr>
 <tr>
-<td><strong>Shared-nothing vMotion</strong></td>
+<td><strong dir="ltr">Shared-nothing vMotion</strong></td>
 <td>شغالة</td>
 <td><strong>الاتنين</strong></td>
 <td><strong>لأ</strong></td>
@@ -136,7 +136,7 @@
 <li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=255s" target="_blank" rel="noopener">▶ 4:15</a> الـ VM تحت Host <code>111</code>، والـ disk على <code>vESXi111-50G</code>.</p>
 <a class="shot" href="img/66/01-local.webp" target="_blank"><img src="img/66/01-local.webp" alt="CentOS على الـ local datastore اللي اسمها vESXi111-50G" loading="lazy"></a>
 </li>
-<li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=270s" target="_blank" rel="noopener">▶ 4:30</a> بيختار <em>Change compute resource only</em>، فالقايمة بتطلع <strong>فيها Host 111 لوحده</strong>. الـ <code>112</code> مش ظاهر أصلًا.</p>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=270s" target="_blank" rel="noopener">▶ 4:30</a> بيختار <em dir="ltr">Change compute resource only</em>، فالقايمة بتطلع <strong>فيها Host 111 لوحده</strong>. الـ <code>112</code> مش ظاهر أصلًا.</p>
 <a class="shot" href="img/66/02-host-hidden.webp" target="_blank"><img src="img/66/02-host-hidden.webp" alt="قايمة الـ Hosts فيها 192.168.100.111 بس" loading="lazy"></a>
 </li>
 <li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=330s" target="_blank" rel="noopener">▶ 5:30</a> السبب: دي الـ Datastores بتاعة <code>112</code>، ومفيش فيها <code>vESXi111-50G</code>.</p>
@@ -148,7 +148,7 @@
 </ol>
 <h3>الحل: الاتنين مع بعض</h3>
 <ol start="5">
-<li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=465s" target="_blank" rel="noopener">▶ 7:45</a> بيختار <strong>Change both compute resource and storage</strong>.</p>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=465s" target="_blank" rel="noopener">▶ 7:45</a> بيختار <strong dir="ltr">Change both compute resource and storage</strong>.</p>
 <a class="shot" href="img/66/05-type.webp" target="_blank"><img src="img/66/05-type.webp" alt="الاختيار التالت متحدد" loading="lazy"></a>
 </li>
 <li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=480s" target="_blank" rel="noopener">▶ 8:00</a> دلوقتي <code>112</code> ظهر، والـ Compatibility check نجح.</p>
@@ -160,10 +160,10 @@
 <li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=510s" target="_blank" rel="noopener">▶ 8:30</a> بيختار <code>SAN-DS20</code>. كان ممكن يختار <code>datastore1</code> كمان، لأن المكان الجديد ينفع يكون Local أو Shared.</p>
 <a class="shot" href="img/66/08-storage.webp" target="_blank"><img src="img/66/08-storage.webp" alt="SAN-DS20 متحددة والفحص ناجح" loading="lazy"></a>
 </li>
-<li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=525s" target="_blank" rel="noopener">▶ 8:45</a> من نفس الشاشة تقدري تغيري الـ disk format، وهو سابها <em>Same format as source</em>.</p>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=525s" target="_blank" rel="noopener">▶ 8:45</a> من نفس الشاشة تقدري تغيري الـ disk format، وهو سابها <em dir="ltr">Same format as source</em>.</p>
 <a class="shot" href="img/66/09-format.webp" target="_blank"><img src="img/66/09-format.webp" alt="قايمة الـ disk format مفتوحة" loading="lazy"></a>
 </li>
-<li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=540s" target="_blank" rel="noopener">▶ 9:00</a> الشبكة <code>VM Network</code>، والـ priority زي ما هي، وبعدين <strong>Finish</strong>.</p>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=540s" target="_blank" rel="noopener">▶ 9:00</a> الشبكة <code>VM Network</code>، والـ priority زي ما هي، وبعدين <strong dir="ltr">Finish</strong>.</p>
 </li>
 <li><p><a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=690s" target="_blank" rel="noopener">▶ 11:30</a> الـ ping شغال طول النقل، ووقع منه <strong>رد واحد بس</strong> لحظة التحويل.</p>
 <a class="shot" href="img/66/10-ping.webp" target="_blank"><img src="img/66/10-ping.webp" alt="سطر Request timed out واحد وسط ردود ناجحة" loading="lazy"></a>
@@ -183,7 +183,7 @@
 
 <h2 id="s8">الشروط</h2>
 <ul>
-<li><strong>vMotion network</strong> بين الاتنين Hosts. مهمة هنا أكتر، لأن الـ disk كمان بيعدي على الشبكة.</li>
+<li><strong dir="ltr">vMotion network</strong> بين الاتنين Hosts. مهمة هنا أكتر، لأن الـ disk كمان بيعدي على الشبكة.</li>
 <li><strong>CPU متوافق.</strong> <a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=620s" target="_blank" rel="noopener">▶ 10:20</a></li>
 <li>الـ Host الجديد شايف الـ Datastore الجديدة، وفيها مساحة.</li>
 <li>الشبكة بتاعة الـ VM موجودة عند الـ Host الجديد.</li>
@@ -210,7 +210,7 @@
 <tr>
 <td>Intel قديم</td>
 <td>Intel أحدث</td>
-<td>محتاجة <strong>EVC</strong> عشان تضمنيها (فيديو 81)</td>
+<td>محتاجة <strong dir="ltr">EVC</strong> عشان تضمنيها (فيديو 81)</td>
 </tr>
 </tbody></table></div>
 <p>مثال المهندس كان سيرفر Dell PowerEdge موديل 730 وموديل 740: نفس الشركة، بس جيلين مختلفين. <a class="stamp" href="https://www.youtube.com/watch?v=HaD7rNvAEGc&t=660s" target="_blank" rel="noopener">▶ 11:00</a></p>
@@ -225,27 +225,27 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><strong>Shared-nothing vMotion</strong></td>
+<td><strong dir="ltr">Shared-nothing vMotion</strong></td>
 <td>نقل VM شغالة بين Hosts مفيش بينهم تخزين مشترك</td>
 </tr>
 <tr>
-<td><strong>vMotion without shared storage</strong></td>
+<td><strong dir="ltr">vMotion without shared storage</strong></td>
 <td>الاسم اللي هتلاقيه لنفس الفكرة في documentation بتاعة VMware</td>
 </tr>
 <tr>
-<td><strong>Local datastore</strong></td>
+<td><strong dir="ltr">Local datastore</strong></td>
 <td>تخزين Host واحد بس شايفه</td>
 </tr>
 <tr>
-<td><strong>Suspended VM</strong></td>
+<td><strong dir="ltr">Suspended VM</strong></td>
 <td>VM حالتها متجمدة ومحفوظة، وهتكمل من نفس النقطة</td>
 </tr>
 <tr>
-<td><strong>CPU compatibility</strong></td>
+<td><strong dir="ltr">CPU compatibility</strong></td>
 <td>الـ CPU الجديد يقدر يكمل شغل الـ VM من غير ما تتقفل</td>
 </tr>
 <tr>
-<td><strong>EVC</strong></td>
+<td><strong dir="ltr">EVC</strong></td>
 <td>بيخلي أجيال مختلفة من نفس شركة الـ CPU تبان متوافقة</td>
 </tr>
 </tbody></table></div>
@@ -263,14 +263,14 @@
 
 <h2 id="s12">مراجعة ليلة الامتحان</h2>
 <ol>
-<li>Disk على <strong>Local</strong> = الـ Host لوحده <strong>مش هينفع</strong>، لازم الاتنين.</li>
-<li>نفس اختيار <strong>Change both</strong> بتاع فيديو 65، والفرق في مكان الـ disk.</li>
-<li>الوحيد اللي محتاج <strong>Shared Storage</strong> هو <strong>vMotion</strong> العادي.</li>
+<li>Disk على <strong dir="ltr">Local</strong> = الـ Host لوحده <strong>مش هينفع</strong>، لازم الاتنين.</li>
+<li>نفس اختيار <strong dir="ltr">Change both</strong> بتاع فيديو 65، والفرق في مكان الـ disk.</li>
+<li>الوحيد اللي محتاج <strong dir="ltr">Shared Storage</strong> هو <strong dir="ltr">vMotion</strong> العادي.</li>
 <li>CPU متوافق: لازم في vMotion و Shared-nothing و Suspended. مش لازم في Cold، ومش فارق في Storage vMotion.</li>
 <li>زمان كان لازم تقفلي الـ VM، ودلوقتي بيتم وهي شغالة.</li>
 </ol>
 
-<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: محاضرة 67 (لسه بيتجهز)</p></footer>
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><a class="btn" href="67.html">الدرس الجاي: Advanced Cross vCenter vMotion (XVM)</a></footer>
 </main>
 <div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
 <a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2066%3A%20Shared%20Nothing%20vSphere%20vMotion.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F66.html%0ATopic%3A%20Shared-nothing%20vMotion%20(vMotion%20without%20shared%20storage)%3A%20moving%20a%20powered-on%20VM%20whose%20disk%20is%20on%20a%20local%20datastore.%0ADemo%3A%20VM%20CentOS%20on%20host%20192.168.100.111%2C%20disk%20on%20local%20datastore%20vESXi111-50G.%20%22Change%20compute%20resource%20only%22%20does%20not%20list%20host%20112%2C%20because%20112%20cannot%20see%20that%20datastore.%20%22Change%20both%20compute%20resource%20and%20storage%22%20works%3B%20destination%20is%20host%20112%20and%20SAN-DS20.%20One%20ping%20reply%20is%20lost%20at%20switchover.%0AKey%20points%3A%20same%20wizard%20option%20as%20lesson%2065%2C%20the%20difference%20is%20where%20the%20disk%20is%3B%20destination%20may%20be%20local%20or%20shared%3B%20only%20normal%20vMotion%20needs%20shared%20storage%3B%20CPU%20must%20be%20compatible%20for%20vMotion%2C%20shared-nothing%20and%20suspended%20VMs%2C%20not%20for%20cold%20migration%2C%20and%20it%20does%20not%20matter%20for%20Storage%20vMotion%3B%20Intel%20to%20AMD%20is%20not%20possible%20live%3B%20EVC%20helps%20across%20generations%20of%20one%20vendor.%0AAnalogy%20used%3A%20a%20local%20datastore%20is%20a%20filing%20cabinet%20inside%20the%20employee's%20old%20building%3B%20a%20shared%20datastore%20is%20an%20archive%20with%20a%20door%20to%20every%20building.%0ANext%20lesson%3A%2067%2C%20Advanced%20Cross%20vCenter%20vMotion.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 66: Shared Nothing vSphere vMotion.

@@ -52,6 +52,8 @@ for (const v of videos.filter((v) => hasLesson(v.n))) {
     toc.push(t);
     return `<h2 id="s${toc.length}">${t}</h2>`;
   });
+  // English-only emphasis reads left to right even when it starts with a digit ("7.0 Update 1c").
+  html = html.replace(/<(strong|em)>([^<\u0600-\u06FF]+)<\/\1>/g, '<$1 dir="ltr">$2</$1>');
   html = html.replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>');
   html = html.replace(/<p>(<img src="([^"]+)"[^>]*)><\/p>/g, '<a class="shot" href="$2" target="_blank">$1 loading="lazy"></a>');
   const next = videos.find((x) => x.n === v.n + 1);

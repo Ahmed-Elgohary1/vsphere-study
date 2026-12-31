@@ -152,7 +152,7 @@ fieldset button.wrong { border-color: var(--wrong); background: var(--wrong-bg);
   table { font-size: .82rem; }
   th, td { padding: .45rem .3rem; }
   td code { padding: 0; border: 0; background: none; font-size: .8em; }
-  .shot { margin-inline: -2.4rem 0; }
+  li .shot { margin-inline: -2.4rem 0; }
   .wizard { grid-template-columns: 1fr; }
   .wsteps { padding-block: .7rem; border-bottom: 1px solid var(--line); }
   .wsteps li:not(.now) { display: none; }

@@ -1,0 +1,157 @@
+{
+ "title": "Migrate | app01a",
+ "steps": [
+  {
+   "name": "Select a migration type",
+   "ask": "app01a على vcsa-01a، وعايزينها تروح vcsa-01b اللي في SSO domain تاني.",
+   "ok": 3,
+   "options": [
+    [
+     "Change compute resource only",
+     "ده جوه نفس الـ vCenter."
+    ],
+    [
+     "Change storage only",
+     "ده بيغير مكان الـ disk بس."
+    ],
+    [
+     "Change both compute resource and storage",
+     "ده بيغير الاتنين، بس مش هيوصلك لـ vCenter تاني بره الـ SSO domain."
+    ],
+    [
+     "Cross vCenter Server export",
+     "مظبوط. ده اللي بيبعت الـ VM لـ vCenter تاني."
+    ]
+   ]
+  },
+  {
+   "name": "Select a target vCenter Server",
+   "ask": "هنكتب بيانات أنهي vCenter؟",
+   "ok": 1,
+   "options": [
+    [
+     "vcsa-01a.corp.local",
+     "ده المصدر، إنتي واقفة عليه."
+    ],
+    [
+     "vcsa-01b.corp.local",
+     "مظبوط. Successfully connected to vcsa-01b.corp.local."
+    ]
+   ]
+  },
+  {
+   "name": "Select a compute resource",
+   "ask": "الـ Hosts اللي ظاهرة بتاعة الـ vCenter التاني. اختاري واحد.",
+   "ok": 0,
+   "options": [
+    [
+     "esx-01b.corp.local",
+     "مظبوط. Compatibility checks succeeded."
+    ],
+    [
+     "esx-02b.corp.local",
+     "ينفع فعلًا، بس في الـ demo اخترنا esx-01b."
+    ]
+   ]
+  },
+  {
+   "name": "Select storage",
+   "ask": "مفيش غير Datastore واحدة عند esx-01b.",
+   "ok": 0,
+   "options": [
+    [
+     "RegionB01-iSCSI01-COMP01 (54.44 GB free)",
+     "مظبوط، والمساحة كافية."
+    ]
+   ]
+  },
+  {
+   "name": "Select folder",
+   "ask": "خطوة جديدة علينا: الـ VM هتتحط في أنهي فولدر عند الـ vCenter الجديد؟",
+   "ok": 0,
+   "options": [
+    [
+     "Discovered virtual machine",
+     "مظبوط. الفولدر للتنظيم بس، ومش بيأثر على شغل الـ VM."
+    ],
+    [
+     "vCLS",
+     "ده فولدر خاص بـ VMs النظام بتاعة الـ Cluster، سيبيه في حاله."
+    ]
+   ]
+  },
+  {
+   "name": "Select networks",
+   "ask": "الـ VM كانت على VM-RegionA01-vDS-COMP. إيه اللي يقابلها هناك؟",
+   "ok": 2,
+   "options": [
+    [
+     "ESXi-RegionB01-vDS-COMP",
+     "دي شبكة إدارة الـ Hosts، والـ VM هتفقد الاتصال."
+    ],
+    [
+     "Storage-RegionB01-vDS-COMP",
+     "دي شبكة التخزين."
+    ],
+    [
+     "VM-RegionB01-vDS-COMP",
+     "مظبوط. دي شبكة الـ VMs هناك."
+    ],
+    [
+     "vMotion-RegionB01-vDS-COMP",
+     "دي بينقل عليها الـ vMotion، مش للـ VMs."
+    ]
+   ]
+  },
+  {
+   "name": "Select vMotion priority",
+   "ask": "هنمشي على الاختيار اللي VMware بتنصح بيه.",
+   "ok": 0,
+   "options": [
+    [
+     "Schedule vMotion with high priority (recommended)",
+     "مظبوط."
+    ],
+    [
+     "Schedule normal vMotion",
+     "بيشتغل، بس المطلوب الـ recommended."
+    ]
+   ]
+  }
+ ],
+ "summary": [
+  [
+   "Migration Type",
+   "Change compute resource and storage"
+  ],
+  [
+   "Virtual Machine",
+   "app01a"
+  ],
+  [
+   "Cluster",
+   "RegionB01-COMP01"
+  ],
+  [
+   "Host",
+   "esx-01b.corp.local"
+  ],
+  [
+   "vMotion Priority",
+   "High"
+  ],
+  [
+   "Storage",
+   "RegionB01-iSCSI01-COMP01"
+  ],
+  [
+   "Disk Format",
+   "Same format as source"
+  ],
+  [
+   "Networks",
+   "VM-RegionA01-vDS-COMP will be reassigned to VM-RegionB01-vDS-COMP"
+  ]
+ ],
+ "done": "برافو! app01a بقت عند vcsa-01b، ومقفلتش طول النقل."
+}

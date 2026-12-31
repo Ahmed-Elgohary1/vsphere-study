@@ -1,0 +1,62 @@
+[
+  {
+    "q": "أول إصدار ظهر فيه Advanced Cross vCenter vMotion في vSphere Client:",
+    "options": ["vSphere 6.5", "vSphere 7.0", "vSphere 7.0 Update 1c", "vSphere 7.0 Update 3"],
+    "answer": 2,
+    "why": "المهندس أكد على Update 1c بالذات، والإصدارات اللي قبله مفيهاش الاختيار الرابع."
+  },
+  {
+    "q": "اتنين vCenter، كل واحد في SSO domain مختلف ومش مربوطين ببعض. عايزة تنقلي VM شغالة بينهم. تختاري:",
+    "options": ["Cross vCenter Server export", "Change compute resource only", "Change both compute resource and storage", "مستحيل، لازم نفس الـ SSO domain"],
+    "answer": 0,
+    "why": "ده بالظبط اللي الميزة دي اتعملت عشانه. مش محتاجة نفس الـ SSO domain."
+  },
+  {
+    "q": "إنتي داخلة على vCenter A، والـ VM على vCenter B، وعايزاها عندك. تعملي إيه؟",
+    "options": ["كليك يمين على الـ VM ثم Migrate", "كليك يمين على الـ Datastore ثم Migrate", "كليك يمين على الـ Host ثم Clone", "كليك يمين على الـ Cluster ثم Import VMs"],
+    "answer": 3,
+    "why": "الـ VM مش عندك، فبتسحبيها بـ Import من على الـ Cluster اللي هتروح له."
+  },
+  {
+    "q": "في شاشة Import VMs، الـ vCenter اللي بتكتبي بياناته هو:",
+    "options": ["المكان الجديد (target)", "المكان القديم (source)", "أي vCenter في نفس الـ SSO domain", "الـ vCenter اللي إنتي داخلة عليه"],
+    "answer": 1,
+    "why": "إنتي واقفة على المكان الجديد، فبتقوليله هياخد الـ VM منين."
+  },
+  {
+    "q": "هل Enhanced Linked Mode شرط لـ Advanced Cross vCenter vMotion؟",
+    "options": ["أيوه، دايمًا", "أيوه، لو الـ VM شغالة", "لأ، مش شرط", "شرط للـ Import بس"],
+    "answer": 2,
+    "why": "اللاب كان عامله للتسهيل. النقل محتاج شبكة وبيانات دخول."
+  },
+  {
+    "q": "النقل كتب Completed والـ VM شغالة، بس الـ ping وقف ومرجعش. أول حاجة تراجعيها:",
+    "options": ["الشبكة (port group) اللي اخترتيها للـ VM", "مساحة الـ Datastore", "الـ vMotion priority", "الفولدر اللي اتحطت فيه"],
+    "answer": 0,
+    "why": "الـ VM شغالة بس محدش واصل لها، فأول شك في الشبكة. وده غالبًا اللي حصل في الفيديو."
+  },
+  {
+    "q": "اخترتي Cluster في خطوة compute resource وظهر Selected cluster is not in DRS mode. الحل:",
+    "options": ["تقفلي الـ VM", "تختاري Host معين جوه الـ Cluster", "تغيري الـ SSO domain", "تعملي Storage vMotion الأول"],
+    "answer": 1,
+    "why": "من غير DRS محدش هيختار الـ Host بدالك، فحدديه بنفسك."
+  },
+  {
+    "q": "وقت النقل لقيتي app01a ظاهرة عند الاتنين vCenter. ده معناه:",
+    "options": ["بقى عندك Clone", "النقل فشل", "الاتنين شغالين ولازم تقفلي واحدة", "طبيعي، اللي في المكان الجديد لسه بتتكون"],
+    "answer": 3,
+    "why": "الشغالة واحدة بس. لما النقل يخلص، القديمة بتختفي."
+  },
+  {
+    "q": "الـ license المطلوبة عشان تنقلي VM شغالة بالميزة دي:",
+    "options": ["vSphere Enterprise Plus", "vSphere Essentials", "مش محتاجة license", "أي نسخة"],
+    "answer": 0,
+    "why": "المهندس ذكر إنها متاحة في Enterprise Plus، وده اللي في documentation بتاعة VMware للـ VM الشغالة."
+  },
+  {
+    "q": "الشركة جابت سيرفرات جديدة عليها vCenter جديد منفصل، وعايزين ينقلوا الـ VMs من القديم من غير downtime. الأنسب:",
+    "options": ["تقفلوا كل الـ VMs وتنسخوها", "Storage vMotion", "Cross vCenter vMotion، بعد ما تتأكدوا من الشبكة والـ ports والـ CPU", "تعملوا الـ VMs من الأول"],
+    "answer": 2,
+    "why": "ده من أشهر استخداماتها، وبينقل الـ VM وهي شغالة لو الشروط متوفرة."
+  }
+]

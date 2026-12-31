@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>67 - Advanced Cross vCenter vMotion (XVM)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=jyUhvwGNdls" target="_blank" rel="noopener">الفيديو على YouTube (37:04)</a></header>
+<main data-lesson="67">
+<p class="num">فيديو 67</p>
+<h1>Advanced Cross vCenter vMotion (XVM)</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">الصورة الكاملة</a></li><li><a href="#s3">يعني إيه SSO domain؟</a></li><li><a href="#s4">Export ولا Import؟</a></li><li><a href="#s5">الـ Demo الأول: Export</a></li><li><a href="#s6">الـ Demo التاني: Import</a></li><li><a href="#s7">جربي بنفسك</a></li><li><a href="#s8">الشروط</a></li><li><a href="#s9">كلمات مهمة</a></li><li><a href="#s10">خلي بالك</a></li><li><a href="#s11">اختبري نفسك</a></li><li><a href="#s12">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>لحد دلوقتي الموظفة بتتنقل بين مباني <strong>نفس الشركة</strong>. النهارده هتتنقل لـ<strong>شركة شقيقة</strong>:</p>
+<ul>
+<li>الشركة التانية ليها إدارة لوحدها. دي الـ <strong dir="ltr">vCenter</strong> التاني.</li>
+<li>وليها استقبال وكارنيهات لوحدها، والكارنيه بتاعك مش شغال هناك. ده الـ <strong dir="ltr">SSO domain</strong> التاني.</li>
+</ul>
+<p>زمان كان لازم الشركتين يبقوا بنفس نظام الكارنيهات عشان النقل يتم. من أول <strong dir="ltr">vSphere 7.0 Update 1c</strong> بقى كفاية يكون معاكي <strong>بيانات دخول</strong> الشركة التانية وفيه <strong>طريق</strong> بينهم.</p>
+<p>الميزة دي اسمها <strong dir="ltr">Advanced Cross vCenter vMotion</strong>، واختصارها <strong dir="ltr">XVM</strong>.</p>
+<div class="note key"><b>الدرس كله في جملة</b>
+الاختيار الرابع <b>Cross vCenter Server export</b> بينقل VM شغالة لـ vCenter تاني خالص، حتى لو في SSO domain مختلف.</div>
+
+<h2 id="s2">الصورة الكاملة</h2>
+<div class="reach" dir="ltr">
+<div class="h"><b>vcsa-01a</b><span>SSO domain X</span></div>
+<div class="h"><b>vcsa-01b</b><span>SSO domain Y</span></div>
+<div class="h"><b>esx-01a / esx-02a</b><span>app01a</span></div>
+<div class="h"><b>esx-01b / esx-02b</b><span>&nbsp;</span></div>
+<div class="d local"><b>RegionA01 storage</b><span dir="rtl">بتاعة A بس</span></div>
+<div class="d local"><b>RegionB01 storage</b><span dir="rtl">بتاعة B بس</span></div>
+<div class="wide"><b>Export →&nbsp;&nbsp;&nbsp;← Import</b><span dir="rtl">الاتنين محتاجين شبكة بين الناحيتين</span></div>
+</div>
+
+<p>مفيش تخزين مشترك، فالـ Host والـ Datastore بيتغيروا مع بعض. يعني من جوه ده نفس اللي اتعلمتيه في فيديو 65 و 66، وزاد عليه إن الـ <strong>vCenter نفسه بيتغير</strong>.</p>
+<h2 id="s3">يعني إيه SSO domain؟</h2>
+<p><strong dir="ltr">SSO</strong> اختصار Single Sign-On: بتسجلي دخول مرة واحدة والنظام يعرفك في كل حتة تبعه. الـ <strong dir="ltr">SSO domain</strong> هو حدود الـ&quot;كل حتة&quot; دي.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>قبل Update 1c</th>
+<th>من Update 1c</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>النقل بين اتنين vCenter من الواجهة</td>
+<td>لازم نفس الـ SSO domain</td>
+<td>ينفع والـ SSO domain مختلف</td>
+</tr>
+<tr>
+<td>لازم الاتنين يكونوا مربوطين ببعض؟</td>
+<td>أيوه</td>
+<td><strong>لأ</strong></td>
+</tr>
+<tr>
+<td>محتاجة إيه؟</td>
+<td>تجهيز من الأول</td>
+<td>بيانات دخول وشبكة بينهم</td>
+</tr>
+</tbody></table></div>
+<p>المهندس أكد على رقم الإصدار: <strong dir="ltr">Update 1c</strong> بالذات، مش أي vSphere 7. <a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=60s" target="_blank" rel="noopener">▶ 1:00</a></p>
+<h3>هنحتاجه إمتى؟</h3>
+<ul>
+<li><strong>أجهزة جديدة:</strong> عندك vCenter قديم، وعملتي واحد جديد بإصدار أحدث، وعايزة تنقلي الـ VMs من غير ما توقفي الشغل. <a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=2120s" target="_blank" rel="noopener">▶ 35:20</a></li>
+<li><strong>فرعين أو Data Center تاني:</strong> نقل بين مكانين بعيد عن بعض، لو فيه شبكة بينهم.</li>
+<li><strong>شركتين اندمجوا:</strong> كل واحدة ليها vCenter و SSO لوحدها.</li>
+</ul>
+<h2 id="s4">Export ولا Import؟</h2>
+<p>فيه طريقتين، والنتيجة واحدة. الفرق <strong>إنتي واقفة فين</strong>. جربي:</p>
+<div data-widget="side"></div>
+
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Export</th>
+<th>Import</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>بتبدئي من</td>
+<td>الـ vCenter اللي عليه الـ VM</td>
+<td>الـ vCenter اللي الـ VM <strong>رايحة له</strong></td>
+</tr>
+<tr>
+<td>كليك يمين على</td>
+<td>الـ <strong dir="ltr">VM</strong></td>
+<td>الـ <strong dir="ltr">Cluster</strong></td>
+</tr>
+<tr>
+<td>بتختاري</td>
+<td>Migrate، ثم Cross vCenter Server export</td>
+<td>Import VMs</td>
+</tr>
+<tr>
+<td>بتكتبي بيانات</td>
+<td>المكان الجديد (target)</td>
+<td>المكان القديم (source)</td>
+</tr>
+</tbody></table></div>
+<p><strong>تفتكريها إزاي؟</strong> Export زي ما تبعتي طرد من عندك. Import زي ما تروحي تستلميه.</p>
+<h2 id="s5">الـ Demo الأول: Export</h2>
+<p>المهندس استعمل <strong dir="ltr">VMware Hands-on Labs</strong>، وده معمل أونلاين جاهز فيه اتنين vCenter. <a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=600s" target="_blank" rel="noopener">▶ 10:00</a> دوسي على أي صورة تكبر.</p>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=945s" target="_blank" rel="noopener">▶ 15:45</a> كليك يمين على <code>app01a</code>، ثم <strong dir="ltr">Migrate</strong>، ثم <strong dir="ltr">Cross vCenter Server export</strong>.</p>
+<a class="shot" href="img/67/01-type.webp" target="_blank"><img src="img/67/01-type.webp" alt="الاختيار الرابع Cross vCenter Server export متحدد" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1035s" target="_blank" rel="noopener">▶ 17:15</a> <strong dir="ltr">Select a target vCenter Server:</strong> بيكتب اسم الـ vCenter التاني والـ user والـ password، وبعد <strong dir="ltr">LOGIN</strong> تظهر رسالة <em dir="ltr">Successfully connected</em>.</p>
+<a class="shot" href="img/67/02-target.webp" target="_blank"><img src="img/67/02-target.webp" alt="اتصال ناجح بـ vcsa-01b" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1140s" target="_blank" rel="noopener">▶ 19:00</a> <strong dir="ltr">Select a compute resource:</strong> الـ Hosts اللي ظاهرة دلوقتي بتاعة الـ vCenter <strong>التاني</strong>. بيختار <code>esx-01b</code>.</p>
+<a class="shot" href="img/67/03-host.webp" target="_blank"><img src="img/67/03-host.webp" alt="esx-01b متحدد والفحص ناجح" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1190s" target="_blank" rel="noopener">▶ 19:50</a> <strong dir="ltr">Select storage:</strong> Datastore واحدة، <code>RegionB01-iSCSI01-COMP01</code>.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1230s" target="_blank" rel="noopener">▶ 20:30</a> <strong dir="ltr">Select folder:</strong> خطوة جديدة. الـ VM هتتحط في أنهي فولدر هناك؟ دي للتنظيم بس.</p>
+<a class="shot" href="img/67/04-folder.webp" target="_blank"><img src="img/67/04-folder.webp" alt="فولدر Discovered virtual machine متحدد" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1275s" target="_blank" rel="noopener">▶ 21:15</a> <strong>Select networks: أهم خطوة.</strong> اسم الشبكة القديم مش موجود هناك، فلازم تختاري اللي يقابله بإيدك.</p>
+<a class="shot" href="img/67/05-network.webp" target="_blank"><img src="img/67/05-network.webp" alt="اختيار VM-RegionB01-vDS-COMP بدل شبكة Region A" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1380s" target="_blank" rel="noopener">▶ 23:00</a> <strong dir="ltr">Ready to complete:</strong> لاحظي إن الـ Migration Type مكتوب <em dir="ltr">Change compute resource and storage</em>، وآخر سطر بيقول الشبكة هتتغير لإيه.</p>
+<a class="shot" href="img/67/06-summary.webp" target="_blank"><img src="img/67/06-summary.webp" alt="الملخص وفيه الـ Host الجديد وتغيير الشبكة" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1485s" target="_blank" rel="noopener">▶ 24:45</a> وقت النقل <code>app01a</code> ظاهرة <strong>عند الاتنين</strong>. اللي في B لسه بتتكون ومش كاملة.</p>
+<a class="shot" href="img/67/07-both.webp" target="_blank"><img src="img/67/07-both.webp" alt="app01a ظاهرة تحت vcsa-01a و vcsa-01b مع بعض" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1540s" target="_blank" rel="noopener">▶ 25:40</a> خلص، ووقع رد ping واحد بس.</p>
+<a class="shot" href="img/67/08-ping.webp" target="_blank"><img src="img/67/08-ping.webp" alt="Request timed out واحد وسط ردود ناجحة" loading="lazy"></a>
+</li>
+</ol>
+<div class="note"><b>ظهرت مرتين، يبقى عندي نسختين؟</b>
+لأ. الشغالة واحدة بس، والتانية هيكل بيستقبل البيانات. لما النقل يخلص، القديمة بتختفي من A.</div>
+
+<h2 id="s6">الـ Demo التاني: Import</h2>
+<p>دلوقتي بيرجع نفس الـ VM من B لـ A، وهو واقف على A.</p>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1755s" target="_blank" rel="noopener">▶ 29:15</a> كليك يمين على الـ <strong dir="ltr">Cluster</strong> <code>RegionA01-COMP01</code>، ثم <strong dir="ltr">Import VMs</strong>.</p>
+<a class="shot" href="img/67/09-menu.webp" target="_blank"><img src="img/67/09-menu.webp" alt="اختيار Import VMs في قايمة الـ Cluster" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1780s" target="_blank" rel="noopener">▶ 29:40</a> المرة دي بيسأل عن الـ <strong dir="ltr">source</strong> vCenter، يعني اللي هناخد منه.</p>
+<a class="shot" href="img/67/10-source.webp" target="_blank"><img src="img/67/10-source.webp" alt="شاشة Select a source vCenter Server" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1860s" target="_blank" rel="noopener">▶ 31:00</a> بتظهر قايمة بكل الـ VMs اللي هناك، وبيختار <code>app01a</code>. تقدري تختاري أكتر من واحدة.</p>
+<a class="shot" href="img/67/11-pick.webp" target="_blank"><img src="img/67/11-pick.webp" alt="app01a في قايمة الـ VMs" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1880s" target="_blank" rel="noopener">▶ 31:20</a> لما اختار الـ Cluster كله ظهر خطأ: <em dir="ltr">Selected cluster is not in DRS mode: select a specific host within the cluster</em>. الحل: يختار Host معين.</p>
+<a class="shot" href="img/67/12-cluster.webp" target="_blank"><img src="img/67/12-cluster.webp" alt="رسالة إن الـ Cluster مش مفعل عليه DRS" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=1940s" target="_blank" rel="noopener">▶ 32:20</a> باقي الخطوات زي الـ Export: storage، ثم folder، ثم network، ثم Finish.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=2180s" target="_blank" rel="noopener">▶ 36:20</a> <code>app01a</code> رجعت تحت <code>vcsa-01a</code>.</p>
+<a class="shot" href="img/67/13-after.webp" target="_blank"><img src="img/67/13-after.webp" alt="app01a رجعت تحت Region A" loading="lazy"></a>
+</li>
+</ol>
+<div class="note"><b>ليه الـ Cluster لوحده منفعش؟</b>
+DRS هو اللي بيختار أنسب Host بدالك. من غيره، vCenter مش هيخمن، فلازم إنتي تحددي. هنشرح DRS في فيديو 77.</div>
+
+<h3>حاجة حصلت في الفيديو واتعلمي منها</h3>
+<p>بعد الـ Import الـ ping فضل يطلع <em dir="ltr">Request timed out</em> ومرجعش، والمهندس قال غالبًا الشبكة اللي اختارها مش مظبوطة. <a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=2160s" target="_blank" rel="noopener">▶ 36:00</a></p>
+<a class="shot" href="img/67/14-timeouts.webp" target="_blank"><img src="img/67/14-timeouts.webp" alt="ردود Request timed out ورا بعض" loading="lazy"></a>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<p><strong>الدرس:</strong> النقل ممكن ينجح ويكتب <em dir="ltr">Completed</em>، والـ VM تكون شغالة، بس <strong>محدش عارف يوصلها</strong>. زي موظفة وصلت مكتبها الجديد والتليفون متوصل على خط غلط. عشان كده راجعي خطوة الـ network كويس، وسيبي ping شغال لحد ما تتأكدي.</p>
+<p>الفرق بين الحالتين: رد <strong>واحد</strong> وقع وبعده رجعت الردود = طبيعي. الردود <strong>وقفت ومرجعتش</strong> = مشكلة شبكة.</p>
+<h2 id="s7">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> ابعتي <code>app01a</code> من <code>vcsa-01a</code> إلى <code>vcsa-01b</code> على <code>esx-01b</code>. ركزي في خطوة الـ networks.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s8">الشروط</h2>
+<ul>
+<li>الـ vCenter اللي بتبدئي منه العملية <strong dir="ltr">7.0 Update 1c</strong> أو أحدث.</li>
+<li><strong>بيانات دخول</strong> الـ vCenter التاني بصلاحيات كافية.</li>
+<li><strong>شبكة بين الناحيتين:</strong> بين الـ vCenters وبين الـ Hosts، والـ ports المطلوبة مفتوحة.</li>
+<li><strong dir="ltr">License:</strong> للـ VM الشغالة محتاجة <strong dir="ltr">vSphere Enterprise Plus</strong>. <a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=440s" target="_blank" rel="noopener">▶ 7:20</a></li>
+<li>CPU متوافق، ومساحة كافية، وشبكة مناسبة للـ VM هناك.</li>
+</ul>
+<div class="note good"><b>هو مش اللاب كان فيه الاتنين vCenter في نفس الشاشة؟</b>
+أيوه، وده اسمه Enhanced Linked Mode، واللاب عامله عشان يسهل عليكي. المهندس أكد إنه <b>مش شرط</b> للنقل ده. <a class="stamp" href="https://www.youtube.com/watch?v=jyUhvwGNdls&t=820s" target="_blank" rel="noopener">▶ 13:40</a> شرحه في فيديو 122.</div>
+
+<h2 id="s9">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">vCenter Server</strong></td>
+<td>الإدارة اللي بتتحكم في مجموعة Hosts</td>
+</tr>
+<tr>
+<td><strong dir="ltr">SSO domain</strong></td>
+<td>الحدود اللي تسجيل دخولك شغال جواها</td>
+</tr>
+<tr>
+<td><strong dir="ltr">XVM</strong></td>
+<td>اختصار Advanced Cross vCenter vMotion</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Export</strong></td>
+<td>تبعتي VM من عندك لـ vCenter تاني</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Import VMs</strong></td>
+<td>تجيبي VM من vCenter تاني لعندك</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Port group</strong></td>
+<td>الشبكة اللي كارت الـ VM متوصل بيها</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Enhanced Linked Mode</strong></td>
+<td>تشوفي أكتر من vCenter في شاشة واحدة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Hands-on Labs</strong></td>
+<td>معامل VMware أونلاين جاهزة للتجربة</td>
+</tr>
+</tbody></table></div>
+<h2 id="s10">خلي بالك</h2>
+<ul>
+<li><strong>الإصدار سؤال متوقع:</strong> <strong dir="ltr">7.0 Update 1c</strong>، مش أول إصدار من vSphere 7 ولا Update 1 العادي.</li>
+<li><strong>Import بيبدأ من الـ Cluster، مش من الـ VM،</strong> لأن الـ VM لسه مش عندك.</li>
+<li><strong>target و source:</strong> في Export بتكتبي بيانات الـ target. في Import بتكتبي بيانات الـ source.</li>
+<li><strong>Completed مش معناها إن الشبكة سليمة.</strong> اتأكدي بنفسك.</li>
+<li><strong>من جوه هو vMotion + Storage vMotion.</strong> عشان كده الملخص مكتوب فيه <em dir="ltr">Change compute resource and storage</em>.</li>
+</ul>
+<h2 id="s11">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s12">مراجعة ليلة الامتحان</h2>
+<ol>
+<li><strong dir="ltr">XVM</strong> = نقل بين اتنين vCenter حتى لو الـ SSO domain مختلف، من <strong dir="ltr">7.0 Update 1c</strong>.</li>
+<li><strong dir="ltr">Export</strong> من على الـ VM وبتكتبي الـ target. <strong dir="ltr">Import</strong> من على الـ Cluster وبتكتبي الـ source.</li>
+<li>Enhanced Linked Mode <strong>مش شرط</strong>، والـ Shared Storage <strong>مش شرط</strong>.</li>
+<li>لازم: شبكة و ports وبيانات دخول و CPU متوافق، و <strong dir="ltr">Enterprise Plus</strong> للـ VM الشغالة.</li>
+<li>أهم خطوة هي <strong dir="ltr">Select networks</strong>. لو غلط، الـ VM هتتنقل ومحدش هيوصلها.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: vSphere Cluster (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2067%3A%20Advanced%20Cross%20vCenter%20vMotion%20(XVM).%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F67.html%0ATopic%3A%20Advanced%20Cross%20vCenter%20vMotion%20(XVM)%2C%20new%20in%20vSphere%207.0%20Update%201c%3A%20live-migrating%20a%20VM%20to%20a%20vCenter%20Server%20in%20a%20different%20SSO%20domain%2C%20without%20Enhanced%20Linked%20Mode.%0ADemo%20(VMware%20Hands-on%20Lab)%3A%20VM%20app01a%20moves%20from%20vcsa-01a%20to%20vcsa-01b%20with%20%22Cross%20vCenter%20Server%20export%22%20(host%20esx-01b%2C%20datastore%20RegionB01-iSCSI01-COMP01%2C%20network%20VM-RegionA01-vDS-COMP%20mapped%20to%20VM-RegionB01-vDS-COMP)%3B%20one%20ping%20lost.%20Then%20it%20is%20brought%20back%20with%20%22Import%20VMs%22%20on%20the%20cluster%3B%20ping%20kept%20failing%20afterwards%2C%20probably%20because%20of%20the%20network%20chosen.%0AKey%20points%3A%20export%20%3D%20right-click%20the%20VM%20and%20send%20it%3B%20import%20%3D%20right-click%20the%20destination%20cluster%20and%20pull%20it%3B%20host%20and%20datastore%20both%20change%3B%20needs%20connectivity%2C%20open%20ports%2C%20compatible%20CPU%2C%20credentials%20for%20the%20other%20vCenter%2C%20a%20matching%20network%3B%20powered-on%20needs%20Enterprise%20Plus.%0AAnalogy%20used%3A%20two%20sister%20companies%2C%20each%20with%20its%20own%20reception%20and%20ID%20cards%20(SSO%20domain).%0ANext%20lesson%3A%2068%2C%20vSphere%20Cluster.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 67: Advanced Cross vCenter vMotion (XVM).
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/67.html
+Topic: Advanced Cross vCenter vMotion (XVM), new in vSphere 7.0 Update 1c: live-migrating a VM to a vCenter Server in a different SSO domain, without Enhanced Linked Mode.
+Demo (VMware Hands-on Lab): VM app01a moves from vcsa-01a to vcsa-01b with &quot;Cross vCenter Server export&quot; (host esx-01b, datastore RegionB01-iSCSI01-COMP01, network VM-RegionA01-vDS-COMP mapped to VM-RegionB01-vDS-COMP); one ping lost. Then it is brought back with &quot;Import VMs&quot; on the cluster; ping kept failing afterwards, probably because of the network chosen.
+Key points: export = right-click the VM and send it; import = right-click the destination cluster and pull it; host and datastore both change; needs connectivity, open ports, compatible CPU, credentials for the other vCenter, a matching network; powered-on needs Enterprise Plus.
+Analogy used: two sister companies, each with its own reception and ID cards (SSO domain).
+Next lesson: 68, vSphere Cluster.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"أول إصدار ظهر فيه Advanced Cross vCenter vMotion في vSphere Client:","options":["vSphere 6.5","vSphere 7.0","vSphere 7.0 Update 1c","vSphere 7.0 Update 3"],"answer":2,"why":"المهندس أكد على Update 1c بالذات، والإصدارات اللي قبله مفيهاش الاختيار الرابع."},{"q":"اتنين vCenter، كل واحد في SSO domain مختلف ومش مربوطين ببعض. عايزة تنقلي VM شغالة بينهم. تختاري:","options":["Cross vCenter Server export","Change compute resource only","Change both compute resource and storage","مستحيل، لازم نفس الـ SSO domain"],"answer":0,"why":"ده بالظبط اللي الميزة دي اتعملت عشانه. مش محتاجة نفس الـ SSO domain."},{"q":"إنتي داخلة على vCenter A، والـ VM على vCenter B، وعايزاها عندك. تعملي إيه؟","options":["كليك يمين على الـ VM ثم Migrate","كليك يمين على الـ Datastore ثم Migrate","كليك يمين على الـ Host ثم Clone","كليك يمين على الـ Cluster ثم Import VMs"],"answer":3,"why":"الـ VM مش عندك، فبتسحبيها بـ Import من على الـ Cluster اللي هتروح له."},{"q":"في شاشة Import VMs، الـ vCenter اللي بتكتبي بياناته هو:","options":["المكان الجديد (target)","المكان القديم (source)","أي vCenter في نفس الـ SSO domain","الـ vCenter اللي إنتي داخلة عليه"],"answer":1,"why":"إنتي واقفة على المكان الجديد، فبتقوليله هياخد الـ VM منين."},{"q":"هل Enhanced Linked Mode شرط لـ Advanced Cross vCenter vMotion؟","options":["أيوه، دايمًا","أيوه، لو الـ VM شغالة","لأ، مش شرط","شرط للـ Import بس"],"answer":2,"why":"اللاب كان عامله للتسهيل. النقل محتاج شبكة وبيانات دخول."},{"q":"النقل كتب Completed والـ VM شغالة، بس الـ ping وقف ومرجعش. أول حاجة تراجعيها:","options":["الشبكة (port group) اللي اخترتيها للـ VM","مساحة الـ Datastore","الـ vMotion priority","الفولدر اللي اتحطت فيه"],"answer":0,"why":"الـ VM شغالة بس محدش واصل لها، فأول شك في الشبكة. وده غالبًا اللي حصل في الفيديو."},{"q":"اخترتي Cluster في خطوة compute resource وظهر Selected cluster is not in DRS mode. الحل:","options":["تقفلي الـ VM","تختاري Host معين جوه الـ Cluster","تغيري الـ SSO domain","تعملي Storage vMotion الأول"],"answer":1,"why":"من غير DRS محدش هيختار الـ Host بدالك، فحدديه بنفسك."},{"q":"وقت النقل لقيتي app01a ظاهرة عند الاتنين vCenter. ده معناه:","options":["بقى عندك Clone","النقل فشل","الاتنين شغالين ولازم تقفلي واحدة","طبيعي، اللي في المكان الجديد لسه بتتكون"],"answer":3,"why":"الشغالة واحدة بس. لما النقل يخلص، القديمة بتختفي."},{"q":"الـ license المطلوبة عشان تنقلي VM شغالة بالميزة دي:","options":["vSphere Enterprise Plus","vSphere Essentials","مش محتاجة license","أي نسخة"],"answer":0,"why":"المهندس ذكر إنها متاحة في Enterprise Plus، وده اللي في documentation بتاعة VMware للـ VM الشغالة."},{"q":"الشركة جابت سيرفرات جديدة عليها vCenter جديد منفصل، وعايزين ينقلوا الـ VMs من القديم من غير downtime. الأنسب:","options":["تقفلوا كل الـ VMs وتنسخوها","Storage vMotion","Cross vCenter vMotion، بعد ما تتأكدوا من الشبكة والـ ports والـ CPU","تعملوا الـ VMs من الأول"],"answer":2,"why":"ده من أشهر استخداماتها، وبينقل الـ VM وهي شغالة لو الشروط متوفرة."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Migrate | app01a","steps":[{"name":"Select a migration type","ask":"app01a على vcsa-01a، وعايزينها تروح vcsa-01b اللي في SSO domain تاني.","ok":3,"options":[["Change compute resource only","ده جوه نفس الـ vCenter."],["Change storage only","ده بيغير مكان الـ disk بس."],["Change both compute resource and storage","ده بيغير الاتنين، بس مش هيوصلك لـ vCenter تاني بره الـ SSO domain."],["Cross vCenter Server export","مظبوط. ده اللي بيبعت الـ VM لـ vCenter تاني."]]},{"name":"Select a target vCenter Server","ask":"هنكتب بيانات أنهي vCenter؟","ok":1,"options":[["vcsa-01a.corp.local","ده المصدر، إنتي واقفة عليه."],["vcsa-01b.corp.local","مظبوط. Successfully connected to vcsa-01b.corp.local."]]},{"name":"Select a compute resource","ask":"الـ Hosts اللي ظاهرة بتاعة الـ vCenter التاني. اختاري واحد.","ok":0,"options":[["esx-01b.corp.local","مظبوط. Compatibility checks succeeded."],["esx-02b.corp.local","ينفع فعلًا، بس في الـ demo اخترنا esx-01b."]]},{"name":"Select storage","ask":"مفيش غير Datastore واحدة عند esx-01b.","ok":0,"options":[["RegionB01-iSCSI01-COMP01 (54.44 GB free)","مظبوط، والمساحة كافية."]]},{"name":"Select folder","ask":"خطوة جديدة علينا: الـ VM هتتحط في أنهي فولدر عند الـ vCenter الجديد؟","ok":0,"options":[["Discovered virtual machine","مظبوط. الفولدر للتنظيم بس، ومش بيأثر على شغل الـ VM."],["vCLS","ده فولدر خاص بـ VMs النظام بتاعة الـ Cluster، سيبيه في حاله."]]},{"name":"Select networks","ask":"الـ VM كانت على VM-RegionA01-vDS-COMP. إيه اللي يقابلها هناك؟","ok":2,"options":[["ESXi-RegionB01-vDS-COMP","دي شبكة إدارة الـ Hosts، والـ VM هتفقد الاتصال."],["Storage-RegionB01-vDS-COMP","دي شبكة التخزين."],["VM-RegionB01-vDS-COMP","مظبوط. دي شبكة الـ VMs هناك."],["vMotion-RegionB01-vDS-COMP","دي بينقل عليها الـ vMotion، مش للـ VMs."]]},{"name":"Select vMotion priority","ask":"هنمشي على الاختيار اللي VMware بتنصح بيه.","ok":0,"options":[["Schedule vMotion with high priority (recommended)","مظبوط."],["Schedule normal vMotion","بيشتغل، بس المطلوب الـ recommended."]]}],"summary":[["Migration Type","Change compute resource and storage"],["Virtual Machine","app01a"],["Cluster","RegionB01-COMP01"],["Host","esx-01b.corp.local"],["vMotion Priority","High"],["Storage","RegionB01-iSCSI01-COMP01"],["Disk Format","Same format as source"],["Networks","VM-RegionA01-vDS-COMP will be reassigned to VM-RegionB01-vDS-COMP"]],"done":"برافو! app01a بقت عند vcsa-01b، ومقفلتش طول النقل."}</script>
+<script src="app.js"></script>
+</body>
+</html>

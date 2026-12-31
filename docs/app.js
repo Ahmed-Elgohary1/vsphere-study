@@ -124,6 +124,23 @@ function can(root) {
   show();
 }
 
+/* Lesson 67: export or import, depending on where you are logged in and where the VM lives */
+function side(root) {
+  const pick = { me: 'a', vm: 'a' };
+  const say = el('p', { class: 'say right', 'aria-live': 'polite' });
+  const show = () => {
+    say.textContent = pick.me === pick.vm
+      ? 'Export: الـ VM عندك وهتبعتيها. كليك يمين على الـ VM، ثم Migrate، ثم Cross vCenter Server export، وبتكتبي بيانات الـ vCenter اللي هتروح له.'
+      : 'Import: الـ VM عند التاني وهتجيبيها. كليك يمين على الـ Cluster بتاعك، ثم Import VMs، وبتكتبي بيانات الـ vCenter اللي هتاخدي منه.';
+  };
+  for (const [key, title] of [['me', 'إنتي داخلة على'], ['vm', 'الـ VM موجودة على']]) {
+    root.append(el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...['a', 'b'].map((value) =>
+      el('label', {}, el('input', { type: 'radio', name: 'side-' + key, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', { dir: 'ltr' }, 'vcsa-01' + value)))));
+  }
+  root.append(say);
+  show();
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -160,7 +177,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, quiz };
+const widgets = { sim, wizard, can, side, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');
