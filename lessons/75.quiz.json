@@ -1,0 +1,12 @@
+[
+ {"q":"VM مكتوب عليها Powered On، بس الـ Windows جواها مهنج. مين يكتشفها؟","options":["Host Monitoring","Admission Control","VM Monitoring","Datastore Heartbeat"],"answer":2,"why":"الـ Host سليم والـ VM شغالة. اللي بيبص جوه الـ OS هو VM Monitoring."},
+ {"q":"VM Monitoring بيعرف حالة الـ OS عن طريق:","options":["VMware Tools heartbeats","ping على الـ VM","الـ default gateway","الـ vCLS"],"answer":0,"why":"الـ Tools جوه الـ VM هي اللي بتبعت النبض."},
+ {"q":"لما VM Monitoring يتأكد إن الـ OS وقف، بيعمل:","options":["vMotion لـ Host تاني","snapshot","clone","reset على نفس الـ Host"],"answer":3,"why":"الـ Host سليم، فمفيش داعي تتنقل."},
+ {"q":"نبض الـ Tools وقف، بس الـ VM لسه بتكتب على الـ disk. HA:","options":["بيعمل reset فورًا","مش بيعمل reset","بيقفل الـ Host","بيمسح الـ VM"],"answer":1,"why":"الحركة معناها إن الـ OS شغال، والمشكلة غالبًا في الـ Tools بس."},
+ {"q":"حساسية High، الـ Failure interval بتاعها:","options":["120 ثانية","60 ثانية","30 ثانية","300 ثانية"],"answer":2,"why":"High بعد 30 ثانية، و Medium بعد 60، و Low بعد 120."},
+ {"q":"ليه فيه حد أقصى لعدد الـ resets؟","options":["عشان VM فيها مشكلة حقيقية متفضلش تعمل reset للأبد","عشان الـ license","عشان الـ Datastore متتمليش","عشان الـ vCenter يرتاح"],"answer":0,"why":"بعد 3 مرات في المدة المحددة، HA بيسيبها لحد ما حد يشوفها."},
+ {"q":"أنهي isolation response محتاج VMware Tools؟","options":["Disabled","Power off and restart VMs","كلهم","Shut down and restart VMs"],"answer":3,"why":"عشان يقول للـ OS يقفل نفسه بأدب. لو مقفلش في 300 ثانية بيتفصل."},
+ {"q":"الـ gateway مش بيرد على ping. أنهي option بيحدد عنوان بديل؟","options":["das.slotmeminmb","das.isolationaddress0","das.heartbeatDsPerHost","das.isolationshutdowntimeout"],"answer":1,"why":"ومعاه das.usedefaultisolationaddress = false عشان ميستعملش الـ gateway."},
+ {"q":"غيرتي das.isolationaddress0. عشان يشتغل لازم:","options":["restart لكل الـ VMs","تزودي Datastore","تقفلي HA وتفتحيه تاني","تعملي Cluster جديد"],"answer":2,"why":"options الـ isolation مش بتشتغل غير بعد ما تقفلي HA وتفتحيه."},
+ {"q":"عايزة HA يراقب البرنامج اللي جوه الـ VM كمان. تختاري:","options":["VM and Application Monitoring","VM Monitoring Only","Proactive HA","Enable Host Monitoring"],"answer":0,"why":"بشرط إن البرنامج نفسه يدعم إرسال الـ heartbeat."}
+]

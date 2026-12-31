@@ -1,0 +1,28 @@
+{
+ "title": "Edit Cluster Settings | Failures and responses",
+ "task": "Reconfigure cluster",
+ "steps": [
+  {"name": "VM Monitoring", "ask": "Windows بيهنج والـ VM مكتوب عليها Powered On.", "ok": 1, "options": [
+   ["Disabled", "كده محدش هيلاحظ لحد الصبح."],
+   ["VM Monitoring Only", "مظبوط. هيراقب الـ OS ويعمل reset لو وقف."],
+   ["VM and Application Monitoring", "محتاج برنامج بيدعم الميزة. المشكلة هنا في الـ OS نفسه."]]},
+  {"name": "Before you continue", "ask": "إيه اللازم يكون جوه كل VM؟", "ok": 2, "options": [
+   ["Static IP", "النبض ده مش بيعتمد على IP الـ VM."],
+   ["Snapshot", "الـ snapshot مالهاش علاقة بالمراقبة."],
+   ["VMware Tools", "مظبوط. هي اللي بتبعت النبض."]]},
+  {"name": "Response for Host Isolation", "ask": "لو Host اتعزل، عايزين الـ VMs تقوم على Host تاني، وخايفين على الداتا.", "ok": 2, "options": [
+   ["Disabled", "كده هتفضل على الـ Host المعزول."],
+   ["Power off and restart VMs", "هتقوم في مكان تاني، بس زي ما تشدي الفيشة. ممكن داتا تضيع."],
+   ["Shut down and restart VMs", "مظبوط. بتقفل بأدب الأول."]]},
+  {"name": "Advanced Options", "ask": "الـ gateway مش بيرد على ping. تعملي إيه؟", "ok": 0, "options": [
+   ["das.usedefaultisolationaddress = false + das.isolationaddress0", "مظبوط. عنوان بيرد دايمًا بدل الـ gateway."],
+   ["das.ignoreInsufficientHbDatastore = true", "دي بتخفي تحذير الـ heartbeat datastores، موضوع تاني."],
+   ["Disable Host Monitoring", "كده HA مش هيراقب الـ Hosts أصلًا."]]},
+  {"name": "Apply", "ask": "غيرتي options الـ isolation. إيه الخطوة الأخيرة؟", "ok": 1, "options": [
+   ["Reboot vCenter", "مش محتاجة."],
+   ["Disable and re-enable vSphere HA", "مظبوط. من غيرها التغيير مش هيشتغل."],
+   ["Nothing", "الـ options دي بالذات مش بتشتغل غير بعد قفل HA وفتحه."]]}
+ ],
+ "summary": [["VM Monitoring", "VM Monitoring Only"], ["Host isolation", "Shut down and restart VMs"], ["Isolation address", "Custom IP"], ["vSphere HA", "Turned off, then on"]],
+ "done": "دلوقتي لو Windows هنج بالليل، HA هيعمل له reset لوحده."
+}

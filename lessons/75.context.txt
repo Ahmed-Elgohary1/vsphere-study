@@ -1,0 +1,7 @@
+Topic: vSphere HA VM Monitoring, host isolation response and isolation addresses (vSphere 7.0).
+VM Monitoring watches VMware Tools heartbeats; if they stop and there is no disk or network I/O (checked over 120 s by default), HA resets the VM on the same host. Sensitivity: High 30 s / 3 resets per 1 hour; Medium 60 s / 3 per 24 hours; Low 120 s / 3 per 7 days. Application Monitoring also needs an app that sends heartbeats.
+Host isolation response: Disabled (VMs keep running, shown as set in the demo), Power off and restart VMs, Shut down and restart VMs (needs VMware Tools; powered off after 300 s, das.isolationshutdowntimeout).
+Isolation address defaults to the default gateway. Change with das.usedefaultisolationaddress=false and das.isolationaddress0..9; HA must be disabled and re-enabled for these to take effect.
+Demo: Cairo-Cluster, Edit Cluster Settings > Failures and responses and Advanced Options; settings shown, then left as they were.
+Analogy used: an employee at the desk who has fainted; someone checks on her regularly.
+Next lesson: 76.

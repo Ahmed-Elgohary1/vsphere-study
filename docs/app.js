@@ -314,6 +314,37 @@ function admit(root) {
   show();
 }
 
+/* Lesson 75: which HA setting handles this problem? */
+function watch(root) {
+  const pick = { what: 'os', tools: 'yes' };
+  const say = el('p', { class: 'say', 'aria-live': 'polite' });
+  const answers = {
+    host: () => [true, 'Host Failure Response: الـ VMs تعمل restart على Host تاني. دي مش محتاجة VMware Tools.'],
+    os: (tools) => tools
+      ? [true, 'VM Monitoring: النبض وقف، فبيعمل reset للـ VM على نفس الـ Host. لازم تكوني مفعلاه، لأنه مقفول في الديمو.']
+      : [false, 'محدش هيلاحظ. من غير VMware Tools مفيش نبض HA يراقبه.'],
+    app: (tools) => tools
+      ? [true, 'VM and Application Monitoring، بشرط إن البرنامج نفسه بيدعم الميزة. VM Monitoring Only مش كفاية، لأن الـ OS شغال.']
+      : [false, 'محدش هيلاحظ. الـ OS والـ Host شغالين، ومفيش VMware Tools توصل نبض البرنامج.'],
+    iso: (tools) => tools
+      ? [true, 'Response for Host Isolation: تقدري تختاري Shut down and restart VMs، والـ VM تقفل بأدب.']
+      : [false, 'Response for Host Isolation شغال، بس Shut down مش هينفع من غير VMware Tools. هتتفصل فجأة.'],
+    disk: () => [true, 'Datastore with PDL أو APD، اللي في فيديو 73. دي مش محتاجة VMware Tools.'],
+  };
+  const show = () => {
+    const [ok, text] = answers[pick.what](pick.tools === 'yes');
+    say.className = 'say ' + (ok ? 'right' : 'wrong');
+    say.textContent = text;
+  };
+  for (const [key, title, options] of [
+    ['what', 'المشكلة', [['os', 'الـ OS مهنج'], ['app', 'البرنامج وقف'], ['host', 'الـ Host وقع'], ['iso', 'الـ Host اتعزل'], ['disk', 'الـ Datastore راحت']]],
+    ['tools', 'VMware Tools', [['yes', 'متسطبة'], ['no', 'مش متسطبة']]],
+  ]) root.append(el('div', { class: 'pick', role: 'group', 'aria-label': title }, el('b', {}, title), ...options.map(([value, text]) =>
+    el('label', {}, el('input', { type: 'radio', name: 'watch-' + key, value, ...(pick[key] === value && { checked: '' }), onchange() { pick[key] = value; show(); } }), el('span', {}, text)))));
+  root.append(say);
+  show();
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -350,7 +381,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

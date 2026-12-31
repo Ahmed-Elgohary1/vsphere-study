@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>75 - vSphere HA VM Monitoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=klQplxHdWJM" target="_blank" rel="noopener">الفيديو على YouTube (24:29)</a></header>
+<main data-lesson="75">
+<p class="num">فيديو 75</p>
+<h1>vSphere HA VM Monitoring</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">مين بيعالج إيه؟</a></li><li><a href="#s3">جربي: مين هيتصرف؟</a></li><li><a href="#s4">الـ VM Monitoring</a></li><li><a href="#s5">الـ Host Isolation</a></li><li><a href="#s6">الـ isolation address</a></li><li><a href="#s7">الـ Demo</a></li><li><a href="#s8">جربي بنفسك</a></li><li><a href="#s9">الشروط</a></li><li><a href="#s10">كلمات مهمة</a></li><li><a href="#s11">خلي بالك</a></li><li><a href="#s12">اختبري نفسك</a></li><li><a href="#s13">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>لحد دلوقتي HA كان بيسأل: <strong>&quot;الـ Host عايش؟&quot;</strong>. بس فيه مشكلة تانية: الـ Host سليم، والـ VM مكتوب عليها Powered On، بس الـ Windows جواها <strong>مهنج</strong> على شاشة زرقا.</p>
+<p>بمثال المكاتب: المكتب مفتوح والنور شغال والموظفة قاعدة على الكرسي. بس <strong>مغمى عليها</strong>. اللي بيبص من بره شايف كل حاجة تمام.</p>
+<p>الحل: حد يعدي عليها كل شوية يقول &quot;إنتي معايا؟&quot;. لو مردتش، يفوقها. ده هو <strong dir="ltr">VM Monitoring</strong>.</p>
+<div class="note key"><b>الدرس كله في جملة</b>
+<b>VM Monitoring</b> بيراقب نبض الـ VM من جوه عن طريق VMware Tools، ولو النبض وقف بيعمل لها <b>reset</b> على نفس الـ Host.</div>
+
+<h2 id="s2">مين بيعالج إيه؟</h2>
+<p>شاشة <strong dir="ltr">Failures and responses</strong> فيها 5 إعدادات. كل واحد لمشكلة مختلفة:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>المشكلة</th>
+<th>الإعداد</th>
+<th>اللي بيحصل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الـ Host وقع</td>
+<td><strong dir="ltr">Host Failure Response</strong></td>
+<td>الـ VMs تقوم على Host تاني</td>
+</tr>
+<tr>
+<td>الـ Host شغال بس مقطوع عن الشبكة</td>
+<td><strong dir="ltr">Response for Host Isolation</strong></td>
+<td>إنتي بتختاري</td>
+</tr>
+<tr>
+<td>الـ Datastore راحت نهائي</td>
+<td><strong dir="ltr">Datastore with PDL</strong></td>
+<td>فيديو 73</td>
+</tr>
+<tr>
+<td>الـ Datastore مش بترد</td>
+<td><strong dir="ltr">Datastore with APD</strong></td>
+<td>فيديو 73</td>
+</tr>
+<tr>
+<td>الـ VM نفسها مهنجة</td>
+<td><strong dir="ltr">VM Monitoring</strong></td>
+<td>reset على <strong>نفس</strong> الـ Host</td>
+</tr>
+</tbody></table></div>
+<h2 id="s3">جربي: مين هيتصرف؟</h2>
+<div data-widget="watch"></div>
+
+<h2 id="s4">الـ VM Monitoring</h2>
+<ol class="flow">
+<li><b>النبض</b><span>الـ VMware Tools جوه الـ VM بتبعت heartbeat طول ما الـ OS شغال.</span></li>
+<li><b>النبض وقف</b><span>HA بيستنى مدة اسمها Failure interval.</span></li>
+<li><b>تأكيد</b><span>بيبص: الـ VM بتقرا أو بتكتب على الـ disk أو الـ network؟ لو أيوه، يبقى الـ Tools بس اللي وقفت، ومش بيعمل حاجة.</span></li>
+<li><b>Reset</b><span>مفيش نبض ومفيش حركة: بيعمل reset للـ VM.</span></li>
+</ol>
+
+<p>الخطوة 3 مهمة: من غيرها كان ممكن يعمل reset لـ VM سليمة عشان الـ Tools بس وقفت. مدة التأكيد دي في الـ default <strong>120 ثانية</strong>.</p>
+<h3>الحساسية</h3>
+<p>بعد كام ثانية من غير نبض يعتبرها مشكلة؟</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>High</th>
+<th>Medium</th>
+<th>Low</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Failure interval</td>
+<td>30 ثانية</td>
+<td>60 ثانية</td>
+<td>120 ثانية</td>
+</tr>
+<tr>
+<td>أقصى عدد resets</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>خلال</td>
+<td>ساعة</td>
+<td>24 ساعة</td>
+<td>7 أيام</td>
+</tr>
+</tbody></table></div>
+<p><strong>ليه فيه حد أقصى؟</strong> عشان لو الـ VM فيها مشكلة حقيقية، متفضلش تعمل reset للأبد. بعد 3 مرات HA بيسيبها، ولازم حد يبص عليها.</p>
+<p>فيه كمان <strong dir="ltr">Custom</strong> تكتبي الأرقام بنفسك.</p>
+<h3>الـ 3 اختيارات</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>بيراقب إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Disabled</strong></td>
+<td>ولا حاجة. <strong>ده اللي ظاهر في الديمو</strong></td>
+</tr>
+<tr>
+<td><strong dir="ltr">VM Monitoring Only</strong></td>
+<td>الـ OS عن طريق VMware Tools</td>
+</tr>
+<tr>
+<td><strong dir="ltr">VM and Application Monitoring</strong></td>
+<td>الـ OS وكمان <strong>البرنامج</strong> جواه</td>
+</tr>
+</tbody></table></div>
+<p>الـ <strong dir="ltr">Application Monitoring</strong> محتاج إن البرنامج نفسه يدعم إنه يبعت heartbeat لـ VMware. مش أي برنامج بينفع معاه.</p>
+<h2 id="s5">الـ Host Isolation</h2>
+<p>من فيديو 71: Host شغال، بس مقطوع عن باقي الـ Hosts <strong>وعن الـ isolation address</strong>. الـ VMs عليه نعمل فيها إيه؟</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>اللي بيحصل</th>
+<th>إمتى</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Disabled</strong></td>
+<td>الـ VMs تفضل شغالة مكانها</td>
+<td>لو شبكة الـ VMs منفصلة ولسه شغالة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Power off and restart VMs</strong></td>
+<td>يفصلها فجأة، وتقوم على Host تاني</td>
+<td>محتاجة سرعة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Shut down and restart VMs</strong></td>
+<td>يقفلها <strong>بأدب</strong>، وتقوم على Host تاني</td>
+<td>تخافي على الداتا</td>
+</tr>
+</tbody></table></div>
+<p>الفرق زي الكمبيوتر بتاعك: <strong dir="ltr">Shut down</strong> من قايمة Start، و <strong dir="ltr">Power off</strong> إنك تشدي الفيشة.</p>
+<div class="note"><b>Shut down محتاج VMware Tools</b>
+من غيرها مفيش حد يقول للـ OS يقفل نفسه. ولو الـ VM مقفلتش خلال <b>300 ثانية</b>، بيفصلها فجأة. المدة دي اسمها das.isolationshutdowntimeout.</div>
+
+<h2 id="s6">الـ isolation address</h2>
+<p>الـ Host بيعرف إنه مقطوع لما يعمل ping لعنوان ومحدش يرد. في الـ default ده الـ <strong dir="ltr">default gateway</strong>.</p>
+<p><strong>المشكلة:</strong> في شركات كتير الـ gateway مقفول عليه الـ ping. ساعتها العنوان ده مش هينفع نعتمد عليه.</p>
+<p><strong>الحل:</strong> في تاب <strong dir="ltr">Advanced Options</strong> تحطي حاجتين:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Value</th>
+<th>معناها</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>das.usedefaultisolationaddress</code></td>
+<td><code>false</code></td>
+<td>متستعملش الـ gateway</td>
+</tr>
+<tr>
+<td><code>das.isolationaddress0</code></td>
+<td>IP بيرد دايمًا</td>
+<td>استعمل ده بداله</td>
+</tr>
+</tbody></table></div>
+<p>ممكن تحطي لحد <strong>10 عناوين</strong>، من <code>das.isolationaddress0</code> لـ <code>das.isolationaddress9</code>. والأحسن واحد لكل management network، لأن الكتير بيبطأ الاكتشاف.</p>
+<div class="note"><b>متنسيش الخطوة دي</b>
+بعد ما تغيري options الـ isolation، لازم <b>تقفلي HA وتفتحيه تاني</b> عشان التغيير يشتغل. دي بتتنسي كتير، وسؤال امتحان حلو.</div>
+
+<h2 id="s7">الـ Demo</h2>
+<p>دوسي على أي صورة تكبر.</p>
+<ol>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=klQplxHdWJM&t=250s" target="_blank" rel="noopener">▶ 4:10</a> من <strong dir="ltr">Configure</strong> ثم <strong dir="ltr">vSphere Availability</strong> ثم <strong dir="ltr">EDIT</strong>، تاب <strong dir="ltr">Failures and responses</strong>.</p>
+<a class="shot" href="img/75/01-settings.webp" target="_blank"><img src="img/75/01-settings.webp" alt="شاشة Failures and responses" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=klQplxHdWJM&t=325s" target="_blank" rel="noopener">▶ 5:25</a> بيفتح <strong dir="ltr">Response for Host Isolation</strong>، والـ 3 اختيارات قدامك بالشرح.</p>
+<a class="shot" href="img/75/02-isolation.webp" target="_blank"><img src="img/75/02-isolation.webp" alt="Disabled و Power off و Shut down" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=klQplxHdWJM&t=525s" target="_blank" rel="noopener">▶ 8:45</a> بيختار <strong dir="ltr">Shut down and restart VMs</strong>.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=klQplxHdWJM&t=740s" target="_blank" rel="noopener">▶ 12:20</a> <strong dir="ltr">VM Monitoring</strong> على <strong dir="ltr">VM Monitoring Only</strong>.</p>
+<a class="shot" href="img/75/03-monitoring.webp" target="_blank"><img src="img/75/03-monitoring.webp" alt="VM Monitoring Only" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=klQplxHdWJM&t=860s" target="_blank" rel="noopener">▶ 14:20</a> وبعدها يوري <strong dir="ltr">VM and Application Monitoring</strong>.</p>
+<a class="shot" href="img/75/04-application.webp" target="_blank"><img src="img/75/04-application.webp" alt="VM and Application Monitoring" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=klQplxHdWJM&t=1175s" target="_blank" rel="noopener">▶ 19:35</a> بيفتح صفحة VMware لـ <strong dir="ltr">vSphere HA Advanced Options</strong> ويوري الـ options وشرحها.</p>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=klQplxHdWJM&t=1325s" target="_blank" rel="noopener">▶ 22:05</a> بيكتب الاتنين في <strong dir="ltr">Advanced Options</strong>: الـ default بقى <code>false</code>، والعنوان الجديد <code>192.168.100.101</code>. هو كاتب اسم الـ option من غير رقم في الآخر، وتوثيق VMware بيستعمله برقم من 0 لـ 9.</p>
+<a class="shot" href="img/75/05-advanced.webp" target="_blank"><img src="img/75/05-advanced.webp" alt="الـ option الأول false والتاني IP" loading="lazy"></a>
+</li>
+<li><p><a class="stamp" href="https://www.youtube.com/watch?v=klQplxHdWJM&t=1375s" target="_blank" rel="noopener">▶ 22:55</a> في صفحة VMware، الملاحظة بتاعة قفل HA وفتحه تاني.</p>
+</li>
+</ol>
+<p>في آخر الفيديو الإعدادات راجعة زي الأول: يعني كان بيوري بس، ومسيفش.</p>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح. الدرس ده مكتوب من شاشات الفيديو وتوثيق VMware، فممكن المهندس يكون قال تفاصيل زيادة بصوته. اسمعي الفيديو كمان.</p>
+
+<h2 id="s8">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> سيرفرات Windows بتهنج أحيانًا بالليل ومحدش بيلاحظ. وكمان الـ gateway في الشركة مش بيرد على الـ ping.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s9">الشروط</h2>
+<ul>
+<li><strong dir="ltr">vSphere HA</strong> شغال، و <strong dir="ltr">Enable Host Monitoring</strong> مفتوح.</li>
+<li><strong dir="ltr">VMware Tools</strong> متسطبة وشغالة جوه كل VM عايزة تراقبيها.</li>
+<li><strong dir="ltr">isolation address</strong> بيرد على الـ ping دايمًا.</li>
+<li>للـ Application Monitoring: برنامج بيدعمه.</li>
+</ul>
+<h2 id="s10">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">VM Monitoring</strong></td>
+<td>بيراقب الـ OS جوه الـ VM</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Application Monitoring</strong></td>
+<td>بيراقب البرنامج كمان</td>
+</tr>
+<tr>
+<td><strong dir="ltr">VMware Tools</strong></td>
+<td>برنامج جوه الـ VM، هو اللي بيبعت النبض</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Failure interval</strong></td>
+<td>نستنى قد إيه من غير نبض</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Reset</strong></td>
+<td>زي زرار Reset في الكمبيوتر</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Isolation response</strong></td>
+<td>نعمل إيه في الـ VMs لو الـ Host اتعزل</td>
+</tr>
+<tr>
+<td><strong dir="ltr">das</strong></td>
+<td>أول كلمة في أسماء options الـ HA</td>
+</tr>
+</tbody></table></div>
+<h2 id="s11">خلي بالك</h2>
+<ul>
+<li><strong>VM Monitoring بيعمل reset على نفس الـ Host.</strong> مش بينقل الـ VM.</li>
+<li><strong>من غير VMware Tools مفيش مراقبة.</strong> في فيديو 72 الـ <code>CentOS</code> كان مكتوب عليها إن VMware Tools مش متسطبة، يعني الميزة دي مش هتنفعها.</li>
+<li><strong>Host Monitoring غير VM Monitoring.</strong> الأول للـ Hosts، والتاني للـ OS جوه الـ VM.</li>
+<li><strong>الـ reset مش بيصلح السبب.</strong> لو VM بتعمل reset كل ليلة، دوري على المشكلة جواها.</li>
+<li><strong>Power off غير Shut down.</strong> الأول فجأة، والتاني بأدب ومحتاج Tools.</li>
+</ul>
+<h2 id="s12">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s13">مراجعة ليلة الامتحان</h2>
+<ol>
+<li><strong dir="ltr">VM Monitoring</strong>: نبض VMware Tools يقف، ومفيش disk ولا network I/O، يبقى <strong dir="ltr">reset</strong> على نفس الـ Host.</li>
+<li>الحساسية: <strong dir="ltr">High</strong> بعد 30 ثانية، و <strong dir="ltr">Medium</strong> بعد 60، و <strong dir="ltr">Low</strong> بعد 120. وأقصى حاجة 3 مرات reset.</li>
+<li>Isolation response: <strong dir="ltr">Disabled</strong> أو <strong dir="ltr">Power off</strong> أو <strong dir="ltr">Shut down</strong>. الأخير محتاج <strong dir="ltr">VMware Tools</strong> وبيستنى <strong>300 ثانية</strong>.</li>
+<li>الـ isolation address في الـ default هو الـ <strong dir="ltr">gateway</strong>. تغيريه بـ <code>das.isolationaddress0</code>، وتخلي <code>das.usedefaultisolationaddress</code> بـ <code>false</code>.</li>
+<li>بعد تغيير options الـ isolation: <strong>اقفلي HA وافتحيه تاني</strong>.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: محاضرة 76 (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2075%3A%20vSphere%20HA%20VM%20Monitoring.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F75.html%0ATopic%3A%20vSphere%20HA%20VM%20Monitoring%2C%20host%20isolation%20response%20and%20isolation%20addresses%20(vSphere%207.0).%0AVM%20Monitoring%20watches%20VMware%20Tools%20heartbeats%3B%20if%20they%20stop%20and%20there%20is%20no%20disk%20or%20network%20I%2FO%20(checked%20over%20120%20s%20by%20default)%2C%20HA%20resets%20the%20VM%20on%20the%20same%20host.%20Sensitivity%3A%20High%2030%20s%20%2F%203%20resets%20per%201%20hour%3B%20Medium%2060%20s%20%2F%203%20per%2024%20hours%3B%20Low%20120%20s%20%2F%203%20per%207%20days.%20Application%20Monitoring%20also%20needs%20an%20app%20that%20sends%20heartbeats.%0AHost%20isolation%20response%3A%20Disabled%20(VMs%20keep%20running%2C%20shown%20as%20set%20in%20the%20demo)%2C%20Power%20off%20and%20restart%20VMs%2C%20Shut%20down%20and%20restart%20VMs%20(needs%20VMware%20Tools%3B%20powered%20off%20after%20300%20s%2C%20das.isolationshutdowntimeout).%0AIsolation%20address%20defaults%20to%20the%20default%20gateway.%20Change%20with%20das.usedefaultisolationaddress%3Dfalse%20and%20das.isolationaddress0..9%3B%20HA%20must%20be%20disabled%20and%20re-enabled%20for%20these%20to%20take%20effect.%0ADemo%3A%20Cairo-Cluster%2C%20Edit%20Cluster%20Settings%20%3E%20Failures%20and%20responses%20and%20Advanced%20Options%3B%20settings%20shown%2C%20then%20left%20as%20they%20were.%0AAnalogy%20used%3A%20an%20employee%20at%20the%20desk%20who%20has%20fainted%3B%20someone%20checks%20on%20her%20regularly.%0ANext%20lesson%3A%2076.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 75: vSphere HA VM Monitoring.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/75.html
+Topic: vSphere HA VM Monitoring, host isolation response and isolation addresses (vSphere 7.0).
+VM Monitoring watches VMware Tools heartbeats; if they stop and there is no disk or network I/O (checked over 120 s by default), HA resets the VM on the same host. Sensitivity: High 30 s / 3 resets per 1 hour; Medium 60 s / 3 per 24 hours; Low 120 s / 3 per 7 days. Application Monitoring also needs an app that sends heartbeats.
+Host isolation response: Disabled (VMs keep running, shown as set in the demo), Power off and restart VMs, Shut down and restart VMs (needs VMware Tools; powered off after 300 s, das.isolationshutdowntimeout).
+Isolation address defaults to the default gateway. Change with das.usedefaultisolationaddress=false and das.isolationaddress0..9; HA must be disabled and re-enabled for these to take effect.
+Demo: Cairo-Cluster, Edit Cluster Settings &gt; Failures and responses and Advanced Options; settings shown, then left as they were.
+Analogy used: an employee at the desk who has fainted; someone checks on her regularly.
+Next lesson: 76.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"VM مكتوب عليها Powered On، بس الـ Windows جواها مهنج. مين يكتشفها؟","options":["Host Monitoring","Admission Control","VM Monitoring","Datastore Heartbeat"],"answer":2,"why":"الـ Host سليم والـ VM شغالة. اللي بيبص جوه الـ OS هو VM Monitoring."},{"q":"VM Monitoring بيعرف حالة الـ OS عن طريق:","options":["VMware Tools heartbeats","ping على الـ VM","الـ default gateway","الـ vCLS"],"answer":0,"why":"الـ Tools جوه الـ VM هي اللي بتبعت النبض."},{"q":"لما VM Monitoring يتأكد إن الـ OS وقف، بيعمل:","options":["vMotion لـ Host تاني","snapshot","clone","reset على نفس الـ Host"],"answer":3,"why":"الـ Host سليم، فمفيش داعي تتنقل."},{"q":"نبض الـ Tools وقف، بس الـ VM لسه بتكتب على الـ disk. HA:","options":["بيعمل reset فورًا","مش بيعمل reset","بيقفل الـ Host","بيمسح الـ VM"],"answer":1,"why":"الحركة معناها إن الـ OS شغال، والمشكلة غالبًا في الـ Tools بس."},{"q":"حساسية High، الـ Failure interval بتاعها:","options":["120 ثانية","60 ثانية","30 ثانية","300 ثانية"],"answer":2,"why":"High بعد 30 ثانية، و Medium بعد 60، و Low بعد 120."},{"q":"ليه فيه حد أقصى لعدد الـ resets؟","options":["عشان VM فيها مشكلة حقيقية متفضلش تعمل reset للأبد","عشان الـ license","عشان الـ Datastore متتمليش","عشان الـ vCenter يرتاح"],"answer":0,"why":"بعد 3 مرات في المدة المحددة، HA بيسيبها لحد ما حد يشوفها."},{"q":"أنهي isolation response محتاج VMware Tools؟","options":["Disabled","Power off and restart VMs","كلهم","Shut down and restart VMs"],"answer":3,"why":"عشان يقول للـ OS يقفل نفسه بأدب. لو مقفلش في 300 ثانية بيتفصل."},{"q":"الـ gateway مش بيرد على ping. أنهي option بيحدد عنوان بديل؟","options":["das.slotmeminmb","das.isolationaddress0","das.heartbeatDsPerHost","das.isolationshutdowntimeout"],"answer":1,"why":"ومعاه das.usedefaultisolationaddress = false عشان ميستعملش الـ gateway."},{"q":"غيرتي das.isolationaddress0. عشان يشتغل لازم:","options":["restart لكل الـ VMs","تزودي Datastore","تقفلي HA وتفتحيه تاني","تعملي Cluster جديد"],"answer":2,"why":"options الـ isolation مش بتشتغل غير بعد ما تقفلي HA وتفتحيه."},{"q":"عايزة HA يراقب البرنامج اللي جوه الـ VM كمان. تختاري:","options":["VM and Application Monitoring","VM Monitoring Only","Proactive HA","Enable Host Monitoring"],"answer":0,"why":"بشرط إن البرنامج نفسه يدعم إرسال الـ heartbeat."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Edit Cluster Settings | Failures and responses","task":"Reconfigure cluster","steps":[{"name":"VM Monitoring","ask":"Windows بيهنج والـ VM مكتوب عليها Powered On.","ok":1,"options":[["Disabled","كده محدش هيلاحظ لحد الصبح."],["VM Monitoring Only","مظبوط. هيراقب الـ OS ويعمل reset لو وقف."],["VM and Application Monitoring","محتاج برنامج بيدعم الميزة. المشكلة هنا في الـ OS نفسه."]]},{"name":"Before you continue","ask":"إيه اللازم يكون جوه كل VM؟","ok":2,"options":[["Static IP","النبض ده مش بيعتمد على IP الـ VM."],["Snapshot","الـ snapshot مالهاش علاقة بالمراقبة."],["VMware Tools","مظبوط. هي اللي بتبعت النبض."]]},{"name":"Response for Host Isolation","ask":"لو Host اتعزل، عايزين الـ VMs تقوم على Host تاني، وخايفين على الداتا.","ok":2,"options":[["Disabled","كده هتفضل على الـ Host المعزول."],["Power off and restart VMs","هتقوم في مكان تاني، بس زي ما تشدي الفيشة. ممكن داتا تضيع."],["Shut down and restart VMs","مظبوط. بتقفل بأدب الأول."]]},{"name":"Advanced Options","ask":"الـ gateway مش بيرد على ping. تعملي إيه؟","ok":0,"options":[["das.usedefaultisolationaddress = false + das.isolationaddress0","مظبوط. عنوان بيرد دايمًا بدل الـ gateway."],["das.ignoreInsufficientHbDatastore = true","دي بتخفي تحذير الـ heartbeat datastores، موضوع تاني."],["Disable Host Monitoring","كده HA مش هيراقب الـ Hosts أصلًا."]]},{"name":"Apply","ask":"غيرتي options الـ isolation. إيه الخطوة الأخيرة؟","ok":1,"options":[["Reboot vCenter","مش محتاجة."],["Disable and re-enable vSphere HA","مظبوط. من غيرها التغيير مش هيشتغل."],["Nothing","الـ options دي بالذات مش بتشتغل غير بعد قفل HA وفتحه."]]}],"summary":[["VM Monitoring","VM Monitoring Only"],["Host isolation","Shut down and restart VMs"],["Isolation address","Custom IP"],["vSphere HA","Turned off, then on"]],"done":"دلوقتي لو Windows هنج بالليل، HA هيعمل له reset لوحده."}</script>
+<script src="app.js"></script>
+</body>
+</html>
