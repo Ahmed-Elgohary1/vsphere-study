@@ -569,6 +569,22 @@ function join(root) {
           : [true, size === 'diff' ? 'أيوه. المساحة والسرعة المختلفة مش مشكلة.' : 'أيوه، كله تمام.']);
 }
 
+/* Lesson 89: which Storage DRS rule fits this case? */
+function apart(root) {
+  const right = { disks: 'vmdk', copies: 'vm', normal: 'none' };
+  picker(root, 'apart', [
+    ['need', 'الموقف', [['normal', 'هاردين عاديين لنفس الـ VM'], ['disks', 'هاردين لنفس الـ VM عليهم ضغط'], ['copies', 'اتنين VMs نسخة من بعض']]],
+    ['rule', 'القاعدة', [['none', 'من غير قاعدة (الـ default)'], ['vmdk', 'قاعدة VMDK anti-affinity'], ['vm', 'قاعدة VM anti-affinity']]],
+    ['stores', 'عدد الـ datastores', [['one', 'واحد'], ['two', 'اتنين']]],
+  ], ({ need, rule, stores }) => rule !== right[need]
+    ? [false, need === 'normal' ? 'لأ. مفيش سبب للفصل. الـ default بيخلي هارداتها مع بعض، وده المطلوب.'
+      : need === 'disks' ? (rule === 'vm' ? 'لأ. دي بتفصل VMs عن بعض. إنتي عندك VM واحدة.' : 'لأ. الـ default هيخليهم مع بعض، والزحمة هتفضل.')
+        : rule === 'vmdk' ? 'لأ. دي لهاردات VM واحدة. إنتي عندك اتنين VMs.' : 'لأ. من غير قاعدة، ممكن الاتنين يبقوا على نفس الـ datastore ويقعوا مع بعض.']
+    : need === 'normal' ? [true, 'أيوه. هارداتها مع بعض، ومش محتاجة تعملي حاجة.']
+      : stores === 'one' ? [false, 'القاعدة صح، بس مفيش datastore تاني تبعدي عليه.']
+        : [true, need === 'disks' ? 'أيوه. كل هارد على datastore، والضغط اتقسم.' : 'أيوه. لو datastore وقع، النسخة التانية موجودة.']);
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -605,7 +621,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, join, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, join, apart, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

@@ -1,0 +1,8 @@
+Topic: Storage DRS affinity and anti-affinity rules and VM overrides (vSphere 7.0).
+Affinity = together, anti-affinity = apart. These rules are about virtual disks on datastores in a datastore cluster; DRS rules (lesson 79) are about VMs on hosts.
+Three cases: (1) Intra-VM VMDK affinity, the default ("Keep VMDKs together by default" in Advanced options): all disks of a VM on one datastore, so the VM depends on one datastore only. (2) Intra-VM VMDK anti-affinity: chosen disks of one VM on different datastores, for disks with heavy I/O; all or a subset; needs 2+ disks. (3) VM anti-affinity: different VMs on different datastores, for redundant VMs such as two domain controllers or file servers.
+Storage DRS will not move a disk in a way that breaks a rule; it uses a third datastore or leaves it.
+Demo: datastore cluster > Configure > Rules > Add. Rule sDRS-VMs-Diff-DSs (VM anti-affinity) for Mail-SRV01 and Web-SRV01. Then a VMDK anti-affinity rule on Web-SRV01 (Hard disk 1 and 2) was rejected: "The rule 'sDRS-VMs-Diff-DSs' conflicts with this rule". Reason (VMware docs): a VM in a VM anti-affinity rule must keep its own disks together. Only VMs inside the datastore cluster are listed.
+VM Overrides (Configure > VM Overrides): per-VM Storage DRS automation level (for example Disabled) and Keep VMDKs together (No = not required to be together, which is not the same as anti-affinity).
+Analogy used: packing travel bags (bag = datastore): laptop and charger in one bag; two heavy things in two bags; a key and its copy in different bags so losing one bag does not lose both.
+Next lesson: 90, VM Snapshots.

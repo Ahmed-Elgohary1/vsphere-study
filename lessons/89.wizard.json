@@ -1,0 +1,89 @@
+{
+ "title": "Add Storage DRS Rule",
+ "task": "Keep DC01 and DC02 on different datastores",
+ "steps": [
+  {
+   "name": "Open Rules",
+   "ask": "هتبدأي منين؟",
+   "ok": 1,
+   "options": [
+    [
+     "الـ Host Cluster، وبعدها Configure",
+     "دي قواعد DRS، بتفصل على الـ Hosts."
+    ],
+    [
+     "الـ Datastore Cluster، وبعدها Configure و Rules",
+     "مظبوط. دي قواعد مكان الهاردات."
+    ]
+   ]
+  },
+  {
+   "name": "Rule type",
+   "ask": "DC01 و DC02 اتنين VMs نسخة من بعض.",
+   "ok": 0,
+   "options": [
+    [
+     "نوع VM anti-affinity",
+     "مظبوط. كل VM على datastore مختلف."
+    ],
+    [
+     "نوع VMDK anti-affinity",
+     "ده لهاردات VM واحدة بس."
+    ]
+   ]
+  },
+  {
+   "name": "Virtual machines",
+   "ask": "تضيفي مين؟",
+   "ok": 2,
+   "options": [
+    [
+     "تضيفي DC01 بس",
+     "VM واحدة هتبعد عن مين؟"
+    ],
+    [
+     "تضيفي كل الـ VMs",
+     "هتحتاجي datastore لكل واحدة."
+    ],
+    [
+     "تضيفي DC01 و DC02",
+     "مظبوط. الأصل والنسخة بس."
+    ]
+   ]
+  },
+  {
+   "name": "Enable rule",
+   "ask": "عايزاها تشتغل من دلوقتي.",
+   "ok": 0,
+   "options": [
+    [
+     "تسيبي Enable rule متعلم عليها",
+     "مظبوط. القاعدة شغالة."
+    ],
+    [
+     "تشيلي علامة Enable rule",
+     "هتتحفظ، بس واقفة."
+    ]
+   ]
+  }
+ ],
+ "summary": [
+  [
+   "Rule name",
+   "DCs-Diff-DSs"
+  ],
+  [
+   "Rule type",
+   "VM anti-affinity"
+  ],
+  [
+   "VMs",
+   "DC01, DC02"
+  ],
+  [
+   "Enabled",
+   "Yes"
+  ]
+ ],
+ "done": "لو datastore واحد حصل فيه مشكلة، واحد من الاتنين هيفضل شغال."
+}

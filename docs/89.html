@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>89 - sDRS Anti Affinity Rules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=mQh0ynGgS_Y" target="_blank" rel="noopener">الفيديو على YouTube (14:22)</a></header>
+<main data-lesson="89">
+<p class="num">فيديو 89</p>
+<h1>sDRS Anti Affinity Rules</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">الفرق بينه وبين قواعد DRS</a></li><li><a href="#s3">التلات حالات</a></li><li><a href="#s4">الـ Demo</a></li><li><a href="#s5">استثناء لـ VM واحدة: VM Overrides</a></li><li><a href="#s6">جربي: أنهي قاعدة؟</a></li><li><a href="#s7">جربي بنفسك</a></li><li><a href="#s8">الشروط</a></li><li><a href="#s9">كلمات مهمة</a></li><li><a href="#s10">خلي بالك</a></li><li><a href="#s11">اختبري نفسك</a></li><li><a href="#s12">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>مسافرة، وبترتبي الشنط. فيه 3 مواقف.</p>
+<p><strong>1. اللابتوب والشاحن.</strong> بيتستعملوا مع بعض، يبقى في <strong>شنطة واحدة</strong>.</p>
+<svg class="draw" viewBox="0 0 360 126" role="img" aria-label="اللابتوب والشاحن في شنطة واحدة"><path d="M162 24v-8a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v8" fill="none" stroke="#8a8f98" stroke-width="4"/><rect class="room " x="105" y="24" width="150" height="92" rx="8"/><text x="180" y="41" class="b">شنطة واحدة</text><rect class="room store" x="184" y="62" width="62" height="32" rx="8"/><text x="215" y="83" class="storage">لابتوب</text><rect class="room store" x="114" y="62" width="62" height="32" rx="8"/><text x="145" y="83" class="storage">شاحن</text><g class="yes"><circle cx="280" cy="72" r="10"/><path d="M275 72l4 4l6-7"/></g></svg>
+
+<p><strong>2. حاجتين تقال.</strong> لو في شنطة واحدة، الشنطة هتبقى تقيلة جدًا. قسميهم على <strong>شنطتين</strong>.</p>
+<svg class="draw" viewBox="0 0 360 126" role="img" aria-label="حاجتين تقال، كل واحدة في شنطة"><path d="M247 24v-8a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v8" fill="none" stroke="#8a8f98" stroke-width="4"/><rect class="room " x="200" y="24" width="130" height="92" rx="8"/><text x="265" y="41" class="b">شنطة 1</text><rect class="room store" x="225" y="62" width="80" height="32" rx="8"/><text x="265" y="83" class="storage">كتب تقيلة</text><path d="M77 24v-8a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v8" fill="none" stroke="#8a8f98" stroke-width="4"/><rect class="room " x="30" y="24" width="130" height="92" rx="8"/><text x="95" y="41" class="b">شنطة 2</text><g class="moves" style="--dx:170px;--dy:0px"><rect class="room store" x="55" y="62" width="80" height="32" rx="8"/><text x="95" y="83" class="storage">كتب تقيلة</text></g><g class="arrow store"><path d="M196 78L172.0 78.0"/><path class="tip" d="M166 78L175.9 82.8L175.9 73.2z"/></g></svg>
+
+<p><strong>3. المفتاح ونسخته.</strong> لو الاتنين في شنطة واحدة وضاعت، النسخة مالهاش فايدة. كل واحد في <strong>شنطة</strong>.</p>
+<svg class="draw" viewBox="0 0 360 148" role="img" aria-label="المفتاح في شنطة ونسخته في شنطة تانية، والأولى ضاعت"><g class="gone"><path d="M247 24v-8a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v8" fill="none" stroke="#8a8f98" stroke-width="4"/><rect class="room " x="200" y="24" width="130" height="92" rx="8"/><text x="265" y="41" class="b">شنطة 1</text><rect class="room store" x="225" y="62" width="80" height="32" rx="8"/><text x="265" y="83" class="storage">المفتاح</text></g><g class="no"><circle cx="330" cy="24" r="10"/><path d="M326 20l8 8m0-8l-8 8"/></g><text x="265" y="138" class="bad">ضاعت</text><path d="M77 24v-8a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v8" fill="none" stroke="#8a8f98" stroke-width="4"/><rect class="room " x="30" y="24" width="130" height="92" rx="8"/><text x="95" y="41" class="b">شنطة 2</text><rect class="room store" x="55" y="62" width="80" height="32" rx="8"/><text x="95" y="83" class="storage">النسخة</text><g class="yes"><circle cx="30" cy="24" r="10"/><path d="M25 24l4 4l6-7"/></g><text x="95" y="138" class="compute">لسه معاكي مفتاح</text></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الشنطة</td>
+<td><strong dir="ltr">Datastore</strong></td>
+</tr>
+<tr>
+<td>اللابتوب والشاحن مع بعض</td>
+<td>هاردات نفس الـ VM مع بعض. ده الـ <strong dir="ltr">default</strong></td>
+</tr>
+<tr>
+<td>الحاجتين التقال</td>
+<td>هاردين لنفس الـ VM، عليهم شغل كتير: <strong dir="ltr">VMDK anti-affinity</strong></td>
+</tr>
+<tr>
+<td>المفتاح ونسخته</td>
+<td>اتنين VMs نسخة من بعض: <strong dir="ltr">VM anti-affinity</strong></td>
+</tr>
+</tbody></table></div>
+<div class="note key"><b>الدرس كله في جملة</b>
+الـ <b>Affinity</b> يعني مع بعض، والـ <b>Anti-Affinity</b> يعني بعيد عن بعض. وهنا بنتكلم عن <b>مكان الهاردات على الـ datastores</b>.</div>
+
+<h2 id="s2">الفرق بينه وبين قواعد DRS</h2>
+<p>الكلمتين دول قابلوكي في درس 79. نفس الفكرة، بس المكان اختلف:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>قواعد DRS (درس 79)</th>
+<th>قواعد Storage DRS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>بتفصل إيه؟</strong></td>
+<td>VMs</td>
+<td>هاردات</td>
+</tr>
+<tr>
+<td><strong>على إيه؟</strong></td>
+<td>Hosts</td>
+<td>Datastores</td>
+</tr>
+<tr>
+<td><strong>بتتعمل فين؟</strong></td>
+<td>الـ Host Cluster</td>
+<td>الـ Datastore Cluster</td>
+</tr>
+</tbody></table></div>
+<p>يعني ممكن اتنين VMs يكونوا على <strong>نفس الـ Host</strong>، وهارداتهم على datastores <strong>مختلفة</strong>. كل قاعدة لوحدها.</p>
+<h2 id="s3">التلات حالات</h2>
+<h3>1. الـ default: هاردات الـ VM مع بعض</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=mQh0ynGgS_Y&t=114s" target="_blank" rel="noopener">▶ 1:54</a> اسمها <strong dir="ltr">Intra-VM VMDK Affinity</strong>. كلمة Intra-VM يعني &quot;جوه نفس الـ VM&quot;:</p>
+<a class="shot" href="img/89/01-affinity.webp" target="_blank"><img src="img/89/01-affinity.webp" alt="كل هاردات الـ VM في نفس الـ datastore" loading="lazy"></a>
+<p><strong>ليه ده الـ default؟</strong> الـ VM اللي هارداتها في مكان واحد معتمدة على datastore واحد بس. لو هارداتها على اتنين، عطل <strong>أي واحد</strong> فيهم يأثر عليها.</p>
+<h3>2. هاردات نفس الـ VM بعيد عن بعض</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=mQh0ynGgS_Y&t=175s" target="_blank" rel="noopener">▶ 2:55</a> اسمها <strong dir="ltr">Intra-VM VMDK Anti-Affinity</strong>، عكس الأولى:</p>
+<a class="shot" href="img/89/02-vmdk-anti.webp" target="_blank"><img src="img/89/02-vmdk-anti.webp" alt="هاردات نفس الـ VM على datastores مختلفة" loading="lazy"></a>
+<p><strong>إمتى؟</strong> VM عليها هاردين، والاتنين بيقروا ويكتبوا كتير. مع بعض هيزحموا الـ datastore.</p>
+<ul>
+<li>مش لازم كل الهاردات. لو عندها 4، ممكن تختاري 2 بس يتفصلوا.</li>
+<li>لو Storage DRS عايز ينقل هارد بسبب الزحمة، <strong>مش هينقله</strong> للـ datastore اللي عليه الهارد التاني. يا يلاقي واحد تالت، يا يسيبه مكانه.</li>
+</ul>
+<h3>3. اتنين VMs بعيد عن بعض</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=mQh0ynGgS_Y&t=297s" target="_blank" rel="noopener">▶ 4:57</a> اسمها <strong dir="ltr">VM Anti-Affinity</strong>:</p>
+<a class="shot" href="img/89/03-vm-anti.webp" target="_blank"><img src="img/89/03-vm-anti.webp" alt="كل VM على datastore مختلف" loading="lazy"></a>
+<p><strong>إمتى؟</strong> اتنين VMs نسخة من بعض، زي اتنين Domain Controllers أو اتنين File Servers. لو الاتنين على نفس الـ datastore وحصل فيه مشكلة، <strong>الأصل والنسخة وقعوا مع بعض</strong>.</p>
+<p>وتنفع كمان لو الاتنين عليهم شغل كتير.</p>
+<h2 id="s4">الـ Demo</h2>
+<h3>الـ default مكانه فين؟</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=mQh0ynGgS_Y&t=459s" target="_blank" rel="noopener">▶ 7:39</a> من الـ Datastore Cluster: <strong dir="ltr">Configure</strong>، وبعدها <strong dir="ltr">Storage DRS</strong>، وبعدها <strong dir="ltr">Edit</strong>، وبعدها تاب <strong dir="ltr">Advanced options</strong>:</p>
+<a class="shot" href="img/89/04-default.webp" target="_blank"><img src="img/89/04-default.webp" alt="Keep VMDKs together by default" loading="lazy"></a>
+<p>العلامة دي شغالة من الأول، وبتمشي على <strong>كل</strong> الـ VMs اللي جوه.</p>
+<h3>القاعدة الأولى: VM anti-affinity</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=mQh0ynGgS_Y&t=496s" target="_blank" rel="noopener">▶ 8:16</a> من <strong dir="ltr">Configure</strong> وبعدها <strong dir="ltr">Rules</strong>، دوسي <strong dir="ltr">Add</strong>:</p>
+<a class="shot" href="img/89/05-vm-rule.webp" target="_blank"><img src="img/89/05-vm-rule.webp" alt="قاعدة VM anti-affinity" loading="lazy"></a>
+<ol>
+<li>اكتبي اسم للقاعدة.</li>
+<li><strong dir="ltr">Rule type</strong>: اختاري VM anti-affinity.</li>
+<li>من <strong dir="ltr">Add</strong> اختاري الـ VMs. المهندس اختار Mail-SRV01 و Web-SRV01.</li>
+<li>دوسي <strong dir="ltr">OK</strong>.</li>
+</ol>
+<p>القاعدة ظهرت في القايمة، وتحتها كل VM وهي على أنهي datastore:</p>
+<a class="shot" href="img/89/06-list.webp" target="_blank"><img src="img/89/06-list.webp" alt="القاعدة في القايمة" loading="lazy"></a>
+<p>وفي أي وقت تقدري تعدليها، أو تمسحيها، أو توقفيها بس من علامة <strong dir="ltr">Enable rule</strong>.</p>
+<h3>القاعدة التانية: VMDK anti-affinity</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=mQh0ynGgS_Y&t=571s" target="_blank" rel="noopener">▶ 9:31</a> نفس الشاشة، بس غيري الـ <strong dir="ltr">Rule type</strong>. وهنا بتختاري <strong>VM واحدة</strong>، وبعدها تعلمي على هارداتها:</p>
+<a class="shot" href="img/89/07-vmdk-rule.webp" target="_blank"><img src="img/89/07-vmdk-rule.webp" alt="قاعدة VMDK anti-affinity" loading="lazy"></a>
+<p>الـ VM لازم يكون عندها <strong>هاردين على الأقل</strong>. لما المهندس اختار Mail-SRV01 ظهر هارد واحد، فالقاعدة مالهاش لازمة هناك.</p>
+<div class="note"><b>مش لاقية الـ VM في القايمة؟</b>
+القايمة بتوريكي بس الـ VMs اللي هارداتها <b>جوه الـ Datastore Cluster</b>. الباقي برّه، والقواعد مالهاش دعوة بيه.</div>
+
+<h3>ليه رفض القاعدة التانية؟</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=mQh0ynGgS_Y&t=686s" target="_blank" rel="noopener">▶ 11:26</a> داس OK، وطلع خطأ:</p>
+<a class="shot" href="img/89/08-conflict.webp" target="_blank"><img src="img/89/08-conflict.webp" alt="القاعدتين بيتعارضوا" loading="lazy"></a>
+<p>الرسالة بتقول إن القاعدة الأولى <strong>بتتعارض</strong> مع دي. السبب إن Web-SRV01 موجودة في الاتنين:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>القاعدة</th>
+<th>محتاجة إيه من Web-SRV01</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">VM anti-affinity</strong></td>
+<td>هارداتها تكون <strong>مع بعض</strong>، وبعيد عن Mail-SRV01</td>
+</tr>
+<tr>
+<td><strong dir="ltr">VMDK anti-affinity</strong></td>
+<td>هارداتها تكون <strong>بعيد عن بعض</strong></td>
+</tr>
+</tbody></table></div>
+<p>ماينفعش الاتنين على نفس الـ VM. فـ vCenter <strong>رفض الجديدة</strong> وساب القديمة.</p>
+<p>المهندس قال إن فيه تعارض من غير تفاصيل. السبب ده من توثيق VMware: أي VM في قاعدة VM anti-affinity لازم هارداتها تكون مع بعض.</p>
+<h2 id="s5">استثناء لـ VM واحدة: VM Overrides</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=mQh0ynGgS_Y&t=757s" target="_blank" rel="noopener">▶ 12:37</a> عايزة VM واحدة تمشي بطريقة مختلفة، من غير ما تغيري الإعداد للكل؟ من <strong dir="ltr">Configure</strong> وبعدها <strong dir="ltr">VM Overrides</strong>، دوسي <strong dir="ltr">Add</strong> واختاريها:</p>
+<a class="shot" href="img/89/09-override.webp" target="_blank"><img src="img/89/09-override.webp" alt="إعدادات خاصة بـ VM واحدة" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>لو غيرتيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Storage DRS Automation Level</strong></td>
+<td>لو اخترتي <strong dir="ltr">Disabled</strong>، الـ VM دي مش هتتنقل لوحدها</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Keep VMDKs together</strong></td>
+<td>لو اخترتي <strong dir="ltr">No</strong>، مش لازم هارداتها تفضل مع بعض</td>
+</tr>
+</tbody></table></div>
+<p>نفس فكرة الـ VM Overrides في درس 76. المهندس بيقول استعمالها قليل، بس بتحل مشاكل لو عندك VMs كتير ومختلفة.</p>
+<div class="note"><b>No مش زي Anti-Affinity</b>
+<b>No</b> يعني "مش لازم مع بعض"، وممكن يفضلوا مع بعض عادي. إنما <b>VMDK anti-affinity</b> يعني "لازم بعيد".</div>
+
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s6">جربي: أنهي قاعدة؟</h2>
+<p>اختاري الموقف والقاعدة وعدد الـ datastores:</p>
+<div data-widget="apart"></div>
+
+<h2 id="s7">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> عندك DC01 و DC02، والاتنين Domain Controllers نسخة من بعض. امنعيهم يكونوا على نفس الـ datastore.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s8">الشروط</h2>
+<ul>
+<li><strong dir="ltr">Datastore Cluster</strong>، و Storage DRS شغال عليه (درس 88).</li>
+<li>هاردات الـ VMs تكون جوه الـ Cluster ده.</li>
+<li>عدد كافي من الـ datastores. لو عايزة تفصلي 2، لازم 2 على الأقل. والتالت بيدي مساحة للحركة.</li>
+<li>لـ VMDK anti-affinity: الـ VM عندها هاردين أو أكتر.</li>
+<li>لـ VM anti-affinity: هاردات كل VM تكون مع بعض.</li>
+</ul>
+<h2 id="s9">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Affinity</strong></td>
+<td>مع بعض</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Anti-Affinity</strong></td>
+<td>بعيد عن بعض</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Intra-VM</strong></td>
+<td>جوه نفس الـ VM</td>
+</tr>
+<tr>
+<td><strong dir="ltr">VMDK</strong></td>
+<td>ملف هارد الـ VM</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Rule</strong></td>
+<td>قاعدة Storage DRS بيلتزم بيها</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Conflict</strong></td>
+<td>قاعدتين عكس بعض</td>
+</tr>
+<tr>
+<td><strong dir="ltr">VM Override</strong></td>
+<td>إعداد خاص بـ VM واحدة</td>
+</tr>
+</tbody></table></div>
+<h2 id="s10">خلي بالك</h2>
+<ul>
+<li><strong dir="ltr">VMDK anti-affinity</strong>: هاردات VM <strong>واحدة</strong>. <strong dir="ltr">VM anti-affinity</strong>: <strong>اتنين</strong> VMs أو أكتر. دي أكتر حاجة بتلخبط.</li>
+<li><strong>Anti-Affinity مش Backup.</strong> بتبعد النسختين عن بعض، بس مش بتعمل نسخة.</li>
+<li><strong>فصل هاردات الـ VM ليه تمن.</strong> السرعة أحسن، بس الـ VM بقت معتمدة على كذا datastore.</li>
+<li><strong>قاعدة Storage DRS مش بتفصل على الـ Hosts.</strong> لو عايزة الاتنين، اعملي قاعدة DRS كمان.</li>
+</ul>
+<h2 id="s11">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s12">مراجعة ليلة الامتحان</h2>
+<ol>
+<li>الـ default: هاردات الـ VM <strong>مع بعض</strong> على نفس الـ datastore.</li>
+<li><strong dir="ltr">VMDK anti-affinity</strong>: هاردات نفس الـ VM على datastores مختلفة.</li>
+<li><strong dir="ltr">VM anti-affinity</strong>: كل VM على datastore مختلف.</li>
+<li>اتنين Domain Controllers؟ <strong dir="ltr">VM anti-affinity</strong>.</li>
+<li>VM واحدة وهارداتها عليها ضغط؟ <strong dir="ltr">VMDK anti-affinity</strong>.</li>
+<li>القاعدتين على <strong>نفس الـ VM</strong> بيتعارضوا، والجديدة بتترفض.</li>
+<li>المكان: <strong dir="ltr">Configure</strong> وبعدها <strong dir="ltr">Rules</strong>.</li>
+<li>استثناء لـ VM واحدة: <strong dir="ltr">VM Overrides</strong>.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: VM Snapshots (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2089%3A%20sDRS%20Anti%20Affinity%20Rules.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F89.html%0ATopic%3A%20Storage%20DRS%20affinity%20and%20anti-affinity%20rules%20and%20VM%20overrides%20(vSphere%207.0).%0AAffinity%20%3D%20together%2C%20anti-affinity%20%3D%20apart.%20These%20rules%20are%20about%20virtual%20disks%20on%20datastores%20in%20a%20datastore%20cluster%3B%20DRS%20rules%20(lesson%2079)%20are%20about%20VMs%20on%20hosts.%0AThree%20cases%3A%20(1)%20Intra-VM%20VMDK%20affinity%2C%20the%20default%20(%22Keep%20VMDKs%20together%20by%20default%22%20in%20Advanced%20options)%3A%20all%20disks%20of%20a%20VM%20on%20one%20datastore%2C%20so%20the%20VM%20depends%20on%20one%20datastore%20only.%20(2)%20Intra-VM%20VMDK%20anti-affinity%3A%20chosen%20disks%20of%20one%20VM%20on%20different%20datastores%2C%20for%20disks%20with%20heavy%20I%2FO%3B%20all%20or%20a%20subset%3B%20needs%202%2B%20disks.%20(3)%20VM%20anti-affinity%3A%20different%20VMs%20on%20different%20datastores%2C%20for%20redundant%20VMs%20such%20as%20two%20domain%20controllers%20or%20file%20servers.%0AStorage%20DRS%20will%20not%20move%20a%20disk%20in%20a%20way%20that%20breaks%20a%20rule%3B%20it%20uses%20a%20third%20datastore%20or%20leaves%20it.%0ADemo%3A%20datastore%20cluster%20%3E%20Configure%20%3E%20Rules%20%3E%20Add.%20Rule%20sDRS-VMs-Diff-DSs%20(VM%20anti-affinity)%20for%20Mail-SRV01%20and%20Web-SRV01.%20Then%20a%20VMDK%20anti-affinity%20rule%20on%20Web-SRV01%20(Hard%20disk%201%20and%202)%20was%20rejected%3A%20%22The%20rule%20'sDRS-VMs-Diff-DSs'%20conflicts%20with%20this%20rule%22.%20Reason%20(VMware%20docs)%3A%20a%20VM%20in%20a%20VM%20anti-affinity%20rule%20must%20keep%20its%20own%20disks%20together.%20Only%20VMs%20inside%20the%20datastore%20cluster%20are%20listed.%0AVM%20Overrides%20(Configure%20%3E%20VM%20Overrides)%3A%20per-VM%20Storage%20DRS%20automation%20level%20(for%20example%20Disabled)%20and%20Keep%20VMDKs%20together%20(No%20%3D%20not%20required%20to%20be%20together%2C%20which%20is%20not%20the%20same%20as%20anti-affinity).%0AAnalogy%20used%3A%20packing%20travel%20bags%20(bag%20%3D%20datastore)%3A%20laptop%20and%20charger%20in%20one%20bag%3B%20two%20heavy%20things%20in%20two%20bags%3B%20a%20key%20and%20its%20copy%20in%20different%20bags%20so%20losing%20one%20bag%20does%20not%20lose%20both.%0ANext%20lesson%3A%2090%2C%20VM%20Snapshots.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 89: sDRS Anti Affinity Rules.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/89.html
+Topic: Storage DRS affinity and anti-affinity rules and VM overrides (vSphere 7.0).
+Affinity = together, anti-affinity = apart. These rules are about virtual disks on datastores in a datastore cluster; DRS rules (lesson 79) are about VMs on hosts.
+Three cases: (1) Intra-VM VMDK affinity, the default (&quot;Keep VMDKs together by default&quot; in Advanced options): all disks of a VM on one datastore, so the VM depends on one datastore only. (2) Intra-VM VMDK anti-affinity: chosen disks of one VM on different datastores, for disks with heavy I/O; all or a subset; needs 2+ disks. (3) VM anti-affinity: different VMs on different datastores, for redundant VMs such as two domain controllers or file servers.
+Storage DRS will not move a disk in a way that breaks a rule; it uses a third datastore or leaves it.
+Demo: datastore cluster &gt; Configure &gt; Rules &gt; Add. Rule sDRS-VMs-Diff-DSs (VM anti-affinity) for Mail-SRV01 and Web-SRV01. Then a VMDK anti-affinity rule on Web-SRV01 (Hard disk 1 and 2) was rejected: &quot;The rule 'sDRS-VMs-Diff-DSs' conflicts with this rule&quot;. Reason (VMware docs): a VM in a VM anti-affinity rule must keep its own disks together. Only VMs inside the datastore cluster are listed.
+VM Overrides (Configure &gt; VM Overrides): per-VM Storage DRS automation level (for example Disabled) and Keep VMDKs together (No = not required to be together, which is not the same as anti-affinity).
+Analogy used: packing travel bags (bag = datastore): laptop and charger in one bag; two heavy things in two bags; a key and its copy in different bags so losing one bag does not lose both.
+Next lesson: 90, VM Snapshots.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"الـ default في Datastore Cluster، هاردات الـ VM بتكون فين؟","options":["كل هارد على datastore","على نفس الـ datastore","على الـ Host","مكان عشوائي"],"answer":1,"why":"اسمها Intra-VM VMDK Affinity."},{"q":"اتنين Domain Controllers، مش عايزاهم على نفس الـ datastore. أنهي قاعدة؟","options":["قاعدة VMDK anti-affinity","الـ default","قاعدة VM anti-affinity","مفيش قاعدة لده"],"answer":2,"why":"اتنين VMs مختلفين، يبقى VM anti-affinity."},{"q":"VM واحدة ليها هاردين عليهم شغل كتير. تفصليهم بإيه؟","options":["قاعدة VMDK anti-affinity","قاعدة VM anti-affinity","الـ HA","الـ Snapshot"],"answer":0,"why":"هاردات نفس الـ VM."},{"q":"كلمة Intra-VM معناها إيه؟","options":["بين اتنين VMs","بين اتنين Hosts","برّه الـ Cluster","جوه نفس الـ VM"],"answer":3,"why":"يعني الكلام عن هاردات VM واحدة."},{"q":"قاعدة Storage DRS بتفصل الهاردات على إيه؟","options":["الـ Hosts","الـ datastores","الشبكات","الـ Data Centers"],"answer":1,"why":"الفصل على الـ Hosts شغل قواعد DRS."},{"q":"VM موجودة في قاعدة VM anti-affinity، وعملتي عليها VMDK anti-affinity. يحصل إيه؟","options":["الاتنين يشتغلوا","القديمة تتمسح","الجديدة تترفض بسبب التعارض","الـ VM تقفل"],"answer":2,"why":"الأولى محتاجة هارداتها مع بعض، والتانية عايزاهم بعيد."},{"q":"VM عندها هارد واحد. VMDK anti-affinity هتفيدها؟","options":["لأ، لازم هاردين على الأقل","أيوه، هتسرعها","أيوه، هتعمل نسخة","أيوه، لو Fully Automated"],"answer":0,"why":"مفيش هارد تاني يبعد عنه."},{"q":"عايزة VM واحدة بس Storage DRS ماينقلهاش. تعملي إيه؟","options":["تقفلي Storage DRS","تمسحي الـ Cluster","تعملي VM anti-affinity","تعملي VM Override وتختاري Disabled"],"answer":3,"why":"كده الباقي مش هيتأثر."},{"q":"فصلتي هاردات VM على اتنين datastores، وواحد منهم وقع. الـ VM؟","options":["مش هتحس بحاجة","هتتأثر، لأن جزء من هارداتها وقع","هتتنقل لوحدها","هتبقى أسرع"],"answer":1,"why":"علشان كده الـ default إنهم مع بعض."},{"q":"مش لاقية VM في قايمة القاعدة. السبب المحتمل؟","options":["الـ VM شغالة","اسمها طويل","هارداتها برّه الـ Datastore Cluster","عندها هاردين"],"answer":2,"why":"القايمة فيها اللي جوه الـ Cluster بس."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Add Storage DRS Rule","task":"Keep DC01 and DC02 on different datastores","steps":[{"name":"Open Rules","ask":"هتبدأي منين؟","ok":1,"options":[["الـ Host Cluster، وبعدها Configure","دي قواعد DRS، بتفصل على الـ Hosts."],["الـ Datastore Cluster، وبعدها Configure و Rules","مظبوط. دي قواعد مكان الهاردات."]]},{"name":"Rule type","ask":"DC01 و DC02 اتنين VMs نسخة من بعض.","ok":0,"options":[["نوع VM anti-affinity","مظبوط. كل VM على datastore مختلف."],["نوع VMDK anti-affinity","ده لهاردات VM واحدة بس."]]},{"name":"Virtual machines","ask":"تضيفي مين؟","ok":2,"options":[["تضيفي DC01 بس","VM واحدة هتبعد عن مين؟"],["تضيفي كل الـ VMs","هتحتاجي datastore لكل واحدة."],["تضيفي DC01 و DC02","مظبوط. الأصل والنسخة بس."]]},{"name":"Enable rule","ask":"عايزاها تشتغل من دلوقتي.","ok":0,"options":[["تسيبي Enable rule متعلم عليها","مظبوط. القاعدة شغالة."],["تشيلي علامة Enable rule","هتتحفظ، بس واقفة."]]}],"summary":[["Rule name","DCs-Diff-DSs"],["Rule type","VM anti-affinity"],["VMs","DC01, DC02"],["Enabled","Yes"]],"done":"لو datastore واحد حصل فيه مشكلة، واحد من الاتنين هيفضل شغال."}</script>
+<script src="app.js?v=c1effba9"></script>
+</body>
+</html>
