@@ -1,0 +1,93 @@
+{
+ "title": "New Datastore Cluster",
+ "task": "Balance space and I/O automatically",
+ "steps": [
+  {
+   "name": "Name and Location",
+   "ask": "عايزاه يوزع فعلًا. تعملي إيه؟",
+   "ok": 1,
+   "options": [
+    [
+     "Turn ON Storage DRS: لأ",
+     "هتبقى مجموعة بس، من غير توزيع."
+    ],
+    [
+     "Turn ON Storage DRS: أيوه",
+     "مظبوط. كده المراقبة شغالة."
+    ]
+   ]
+  },
+  {
+   "name": "Automation",
+   "ask": "مش عايزة توافقي على كل نقلة.",
+   "ok": 0,
+   "options": [
+    [
+     "Fully Automated",
+     "مظبوط. بينقل لوحده."
+    ],
+    [
+     "No Automation (Manual Mode)",
+     "ده بيقترح بس، ويستناكي."
+    ]
+   ]
+  },
+  {
+   "name": "Runtime Settings",
+   "ask": "الـ datastores مساحاتها مختلفة. حد المساحة؟",
+   "ok": 2,
+   "options": [
+    [
+     "Minimum free space: 1 GB",
+     "كده هيستنى لحد ما يتملي خالص تقريبًا."
+    ],
+    [
+     "Utilized space: 100%",
+     "متأخر جدًا."
+    ],
+    [
+     "Utilized space: 80%",
+     "مظبوط. النسبة بتناسب كل المساحات."
+    ]
+   ]
+  },
+  {
+   "name": "Select Datastores",
+   "ask": "تختاري مين؟",
+   "ok": 1,
+   "options": [
+    [
+     "SAN-DS20 + DS-NFS01",
+     "VMFS مع NFS ماينفعش."
+    ],
+    [
+     "Datastore + SAN-DS20",
+     "مظبوط. الاتنين VMFS وواصلين لكل الـ Hosts."
+    ],
+    [
+     "SAN-DS20 + vsanDatastore",
+     "الـ vSAN مش مدعوم هنا."
+    ]
+   ]
+  }
+ ],
+ "summary": [
+  [
+   "Storage DRS",
+   "ON"
+  ],
+  [
+   "Automation",
+   "Fully Automated"
+  ],
+  [
+   "Thresholds",
+   "80%, 15 ms"
+  ],
+  [
+   "Datastores",
+   "Datastore, SAN-DS20"
+  ]
+ ],
+ "done": "من دلوقتي لو واحد فيهم اتملى أو اتزحم، الهاردات تتنقل لوحدها والـ VMs شغالة."
+}

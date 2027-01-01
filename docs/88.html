@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>88 - Storage DRS (sDRS)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=l8oUKglCujM" target="_blank" rel="noopener">الفيديو على YouTube (27:37)</a></header>
+<main data-lesson="88">
+<p class="num">فيديو 88</p>
+<h1>Storage DRS (sDRS)</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">الفرق بينه وبين DRS</a></li><li><a href="#s3">الـ Datastore Cluster</a></li><li><a href="#s4">مين ينفع يدخل؟</a></li><li><a href="#s5">علاقته بالـ Host Cluster</a></li><li><a href="#s6">الـ Demo: اعملي Datastore Cluster</a></li><li><a href="#s7">جربي: ينفعوا مع بعض؟</a></li><li><a href="#s8">جربي بنفسك</a></li><li><a href="#s9">الشروط</a></li><li><a href="#s10">كلمات مهمة</a></li><li><a href="#s11">خلي بالك</a></li><li><a href="#s12">اختبري نفسك</a></li><li><a href="#s13">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>عندك في البيت <strong>تلاجتين</strong>. واحدة مليانة على الآخر، والتانية فاضية.</p>
+<svg class="draw" viewBox="0 0 360 134" role="img" aria-label="تلاجة مليانة على الآخر وتلاجة فاضية"><rect class="room " x="200" y="8" width="130" height="100" rx="8"/><text x="265" y="25" class="b">تلاجة 1</text><rect class="room store" x="212" y="34" width="32" height="28" rx="8"/><rect class="room store" x="250" y="34" width="32" height="28" rx="8"/><rect class="room store" x="288" y="34" width="32" height="28" rx="8"/><rect class="room store" x="212" y="68" width="32" height="28" rx="8"/><rect class="room store" x="250" y="68" width="32" height="28" rx="8"/><rect class="room store" x="288" y="68" width="32" height="28" rx="8"/><text x="265" y="126" class="bad">مليانة</text><rect class="room " x="30" y="8" width="130" height="100" rx="8"/><text x="95" y="25" class="b">تلاجة 2</text><text x="95" y="126" class="s">فاضية</text></svg>
+
+<p>الحل سهل: انقلي شوية علب من المليانة للفاضية.</p>
+<svg class="draw" viewBox="0 0 360 134" role="img" aria-label="علبتين اتنقلوا من التلاجة المليانة للفاضية"><rect class="room " x="200" y="8" width="130" height="100" rx="8"/><text x="265" y="25" class="b">تلاجة 1</text><rect class="room store" x="250" y="34" width="32" height="28" rx="8"/><rect class="room store" x="250" y="68" width="32" height="28" rx="8"/><rect class="room store" x="288" y="34" width="32" height="28" rx="8"/><rect class="room store" x="288" y="68" width="32" height="28" rx="8"/><text x="265" y="126" class="compute">فيها مكان</text><rect class="room " x="30" y="8" width="130" height="100" rx="8"/><text x="95" y="25" class="b">تلاجة 2</text><g class="moves" style="--dx:150px;--dy:0px"><rect class="room store" x="80" y="68" width="32" height="28" rx="8"/><rect class="room store" x="118" y="68" width="32" height="28" rx="8"/></g><g class="arrow store"><path d="M198 52L170.0 52.0"/><path class="tip" d="M164 52L173.9 56.8L173.9 47.2z"/></g><text x="95" y="126" class="compute">فيها علبتين</text></svg>
+
+<p><strong>وفيه مشكلة تانية.</strong> التلاجة فيها مكان، بس البيت كله واقف عليها، عشان العصير والمياه فيها. هنا برضه انقلي حاجة للتانية، عشان <strong>الزحمة</strong> مش عشان المكان.</p>
+<svg class="draw" viewBox="0 0 360 184" role="img" aria-label="التلاجة الأولى فيها مكان بس الكل واقف عليها، والتانية محدش عندها"><rect class="room " x="200" y="8" width="130" height="100" rx="8"/><text x="265" y="25" class="b">تلاجة 1</text><rect class="room store" x="231" y="68" width="32" height="28" rx="8"/><rect class="room store" x="269" y="68" width="32" height="28" rx="8"/><g class="who compute"><circle cx="225" cy="125" r="7.5"/><path d="M214 158v-11a11 11 0 0 1 22 0v11z"/></g><g class="who compute"><circle cx="265" cy="125" r="7.5"/><path d="M254 158v-11a11 11 0 0 1 22 0v11z"/></g><g class="who compute"><circle cx="305" cy="125" r="7.5"/><path d="M294 158v-11a11 11 0 0 1 22 0v11z"/></g><text x="265" y="178" class="bad">زحمة، مع إن فيها مكان</text><rect class="room " x="30" y="8" width="130" height="100" rx="8"/><text x="95" y="25" class="b">تلاجة 2</text><text x="95" y="178" class="s">محدش عندها</text></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>التلاجة</td>
+<td><strong dir="ltr">Datastore</strong></td>
+</tr>
+<tr>
+<td>العلبة</td>
+<td>هارد الـ VM (<strong dir="ltr">VMDK</strong>)</td>
+</tr>
+<tr>
+<td>التلاجتين مع بعض</td>
+<td><strong dir="ltr">Datastore Cluster</strong></td>
+</tr>
+<tr>
+<td>التلاجة اتملت</td>
+<td><strong dir="ltr">Space</strong>: المساحة</td>
+</tr>
+<tr>
+<td>الزحمة على الباب</td>
+<td><strong dir="ltr">I/O latency</strong>: بطء القراءة والكتابة</td>
+</tr>
+<tr>
+<td>اللي بينقل العلب لوحده</td>
+<td><strong dir="ltr">Storage DRS</strong> (أو sDRS)</td>
+</tr>
+</tbody></table></div>
+<div class="note key"><b>الدرس كله في جملة</b>
+الـ <b>Storage DRS</b> بيراقب المساحة والسرعة على الـ datastores، ولو واحد اتملى أو اتزحم، بينقل هاردات VMs لواحد تاني.</div>
+
+<h2 id="s2">الفرق بينه وبين DRS</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>DRS (درس 77)</th>
+<th>Storage DRS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>بيوزع على</strong></td>
+<td>Hosts</td>
+<td>Datastores</td>
+</tr>
+<tr>
+<td><strong>بيراقب</strong></td>
+<td>CPU و RAM</td>
+<td>المساحة والـ I/O</td>
+</tr>
+<tr>
+<td><strong>بينقل</strong></td>
+<td>الـ VM لـ Host تاني</td>
+<td>الهارد لـ datastore تاني</td>
+</tr>
+<tr>
+<td><strong>بيستعمل</strong></td>
+<td>vMotion</td>
+<td><strong dir="ltr">Storage vMotion</strong></td>
+</tr>
+</tbody></table></div>
+<p>الاتنين ينفع يشتغلوا مع بعض. والـ VM اللي هاردها اتنقل بتفضل على <strong>نفس الـ Host</strong>، وهي شغالة.</p>
+<h2 id="s3">الـ Datastore Cluster</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=66s" target="_blank" rel="noopener">▶ 1:06</a> الـ slide فيها أربعة datastores، كل واحد ⁦500 GB⁩. اتجمعوا في Cluster واحد حجمه ⁦2 TB⁩:</p>
+<a class="shot" href="img/88/01-idea.webp" target="_blank"><img src="img/88/01-idea.webp" alt="4 datastores في Datastore Cluster واحد" loading="lazy"></a>
+<p><strong>بس كل واحد لسه لوحده.</strong> يعني لو عايزة هارد ⁦600 GB⁩، مش هيدخل، لأن أكبر واحد ⁦500 GB⁩.</p>
+<h3>بيراقب إيه؟</h3>
+<ul>
+<li><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=85s" target="_blank" rel="noopener">▶ 1:25</a> <strong>المساحة:</strong> واحد عليه ⁦400 GB⁩ والتاني ⁦100 GB⁩. ينقل من الأول للتاني.</li>
+<li><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=157s" target="_blank" rel="noopener">▶ 2:37</a> <strong>السرعة:</strong> الـ datastore فيه مكان، بس عليه كذا VM بتكتب كتير. الكل بقى بطيء، فينقل واحدة منهم.</li>
+</ul>
+<p>المهندس بيقول نقطة حلوة: أحيانًا VM بطيئة، تنقليها لـ datastore <strong>مساحته أقل</strong> فتبقى أسرع. المشكلة كانت الزحمة، مش المساحة.</p>
+<h2 id="s4">مين ينفع يدخل؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=270s" target="_blank" rel="noopener">▶ 4:30</a> الشروط دي مهمة جدًا للامتحان:</p>
+<a class="shot" href="img/88/02-requirements.webp" target="_blank"><img src="img/88/02-requirements.webp" alt="شروط الـ Datastore Cluster" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحالة</th>
+<th>ينفع؟</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>كلهم <strong dir="ltr">VMFS</strong></td>
+<td>أيوه</td>
+</tr>
+<tr>
+<td>كلهم <strong dir="ltr">NFS</strong></td>
+<td>أيوه</td>
+</tr>
+<tr>
+<td>VMFS مع NFS</td>
+<td><strong>لأ</strong></td>
+</tr>
+<tr>
+<td><strong dir="ltr">vSAN</strong> أو <strong dir="ltr">vVols</strong></td>
+<td><strong>لأ</strong> خالص</td>
+</tr>
+<tr>
+<td>مساحات مختلفة</td>
+<td>أيوه</td>
+</tr>
+<tr>
+<td>سرعات مختلفة (SSD مع HDD)</td>
+<td>أيوه</td>
+</tr>
+<tr>
+<td>أجهزة storage من شركات مختلفة</td>
+<td>أيوه</td>
+</tr>
+</tbody></table></div>
+<p>ولازم كل datastore يكون <strong>واصل لكل الـ Hosts</strong> اللي هتستعمله.</p>
+<h2 id="s5">علاقته بالـ Host Cluster</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=444s" target="_blank" rel="noopener">▶ 7:24</a> مفيش قيود هنا. كل الأشكال تنفع:</p>
+<a class="shot" href="img/88/03-relations.webp" target="_blank"><img src="img/88/03-relations.webp" alt="العلاقات بين الـ Host Cluster والـ Datastore Cluster" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الشكل</th>
+<th>يعني إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">One-to-One</strong></td>
+<td>واحد مع واحد</td>
+</tr>
+<tr>
+<td><strong dir="ltr">One-to-Many</strong></td>
+<td>نفس الـ Host Cluster مع كذا Datastore Cluster</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Many-to-Many</strong></td>
+<td>كذا واحد مع كذا واحد</td>
+</tr>
+</tbody></table></div>
+<p>وكمان <strong>Host لوحده</strong>، مش في أي Cluster، يقدر يستعمله. ومش لازم DRS أو HA يكونوا شغالين.</p>
+<h2 id="s6">الـ Demo: اعملي Datastore Cluster</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=720s" target="_blank" rel="noopener">▶ 12:00</a> لازم <strong dir="ltr">vCenter</strong>، والـ datastores تكون معمولة من الأول. من <strong dir="ltr">Storage</strong> دوسي كليك يمين على الـ Data Center، وبعدها <strong dir="ltr">Storage</strong>، وبعدها <strong dir="ltr">New Datastore Cluster</strong>.</p>
+<h3>1. الاسم</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=784s" target="_blank" rel="noopener">▶ 13:04</a> اكتبي الاسم وسيبي <strong dir="ltr">Turn ON Storage DRS</strong> متعلم عليها:</p>
+<a class="shot" href="img/88/04-name.webp" target="_blank"><img src="img/88/04-name.webp" alt="الاسم وتشغيل Storage DRS" loading="lazy"></a>
+<p>لو شلتي العلامة، هتبقى مجموعة بس، ومحدش هيوزع.</p>
+<h3>2. لوحده ولا يسألك؟</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=830s" target="_blank" rel="noopener">▶ 13:50</a> زي DRS بالظبط، بتختاري ينقل لوحده ولا يقترح بس:</p>
+<a class="shot" href="img/88/05-automation.webp" target="_blank"><img src="img/88/05-automation.webp" alt="مستوى الـ Automation" loading="lazy"></a>
+<ul>
+<li><strong dir="ltr">No Automation (Manual)</strong>: بيقترح بس، وإنتي توافقي.</li>
+<li><strong dir="ltr">Fully Automated</strong>: بينقل لوحده. ده اللي المهندس بيرشحه.</li>
+</ul>
+<p>تحتهم اختيارات لكل نوع لوحده. مثلًا ينقل لوحده عشان المساحة، ويقترح بس عشان الـ I/O. سيبيهم <strong dir="ltr">Use cluster settings</strong>، يعني زي الاختيار اللي فوق.</p>
+<h3>3. يتحرك إمتى؟</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=960s" target="_blank" rel="noopener">▶ 16:00</a> دول أهم رقمين في الدرس:</p>
+<a class="shot" href="img/88/06-thresholds.webp" target="_blank"><img src="img/88/06-thresholds.webp" alt="حد الـ I/O latency وحد المساحة" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحد</th>
+<th>الـ default</th>
+<th>يعني إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">I/O latency</strong></td>
+<td>⁦15 ms⁩</td>
+<td>لو البطء أقل من كده، مش هينقل</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Utilized space</strong></td>
+<td>80%</td>
+<td>لو اتملى أكتر من كده، يبدأ ينقل</td>
+</tr>
+</tbody></table></div>
+<div class="note"><b>الـ ⁦15 ms⁩ دي إيه؟</b>
+دي مش مدة بين كل فحص والتاني. دي <b>درجة البطء</b>: القراءة أو الكتابة بتاخد وقت قد إيه. المكتوب في الشاشة إن تحت الرقم ده مش هيفكر في النقل.</div>
+
+<p><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=1026s" target="_blank" rel="noopener">▶ 17:06</a> للمساحة فيه اختيار تاني: <strong dir="ltr">Minimum free space</strong>، رقم بالـ GB. المهندس بيفضل <strong>النسبة</strong> لو المساحات مختلفة. ⁦5 TB⁩ فاضيين يبقوا ربع datastore حجمه ⁦20 TB⁩، بس نص واحد حجمه ⁦10 TB⁩.</p>
+<h3>4. الـ Hosts والـ datastores</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=1116s" target="_blank" rel="noopener">▶ 18:36</a> اختاري الـ Cluster، وبعدها الـ datastores. الشاشة بتوريكي اللي واصل لكل الـ Hosts بس. المهندس غيرها لـ <strong dir="ltr">Show all datastores</strong> عشان نشوف الباقي:</p>
+<a class="shot" href="img/88/07-datastores.webp" target="_blank"><img src="img/88/07-datastores.webp" alt="حالة اتصال كل datastore" loading="lazy"></a>
+<p>عنده 7 datastores، و<strong>2 بس</strong> ينفعوا. ليه؟</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الـ datastore</th>
+<th>السبب</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Datastore</strong> و <strong dir="ltr">SAN-DS20</strong></td>
+<td>VMFS وواصلين للكل. تمام</td>
+</tr>
+<tr>
+<td>3 هاردات local</td>
+<td>كل واحد واصل لـ Host واحد بس</td>
+</tr>
+<tr>
+<td><strong dir="ltr">DS-NFS01</strong></td>
+<td>نوعه NFS، ومش واصل للكل</td>
+</tr>
+<tr>
+<td><strong dir="ltr">vsanDatastore</strong></td>
+<td>الـ vSAN مش مدعوم</td>
+</tr>
+</tbody></table></div>
+<h3>5. النتيجة</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=1355s" target="_blank" rel="noopener">▶ 22:35</a> الاتنين اختفوا من القايمة، ودخلوا جوه أيقونة جديدة:</p>
+<a class="shot" href="img/88/08-done.webp" target="_blank"><img src="img/88/08-done.webp" alt="الـ Datastore Cluster بعد ما اتعمل" loading="lazy"></a>
+<ul>
+<li><strong>مفيش downtime.</strong> الـ VMs اللي كانت عليهم مش بتحس بحاجة.</li>
+<li><strong dir="ltr">Total VMDKs: 5</strong> ده عدد الهاردات، مش عدد الـ VMs. VM واحدة ممكن يكون ليها هاردين.</li>
+</ul>
+<h3>6. إعدادات زيادة</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=l8oUKglCujM&t=1609s" target="_blank" rel="noopener">▶ 26:49</a> من <strong dir="ltr">Configure</strong> وبعدها <strong dir="ltr">Edit</strong>، تاب <strong dir="ltr">Advanced options</strong>:</p>
+<a class="shot" href="img/88/09-advanced.webp" target="_blank"><img src="img/88/09-advanced.webp" alt="الإعدادات المتقدمة" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>الـ default</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Keep VMDKs together</strong></td>
+<td>شغال: كل هاردات الـ VM في نفس الـ datastore</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Check imbalances every</strong></td>
+<td>كل <strong>8 ساعات</strong></td>
+</tr>
+<tr>
+<td><strong dir="ltr">Minimum space utilization difference</strong></td>
+<td>5%: لو الفرق أقل، النقل مش مستاهل</td>
+</tr>
+</tbody></table></div>
+<p>أول واحد فيهم هو موضوع الدرس الجاي.</p>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s7">جربي: ينفعوا مع بعض؟</h2>
+<p>عندك 2 datastores، وعايزة تحطيهم في Datastore Cluster واحد:</p>
+<div data-widget="join"></div>
+
+<h2 id="s8">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> اعملي Datastore Cluster يوزع المساحة والسرعة لوحده.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s9">الشروط</h2>
+<ul>
+<li><strong dir="ltr">vCenter</strong>، ورخصة <strong dir="ltr">Enterprise Plus</strong>.</li>
+<li>كل الـ datastores نفس النوع: VMFS كلهم، أو NFS كلهم.</li>
+<li>واصلين لكل الـ Hosts.</li>
+<li>ماتخلطيش datastore ليه نسخة على جهاز storage تاني (<strong dir="ltr">Replicated</strong>) مع واحد من غير نسخة.</li>
+<li>المهندس بيقول الحد الأقصى حوالي <strong dir="ltr">64</strong> datastore في الـ Cluster الواحد.</li>
+</ul>
+<h2 id="s10">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Datastore Cluster</strong></td>
+<td>كذا datastore متجمعين، وكل واحد لسه لوحده</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Storage DRS / sDRS</strong></td>
+<td>اللي بيوزع الهاردات عليهم</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Storage vMotion</strong></td>
+<td>نقل هارد VM وهي شغالة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">I/O latency</strong></td>
+<td>الوقت اللي بتاخده القراءة أو الكتابة</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Threshold</strong></td>
+<td>الحد اللي بعده يبدأ يتحرك</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Initial placement</strong></td>
+<td>اختيار أنسب datastore لـ VM جديدة</td>
+</tr>
+</tbody></table></div>
+<h2 id="s11">خلي بالك</h2>
+<ul>
+<li><strong>Datastore Cluster غير Host Cluster.</strong> الأول بيجمع storage، والتاني بيجمع Hosts.</li>
+<li><strong>مش بيكبر الهارد الواحد.</strong> الـ VMDK لازم يكفيه datastore واحد.</li>
+<li><strong>مش بينقل الـ VM لـ Host تاني.</strong> ده شغل DRS.</li>
+<li><strong>فيه مكان، مش معناها سريع.</strong> الاتنين بيتراقبوا لوحدهم.</li>
+<li><strong>Turn OFF مش مسح.</strong> الـ Cluster والـ datastores موجودين، بس التوزيع واقف.</li>
+</ul>
+<h2 id="s12">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s13">مراجعة ليلة الامتحان</h2>
+<ol>
+<li>Storage DRS بيراقب حاجتين: <strong>المساحة</strong> و <strong dir="ltr">I/O latency</strong>.</li>
+<li>الـ default: <strong dir="ltr">80%</strong> للمساحة، و <strong dir="ltr">⁦15 ms⁩</strong> للـ latency.</li>
+<li>بينقل بـ <strong dir="ltr">Storage vMotion</strong>، والـ VM شغالة.</li>
+<li>VMFS مع VMFS، أو NFS مع NFS. <strong>مفيش خلط</strong>.</li>
+<li><strong dir="ltr">vSAN</strong> و <strong dir="ltr">vVols</strong> مش مدعومين.</li>
+<li>المساحات والسرعات والشركات المختلفة: <strong>عادي</strong>.</li>
+<li>بيفحص كل <strong>8 ساعات</strong>.</li>
+<li>Manual بيقترح، و Fully Automated بينفذ.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: sDRS Anti Affinity Rules (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2088%3A%20Storage%20DRS%20(sDRS).%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F88.html%0ATopic%3A%20Datastore%20clusters%20and%20Storage%20DRS%20%2F%20sDRS%20(vSphere%207.0).%0AA%20datastore%20cluster%20groups%20datastores%20that%20still%20work%20as%20separate%20entities%20(a%20VMDK%20must%20fit%20in%20one%20datastore).%20Storage%20DRS%20balances%20space%20and%20I%2FO%20latency%20by%20moving%20VMDKs%20with%20Storage%20vMotion%3B%20the%20VM%20stays%20on%20its%20host.%20Normal%20DRS%20balances%20CPU%2FRAM%20between%20hosts%20with%20vMotion.%20Both%20can%20run%20together.%0ARequirements%3A%20all%20VMFS%20or%20all%20NFS%2C%20never%20mixed%3B%20vSAN%20and%20vVols%20not%20supported%3B%20different%20sizes%2C%20speeds%20and%20vendors%20are%20fine%3B%20connected%20to%20all%20hosts%3B%20no%20mixing%20replicated%20and%20non-replicated%3B%20vCenter%20and%20Enterprise%20Plus%3B%20about%2064%20datastores%20max%20(instructor).%0ARelations%20with%20host%20clusters%3A%20one-to-one%2C%20one-to-many%2C%20many-to-many%3B%20a%20standalone%20host%20can%20use%20one%20too%3B%20DRS%2FHA%20not%20needed.%0ADemo%3A%20Storage%20view%20%3E%20right-click%20data%20center%20%3E%20Storage%20%3E%20New%20Datastore%20Cluster.%20sDRS-Cluster01%2C%20Turn%20ON%20Storage%20DRS%2C%20Fully%20Automated%20(Manual%20only%20recommends)%2C%20I%2FO%20latency%2015%20ms%20(a%20slowness%20level%20below%20which%20moves%20are%20not%20considered%2C%20not%20a%20check%20interval)%2C%20utilized%20space%2080%25%20(or%20minimum%20free%20space%20in%20GB%3B%20percent%20is%20better%20when%20sizes%20differ).%20Of%207%20datastores%20only%20Datastore%20and%20SAN-DS20%20fit%3A%203%20are%20local%2C%20one%20is%20NFS%20and%20not%20on%20all%20hosts%2C%20one%20is%20vSAN.%20No%20downtime.%20Advanced%3A%20keep%20VMDKs%20together%20on%20by%20default%2C%20check%20every%208%20hours%2C%205%25%20minimum%20space%20difference.%0AAnalogy%20used%3A%20two%20fridges%20at%20home%3A%20one%20is%20full%2C%20so%20boxes%20move%20to%20the%20empty%20one%20(space)%3B%20or%20one%20has%20room%20but%20everyone%20crowds%20at%20its%20door%20(I%2FO%20latency).%0ANext%20lesson%3A%2089%2C%20sDRS%20Anti%20Affinity%20Rules.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 88: Storage DRS (sDRS).
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/88.html
+Topic: Datastore clusters and Storage DRS / sDRS (vSphere 7.0).
+A datastore cluster groups datastores that still work as separate entities (a VMDK must fit in one datastore). Storage DRS balances space and I/O latency by moving VMDKs with Storage vMotion; the VM stays on its host. Normal DRS balances CPU/RAM between hosts with vMotion. Both can run together.
+Requirements: all VMFS or all NFS, never mixed; vSAN and vVols not supported; different sizes, speeds and vendors are fine; connected to all hosts; no mixing replicated and non-replicated; vCenter and Enterprise Plus; about 64 datastores max (instructor).
+Relations with host clusters: one-to-one, one-to-many, many-to-many; a standalone host can use one too; DRS/HA not needed.
+Demo: Storage view &gt; right-click data center &gt; Storage &gt; New Datastore Cluster. sDRS-Cluster01, Turn ON Storage DRS, Fully Automated (Manual only recommends), I/O latency 15 ms (a slowness level below which moves are not considered, not a check interval), utilized space 80% (or minimum free space in GB; percent is better when sizes differ). Of 7 datastores only Datastore and SAN-DS20 fit: 3 are local, one is NFS and not on all hosts, one is vSAN. No downtime. Advanced: keep VMDKs together on by default, check every 8 hours, 5% minimum space difference.
+Analogy used: two fridges at home: one is full, so boxes move to the empty one (space); or one has room but everyone crowds at its door (I/O latency).
+Next lesson: 89, sDRS Anti Affinity Rules.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"الـ Storage DRS بيراقب إيه؟","options":["CPU و RAM","المساحة و I/O latency","عدد الـ VMs","الشبكة"],"answer":1,"why":"الـ CPU والـ RAM شغل DRS العادي."},{"q":"بينقل الهاردات بإيه؟","options":["vMotion","HA","Storage vMotion","Snapshot"],"answer":2,"why":"والـ VM بتفضل شغالة."},{"q":"أنهي اتنين ينفعوا في نفس الـ Datastore Cluster؟","options":["VMFS و NFS","vSAN و VMFS","vVols و NFS","VMFS ⁦5 TB⁩ و VMFS ⁦20 TB⁩"],"answer":3,"why":"نفس النوع، والمساحة المختلفة عادي."},{"q":"الـ default بتاع حد المساحة؟","options":["80%","50%","90%","100%"],"answer":0,"why":"وينفع تغيريه."},{"q":"الـ ⁦15 ms⁩ معناها إيه؟","options":["بيفحص كل ⁦15 ms⁩","حد البطء، وتحته مفيش نقل بسبب الـ I/O","وقت نقل الهارد","وقت تشغيل الـ VM"],"answer":1,"why":"الفحص نفسه كل 8 ساعات."},{"q":"4 datastores، كل واحد ⁦500 GB⁩ فاضي، في Cluster واحد. ينفع VMDK حجمه ⁦900 GB⁩؟","options":["أيوه، المجموع ⁦2 TB⁩","أيوه، لو Fully Automated","لأ، لازم يكفيه datastore واحد","لأ، لازم vSAN"],"answer":2,"why":"كل datastore لسه لوحده."},{"q":"عايزاه يقترح بس، وإنتي تقرري. تختاري إيه؟","options":["No Automation (Manual Mode)","Fully Automated","Turn OFF","Aggressive"],"answer":0,"why":"بيكتب اقتراحات ويستنى موافقتك."},{"q":"ليه الهاردات الـ local مظهرتش في القايمة؟","options":["مساحتها صغيرة","مليانة","نوعها NFS","مش واصلة لكل الـ Hosts"],"answer":3,"why":"كل واحد شايفه Host واحد."},{"q":"VM بطيئة، والـ datastore بتاعها نصه فاضي. السبب المحتمل؟","options":["المساحة قليلة","زحمة I/O على الـ datastore","مفيش HA","الـ VM قديمة"],"answer":1,"why":"فيه مكان، مش معناها سريع."},{"q":"Storage DRS نقل هارد VM. الـ VM دلوقتي على أنهي Host؟","options":["Host تاني","مطفية","نفس الـ Host","Host عشوائي"],"answer":2,"why":"اللي اتنقل مكان الهارد بس."}]</script>
+<script type="application/json" id="wizard-data">{"title":"New Datastore Cluster","task":"Balance space and I/O automatically","steps":[{"name":"Name and Location","ask":"عايزاه يوزع فعلًا. تعملي إيه؟","ok":1,"options":[["Turn ON Storage DRS: لأ","هتبقى مجموعة بس، من غير توزيع."],["Turn ON Storage DRS: أيوه","مظبوط. كده المراقبة شغالة."]]},{"name":"Automation","ask":"مش عايزة توافقي على كل نقلة.","ok":0,"options":[["Fully Automated","مظبوط. بينقل لوحده."],["No Automation (Manual Mode)","ده بيقترح بس، ويستناكي."]]},{"name":"Runtime Settings","ask":"الـ datastores مساحاتها مختلفة. حد المساحة؟","ok":2,"options":[["Minimum free space: ⁦1 GB⁩","كده هيستنى لحد ما يتملي خالص تقريبًا."],["Utilized space: 100%","متأخر جدًا."],["Utilized space: 80%","مظبوط. النسبة بتناسب كل المساحات."]]},{"name":"Select Datastores","ask":"تختاري مين؟","ok":1,"options":[["SAN-DS20 + DS-NFS01","VMFS مع NFS ماينفعش."],["Datastore + SAN-DS20","مظبوط. الاتنين VMFS وواصلين لكل الـ Hosts."],["SAN-DS20 + vsanDatastore","الـ vSAN مش مدعوم هنا."]]}],"summary":[["Storage DRS","ON"],["Automation","Fully Automated"],["Thresholds","80%, ⁦15 ms⁩"],["Datastores","Datastore, SAN-DS20"]],"done":"من دلوقتي لو واحد فيهم اتملى أو اتزحم، الهاردات تتنقل لوحدها والـ VMs شغالة."}</script>
+<script src="app.js?v=331be81e"></script>
+</body>
+</html>

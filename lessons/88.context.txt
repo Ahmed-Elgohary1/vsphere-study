@@ -1,0 +1,7 @@
+Topic: Datastore clusters and Storage DRS / sDRS (vSphere 7.0).
+A datastore cluster groups datastores that still work as separate entities (a VMDK must fit in one datastore). Storage DRS balances space and I/O latency by moving VMDKs with Storage vMotion; the VM stays on its host. Normal DRS balances CPU/RAM between hosts with vMotion. Both can run together.
+Requirements: all VMFS or all NFS, never mixed; vSAN and vVols not supported; different sizes, speeds and vendors are fine; connected to all hosts; no mixing replicated and non-replicated; vCenter and Enterprise Plus; about 64 datastores max (instructor).
+Relations with host clusters: one-to-one, one-to-many, many-to-many; a standalone host can use one too; DRS/HA not needed.
+Demo: Storage view > right-click data center > Storage > New Datastore Cluster. sDRS-Cluster01, Turn ON Storage DRS, Fully Automated (Manual only recommends), I/O latency 15 ms (a slowness level below which moves are not considered, not a check interval), utilized space 80% (or minimum free space in GB; percent is better when sizes differ). Of 7 datastores only Datastore and SAN-DS20 fit: 3 are local, one is NFS and not on all hosts, one is vSAN. No downtime. Advanced: keep VMDKs together on by default, check every 8 hours, 5% minimum space difference.
+Analogy used: two fridges at home: one is full, so boxes move to the empty one (space); or one has room but everyone crowds at its door (I/O latency).
+Next lesson: 89, sDRS Anti Affinity Rules.

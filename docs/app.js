@@ -557,6 +557,18 @@ function racks(root) {
   ], ({ split, down }) => [split !== 'two' && !(split === 'none' && down === 'rack'), say[split][down]]);
 }
 
+/* Lesson 88: can these two datastores share a datastore cluster? */
+function join(root) {
+  picker(root, 'join', [
+    ['type', 'النوع', [['vmfs', 'VMFS + VMFS'], ['nfs', 'NFS + NFS'], ['mix', 'VMFS + NFS'], ['vsan', 'VMFS + vSAN']]],
+    ['hosts', 'واصلين لمين؟', [['all', 'كل الـ Hosts'], ['one', 'واحد منهم على Host واحد بس']]],
+    ['size', 'المساحة والسرعة', [['same', 'زي بعض'], ['diff', 'مختلفين']]],
+  ], ({ type, hosts, size }) => type === 'vsan' ? [false, 'لأ. الـ vSAN مش مدعوم في Datastore Cluster خالص.']
+      : type === 'mix' ? [false, 'لأ. لازم نفس النوع: يا كلهم VMFS، يا كلهم NFS.']
+        : hosts === 'one' ? [false, type === 'nfs' ? 'لأ. لازم الاتنين يكونوا متوصلين بكل الـ Hosts.' : 'لأ. الـ local واصل لـ Host واحد بس، فالباقي مش هيشوف الهارد بعد النقل.']
+          : [true, size === 'diff' ? 'أيوه. المساحة والسرعة المختلفة مش مشكلة.' : 'أيوه، كله تمام.']);
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -593,7 +605,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, join, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');
