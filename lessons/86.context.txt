@@ -6,5 +6,7 @@ Storage rules tab: encryption, space efficiency, storage tier (they select a mat
 Advanced rules: disk stripes per object (1 to 12), IOPS limit (0 = none), object space reservation (thin 0, 25% 50 GB, 50% 100 GB, 75% 150 GB, thick 200 GB for a 100 GB VM on RAID-1), flash read cache reservation (hybrid only), disable object checksum, force provisioning.
 RAID 10 is made with RAID-1 plus 2 or more stripes.
 Capacity: Monitor > vSAN > Capacity. What if analysis: 232.47 GB free is 116.23 GB with the default policy. Oversubscription in the demo: 49.33 GB of 239.98 GB, 0.21x.
+From the instructor's speech: 100 GB takes 100 (RAID 0), 200 (RAID 1/10), 133 (RAID 5), 150 (RAID 6). RAID 1 and 5 are the most used. Several policies can be used in one cluster. On vSAN, thin/thick is chosen by the policy, not when adding the disk. Leave stripes and IOPS at default. What if only simulates and ignores dedup savings. vSAN File Service shares folders over NFS/SMB. Components may move between hosts.
+Where he differs from VMware docs: he says the default policy cannot be edited (docs: rules can be edited, name cannot, no delete), and that RAID-5 on 3 hosts works like RAID-1 (docs: provisioning fails).
 Analogy used: keeping the numbers 5 and 3 with friends: one number each (RAID 0), both numbers each (RAID 1), a third friend keeps the sum 8 so a lost number can be computed (parity, RAID 5).
 Next lesson: 87, vSAN Fault Domains.
