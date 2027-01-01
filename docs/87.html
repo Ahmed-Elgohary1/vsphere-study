@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>87 - vSAN Fault Domains</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=KURvE9cDxeI" target="_blank" rel="noopener">الفيديو على YouTube (10:26)</a></header>
+<main data-lesson="87">
+<p class="num">فيديو 87</p>
+<h1>vSAN Fault Domains</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">المشكلة: النسختين في نفس الـ Rack</a></li><li><a href="#s3">الحل: Fault Domains</a></li><li><a href="#s4">من غير ما تعملي حاجة</a></li><li><a href="#s5">محتاجة كام Fault Domain؟</a></li><li><a href="#s6">الـ Demo</a></li><li><a href="#s7">جربي: الـ VM عايشة؟</a></li><li><a href="#s8">جربي بنفسك</a></li><li><a href="#s9">الشروط</a></li><li><a href="#s10">كلمات مهمة</a></li><li><a href="#s11">خلي بالك</a></li><li><a href="#s12">اختبري نفسك</a></li><li><a href="#s13">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>فاكرة شهادة التخرج من درس 85؟ عملتي منها نسختين، وكل نسخة عند صاحبة. كده أمان؟</p>
+<p><strong>مش دايمًا.</strong> لو الصاحبتين ساكنين في <strong>نفس العمارة</strong>، والمياه غرقت العمارة، النسختين راحوا مع بعض.</p>
+<svg class="draw" viewBox="0 0 360 130" role="img" aria-label="الصاحبتين في نفس العمارة، والنسختين راحوا مع بعض"><rect class="room " x="140" y="8" width="208" height="112" rx="8"/><text x="244" y="25" class="b">عمارة واحدة</text><g class="who compute"><circle cx="318" cy="55" r="7.5"/><path d="M307 88v-11a11 11 0 0 1 22 0v11z"/></g><g class="doc"><path d="M273 58h15l7 7v23h-22z"/><path d="M278 71h12M278 77h12M278 83h8"/></g><text x="300" y="108" class="s">نسخة</text><g class="who compute"><circle cx="208" cy="55" r="7.5"/><path d="M197 88v-11a11 11 0 0 1 22 0v11z"/></g><g class="doc"><path d="M163 58h15l7 7v23h-22z"/><path d="M168 71h12M168 77h12M168 83h8"/></g><text x="190" y="108" class="s">نسخة</text><g class="no"><circle cx="245" cy="70" r="10"/><path d="M241 66l8 8m0-8l-8 8"/></g><text x="70" y="58" class="bad">المياه غرقتها</text><text x="70" y="80" class="bad">الاتنين راحوا</text></svg>
+
+<p><strong>الحل:</strong> كل نسخة في عمارة مختلفة، والورقة الصغيرة في عمارة تالتة. عمارة غرقت؟ الباقي سليم.</p>
+<svg class="draw" viewBox="0 0 360 150" role="img" aria-label="كل نسخة في عمارة، والورقة الصغيرة في عمارة تالتة"><rect class="room " x="240" y="8" width="108" height="112" rx="8"/><text x="294" y="25" class="b">عمارة 1</text><g class="who compute"><circle cx="312" cy="55" r="7.5"/><path d="M301 88v-11a11 11 0 0 1 22 0v11z"/></g><g class="doc"><path d="M265 58h15l7 7v23h-22z"/><path d="M270 71h12M270 77h12M270 83h8"/></g><text x="294" y="108" class="s">نسخة</text><rect class="room " x="126" y="8" width="108" height="112" rx="8"/><text x="180" y="25" class="b">عمارة 2</text><g class="who compute"><circle cx="198" cy="55" r="7.5"/><path d="M187 88v-11a11 11 0 0 1 22 0v11z"/></g><g class="doc"><path d="M151 58h15l7 7v23h-22z"/><path d="M156 71h12M156 77h12M156 83h8"/></g><text x="180" y="108" class="s">نسخة</text><rect class="room " x="12" y="8" width="108" height="112" rx="8"/><text x="66" y="25" class="b">عمارة 3</text><g class="who compute"><circle cx="84" cy="55" r="7.5"/><path d="M73 88v-11a11 11 0 0 1 22 0v11z"/></g><g class="doc"><path d="M37 58h15l7 7v23h-22z"/><path d="M42 71h12M42 77h12M42 83h8"/></g><text x="66" y="108" class="s">ورقة صغيرة</text><g class="no"><circle cx="294" cy="134" r="10"/><path d="M290 130l8 8m0-8l-8 8"/></g><g class="yes"><circle cx="180" cy="134" r="10"/><path d="M175 134l4 4l6-7"/></g><g class="yes"><circle cx="66" cy="134" r="10"/><path d="M61 134l4 4l6-7"/></g></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الصاحبة</td>
+<td><strong dir="ltr">Host</strong></td>
+</tr>
+<tr>
+<td>العمارة</td>
+<td><strong dir="ltr">Rack</strong>، الدولاب اللي فيه السيرفرات</td>
+</tr>
+<tr>
+<td>المياه غرقت العمارة</td>
+<td>الكهربا أو الشبكة وقعت عن الـ Rack كله</td>
+</tr>
+<tr>
+<td>&quot;كل نسخة في عمارة مختلفة&quot;</td>
+<td><strong dir="ltr">Fault Domains</strong></td>
+</tr>
+</tbody></table></div>
+<div class="note key"><b>الدرس كله في جملة</b>
+الـ <b>Fault Domain</b> مجموعة Hosts ممكن تقع مع بعض. لما تعرّفيها للـ vSAN، مش هيحط نسختين من نفس البيانات في نفس المجموعة.</div>
+
+<h2 id="s2">المشكلة: النسختين في نفس الـ Rack</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KURvE9cDxeI&t=100s" target="_blank" rel="noopener">▶ 1:40</a> في العادي، الـ vSAN بيضمن حاجة واحدة: كل نسخة على <strong dir="ltr">Host</strong> مختلف. بس مش بيعرف أنهي Host في أنهي Rack، وإنتي مش بتتحكمي في المكان.</p>
+<p>فممكن النسختين ييجوا على 2 Hosts في <strong>نفس الـ Rack</strong>. وساعتها حاجة واحدة توقعهم:</p>
+<ul>
+<li><strong>الكهربا</strong> اللي واصلة للـ Rack تقطع.</li>
+<li><strong>الـ switch</strong> اللي فوق الـ Rack يقع. كل كابلات الـ Hosts داخلة فيه.</li>
+</ul>
+<p>الـ policy كانت متحققة ومظبوطة، وبرضه الـ VM وقعت.</p>
+<h2 id="s3">الحل: Fault Domains</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KURvE9cDxeI&t=185s" target="_blank" rel="noopener">▶ 3:05</a> بتقولي للـ vSAN: &quot;الـ Hosts دول مجموعة واحدة&quot;. كل Rack يبقى Fault Domain:</p>
+<a class="shot" href="img/87/01-racks.webp" target="_blank"><img src="img/87/01-racks.webp" alt="النسختين والـ Witness في 3 Racks مختلفة" loading="lazy"></a>
+<p>في الصورة <strong dir="ltr">RAID-1</strong> و <strong dir="ltr">FTT=1</strong>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الجزء</th>
+<th>مكانه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>النسخة الأولى (C1)</td>
+<td>Rack 1</td>
+</tr>
+<tr>
+<td>الـ Witness</td>
+<td>Rack 2</td>
+</tr>
+<tr>
+<td>النسخة التانية (C2)</td>
+<td>Rack 3</td>
+</tr>
+</tbody></table></div>
+<p>أي Rack يقع كله، الـ VM تفضل شغالة.</p>
+<h3>مش للـ Racks بس</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KURvE9cDxeI&t=250s" target="_blank" rel="noopener">▶ 4:10</a> فيه سيرفرات اسمها <strong dir="ltr">Blades</strong>: شاسيه واحد كبير، وجواه سيرفرات كتير راكبة جنب بعض. الشاسيه نفسه لو وقع، كل اللي جواه يقع. فهنا كل <strong>شاسيه</strong> يبقى Fault Domain.</p>
+<div class="note"><b>إمتى تحتاجيها؟</b>
+لما يكون عندك Hosts كتير، وكذا Rack أو كذا شاسيه. لو كل الـ Hosts في Rack واحد، التقسيم مش هيحميكي من وقوعه.</div>
+
+<h2 id="s4">من غير ما تعملي حاجة</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KURvE9cDxeI&t=380s" target="_blank" rel="noopener">▶ 6:20</a> الـ Fault Domains شغالة من الأول. بس في العادي <strong>كل Host لوحده</strong> بيتحسب Fault Domain:</p>
+<a class="shot" href="img/87/02-implicit.webp" target="_blank"><img src="img/87/02-implicit.webp" alt="كل Host هو Fault Domain لوحده" loading="lazy"></a>
+<p>ده اسمه <strong dir="ltr">Implicit Fault Domain</strong>. عشان كده النسختين دايمًا على 2 Hosts مختلفين.</p>
+<div class="note"><b>الجملة اللي بتلخبط</b>
+المهندس بيقول إن فيه domain واحد فيه كل الـ Hosts. الأدق هو المكتوب جوه الـ slide: <b>each host is considered an implicit fault domain</b>، يعني كل Host لوحده. احفظي دي للامتحان.</div>
+
+<h2 id="s5">محتاجة كام Fault Domain؟</h2>
+<p>نفس جدول درس 86، بس بدل ما تعدي Hosts، عدي Fault Domains:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>FTT</th>
+<th>أقل عدد Fault Domains</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">RAID-1</strong></td>
+<td>1</td>
+<td>3</td>
+</tr>
+<tr>
+<td><strong dir="ltr">RAID-5</strong></td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td><strong dir="ltr">RAID-1</strong></td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td><strong dir="ltr">RAID-6</strong></td>
+<td>2</td>
+<td>6</td>
+</tr>
+<tr>
+<td><strong dir="ltr">RAID-1</strong></td>
+<td>3</td>
+<td>7</td>
+</tr>
+</tbody></table></div>
+<p><strong>الأحسن تزودي واحد عن الأقل.</strong> مع RAID-1 و FTT=1، الأقل 3 بس VMware بتنصح بـ <strong dir="ltr">4</strong>. لو واحد وقع، الـ vSAN يلاقي مكان يعمل فيه نسخة جديدة بدل اللي راحت.</p>
+<h2 id="s6">الـ Demo</h2>
+<h3>1. الشاشة</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KURvE9cDxeI&t=355s" target="_blank" rel="noopener">▶ 5:55</a> من الـ Cluster: <strong dir="ltr">Configure</strong>، وبعدها <strong dir="ltr">vSAN</strong>، وبعدها <strong dir="ltr">Fault Domains</strong>:</p>
+<a class="shot" href="img/87/03-screen.webp" target="_blank"><img src="img/87/03-screen.webp" alt="شاشة Fault Domains قبل التقسيم" loading="lazy"></a>
+<ul>
+<li><strong dir="ltr">Standalone Hosts (3)</strong>: الـ 3 Hosts لسه مش في أي مجموعة، فكل واحد domain لوحده.</li>
+<li><strong dir="ltr">Fault domain failures to tolerate: 1</strong> يعني تقدري تخسري domain واحد.</li>
+</ul>
+<h3>2. اعملي Fault Domain</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KURvE9cDxeI&t=430s" target="_blank" rel="noopener">▶ 7:10</a> دوسي على علامة <strong dir="ltr">+</strong>، اكتبي الاسم، وعلمي على الـ Hosts:</p>
+<a class="shot" href="img/87/04-new.webp" target="_blank"><img src="img/87/04-new.webp" alt="اسم الـ Fault Domain والـ Hosts" loading="lazy"></a>
+<p>سمي المجموعة باسم مكانها، زي <bdi dir="ltr">Rack-1</bdi>. وينفع كمان تسحبي الـ Host بالماوس على علامة <strong dir="ltr">+</strong>.</p>
+<h3>3. بصي على الرقم</h3>
+<a class="shot" href="img/87/05-zero.webp" target="_blank"><img src="img/87/05-zero.webp" alt="الرقم بقى 0 بعد التقسيم" loading="lazy"></a>
+<p><strong>الرقم نزل من 1 لـ 0!</strong> ليه؟</p>
+<ul>
+<li>قبل: 3 Hosts لوحدهم، يعني <strong dir="ltr">3</strong> domains.</li>
+<li>بعد: مجموعة فيها 2، و Host لوحده، يعني <strong dir="ltr">2</strong> بس.</li>
+</ul>
+<p>ومع RAID-1 لازم 3. زي ما يكون عندك عمارتين بس: الورقة الصغيرة هتسكن مع واحدة من النسختين. العمارة دي تغرق، الاتنين يروحوا.</p>
+<svg class="draw" viewBox="0 0 360 150" role="img" aria-label="عمارتين بس: الورقة الصغيرة ساكنة مع نسخة، والاتنين راحوا"><rect class="room " x="168" y="8" width="180" height="112" rx="8"/><text x="258" y="25" class="b">عمارة 1</text><g class="doc"><path d="M295 58h15l7 7v23h-22z"/><path d="M300 71h12M300 77h12M300 83h8"/></g><text x="306" y="108" class="s">نسخة</text><g class="doc"><path d="M205 58h15l7 7v23h-22z"/><path d="M210 71h12M210 77h12M210 83h8"/></g><text x="216" y="108" class="s">ورقة صغيرة</text><g class="no"><circle cx="258" cy="134" r="10"/><path d="M254 130l8 8m0-8l-8 8"/></g><rect class="room " x="20" y="8" width="120" height="112" rx="8"/><text x="80" y="25" class="b">عمارة 2</text><g class="doc"><path d="M69 58h15l7 7v23h-22z"/><path d="M74 71h12M74 77h12M74 83h8"/></g><text x="80" y="108" class="s">نسخة لوحدها</text></svg>
+
+<div class="note key"><b>ده Demo للشرح بس</b>
+المهندس عنده 3 Hosts، فبيوريكي الخطوات. في الشغل متعمليش كده: التقسيم هنا <b>قلل</b> الحماية.</div>
+
+<h3>4. Host في مجموعتين؟</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KURvE9cDxeI&t=520s" target="_blank" rel="noopener">▶ 8:40</a> ماينفعش. كل Host في <strong>Fault Domain واحد بس</strong>. المهندس عمل FD2 واختار فيها Host كان في المجموعة الأولى:</p>
+<a class="shot" href="img/87/06-move.webp" target="_blank"><img src="img/87/06-move.webp" alt="الـ Host ده في مجموعة تانية" loading="lazy"></a>
+<p>عمود <strong dir="ltr">Current Fault Domain</strong> بيقولك هو فين دلوقتي. لما داس Create، الـ Host <strong>اتنقل</strong>: خرج من القديمة ودخل الجديدة.</p>
+<a class="shot" href="img/87/07-after.webp" target="_blank"><img src="img/87/07-after.webp" alt="الـ Host اتنقل لـ FD2" loading="lazy"></a>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s7">جربي: الـ VM عايشة؟</h2>
+<p>عندك 4 Racks، و VM عليها RAID-1 و FTT=1. اختاري التقسيم، ووقعي حاجة:</p>
+<div data-widget="racks"></div>
+
+<h2 id="s8">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> عندك 8 Hosts في 4 Racks، في كل Rack اتنين. اعملي أول Fault Domain.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s9">الشروط</h2>
+<ul>
+<li><strong dir="ltr">3 Fault Domains</strong> على الأقل مع RAID-1 و FTT=1، والأحسن 4.</li>
+<li>كل Host في Fault Domain واحد بس.</li>
+<li>عدد الـ Hosts في كل مجموعة يكون <strong>متساوي</strong> على قد ما تقدري، ونفس المواصفات.</li>
+<li>التقسيم يكون على المكان الحقيقي. اسم &quot;Rack 1&quot; لوحده مش بيحمي لو الـ Hosts في Racks تانية.</li>
+</ul>
+<h2 id="s10">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Fault Domain</strong></td>
+<td>مجموعة Hosts ممكن تقع مع بعض</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Implicit Fault Domain</strong></td>
+<td>الوضع العادي: كل Host مجموعة لوحده</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Rack</strong></td>
+<td>الدولاب اللي فيه السيرفرات</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Blade / Chassis</strong></td>
+<td>سيرفرات راكبة جوه شاسيه واحد</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Top of Rack switch</strong></td>
+<td>الـ switch اللي الـ Rack كله داخل فيه</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Standalone Host</strong></td>
+<td>Host مش في أي مجموعة</td>
+</tr>
+</tbody></table></div>
+<h2 id="s11">خلي بالك</h2>
+<ul>
+<li><strong>Fault Domain مش نسخة زيادة.</strong> عدد النسخ من الـ Storage Policy. هو بيقول النسخ تتحط <strong>فين</strong>.</li>
+<li><strong>2 Fault Domains أقل أمان من 3 Hosts لوحدهم.</strong> بصي على رقم failures to tolerate بعد أي تعديل.</li>
+<li><strong>3 بالظبط بيشتغلوا</strong>، بس لو واحد وقع مفيش مكان رابع يرجّع النسخة لحد ما يتصلح.</li>
+<li><strong>كله في نفس الـ Data Center.</strong> لو المبنى كله وقع، الـ Fault Domains دي مش هتنفعك.</li>
+</ul>
+<h2 id="s12">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s13">مراجعة ليلة الامتحان</h2>
+<ol>
+<li><strong dir="ltr">Fault Domain</strong> = Hosts ممكن تقع مع بعض، زي Rack أو شاسيه.</li>
+<li>بيمنع إن نسختين من نفس البيانات يبقوا في نفس الـ Rack.</li>
+<li>الـ default: <strong>كل Host</strong> هو Implicit Fault Domain.</li>
+<li>الأقل مع FTT=1 و RAID-1: <strong dir="ltr">3</strong>. الأحسن: <strong dir="ltr">4</strong>.</li>
+<li>المكان: <strong dir="ltr">Configure</strong>، وبعدها <strong dir="ltr">vSAN</strong>، وبعدها <strong dir="ltr">Fault Domains</strong>.</li>
+<li>Host في مجموعة واحدة بس. ضفتيه لغيرها؟ <strong>يتنقل</strong>.</li>
+<li>بيحمي من وقوع: الـ <strong dir="ltr">Rack</strong>، والهاردات، والشبكة، والكهربا.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: Storage DRS (sDRS) (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2087%3A%20vSAN%20Fault%20Domains.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F87.html%0ATopic%3A%20vSAN%20Fault%20Domains%20(vSphere%207.0).%0AA%20fault%20domain%20is%20a%20group%20of%20hosts%20that%20can%20fail%20together%20(a%20rack%20or%20a%20blade%20chassis).%20vSAN%20never%20puts%20two%20redundant%20components%20of%20the%20same%20object%20in%20the%20same%20fault%20domain.%0AProblem%3A%20with%20RAID-1%20FTT%3D1%20and%20no%20defined%20domains%2C%20both%20copies%20can%20land%20on%20two%20hosts%20in%20the%20same%20rack%3B%20a%20rack%20power%20or%20top-of-rack%20switch%20failure%20then%20loses%20both.%0ASlide%20example%3A%20C1%20in%20Rack%201%2C%20witness%20in%20Rack%202%2C%20C2%20in%20Rack%203%2C%20Rack%204%20spare.%20Protects%20against%20rack%2C%20cache%2Fcapacity%20device%2C%20network%20device%20and%20power%20failures.%0ADefault%3A%20each%20host%20is%20its%20own%20implicit%20fault%20domain.%20(The%20instructor%20says%20one%20domain%20holds%20all%20hosts%3B%20the%20slide's%20%22each%20host%20is%20considered%20an%20implicit%20fault%20domain%22%20is%20the%20accurate%20one.)%0AMinimum%20fault%20domains%3A%20RAID-1%20FTT1%203%20(4%20recommended%20so%20data%20can%20be%20rebuilt)%2C%20RAID-5%204%2C%20RAID-1%20FTT2%205%2C%20RAID-6%206%2C%20RAID-1%20FTT3%207.%20Use%20equal%20host%20counts%20per%20domain.%0ADemo%3A%20Cluster%20%3E%20Configure%20%3E%20vSAN%20%3E%20Fault%20Domains%2C%20plus%20sign%2C%20name%2C%20tick%20hosts%2C%20Create.%203%20standalone%20hosts%20show%20%22failures%20to%20tolerate%201%22%3B%20grouping%20two%20of%20them%20leaves%202%20domains%2C%20so%20it%20drops%20to%200%20(demo%20only%2C%20less%20protection).%20A%20host%20belongs%20to%20one%20domain%20only%3A%20adding%20host%20113%20to%20FD2%20moved%20it%20out%20of%20the%20first.%0ADomains%20decide%20where%20copies%20go%2C%20not%20how%20many%20(that%20is%20the%20storage%20policy).%0AAnalogy%20used%3A%20two%20copies%20of%20a%20certificate%20with%20two%20friends%20in%20the%20same%20building%2C%20which%20floods%3B%20the%20fix%20is%20a%20different%20building%20for%20each%20copy%20and%20a%20third%20building%20for%20the%20small%20note%20(witness).%0ANext%20lesson%3A%2088%2C%20Storage%20DRS.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 87: vSAN Fault Domains.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/87.html
+Topic: vSAN Fault Domains (vSphere 7.0).
+A fault domain is a group of hosts that can fail together (a rack or a blade chassis). vSAN never puts two redundant components of the same object in the same fault domain.
+Problem: with RAID-1 FTT=1 and no defined domains, both copies can land on two hosts in the same rack; a rack power or top-of-rack switch failure then loses both.
+Slide example: C1 in Rack 1, witness in Rack 2, C2 in Rack 3, Rack 4 spare. Protects against rack, cache/capacity device, network device and power failures.
+Default: each host is its own implicit fault domain. (The instructor says one domain holds all hosts; the slide's &quot;each host is considered an implicit fault domain&quot; is the accurate one.)
+Minimum fault domains: RAID-1 FTT1 3 (4 recommended so data can be rebuilt), RAID-5 4, RAID-1 FTT2 5, RAID-6 6, RAID-1 FTT3 7. Use equal host counts per domain.
+Demo: Cluster &gt; Configure &gt; vSAN &gt; Fault Domains, plus sign, name, tick hosts, Create. 3 standalone hosts show &quot;failures to tolerate 1&quot;; grouping two of them leaves 2 domains, so it drops to 0 (demo only, less protection). A host belongs to one domain only: adding host 113 to FD2 moved it out of the first.
+Domains decide where copies go, not how many (that is the storage policy).
+Analogy used: two copies of a certificate with two friends in the same building, which floods; the fix is a different building for each copy and a third building for the small note (witness).
+Next lesson: 88, Storage DRS.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"الـ Fault Domain يعني إيه؟","options":["نسخة زيادة من الـ VM","مجموعة Hosts ممكن تقع مع بعض","نوع من أنواع RAID","هارد احتياطي"],"answer":1,"why":"زي الـ Hosts اللي في نفس الـ Rack."},{"q":"من غير أي إعدادات، الـ Fault Domain هو إيه؟","options":["الـ Cluster كله","كل Rack","كل Host لوحده","كل هارد"],"answer":2,"why":"اسمه Implicit Fault Domain."},{"q":"RAID-1 و FTT=1 من غير تقسيم. إيه الخطر؟","options":["النسختين على نفس الـ Host","مفيش نسخة تانية","الـ Witness ياخد مساحة كبيرة","النسختين على 2 Hosts في نفس الـ Rack"],"answer":3,"why":"الـ Rack يقع، النسختين يروحوا."},{"q":"أقل عدد Fault Domains مع RAID-1 و FTT=1؟","options":["3","2","4","5"],"answer":0,"why":"نسختين ومعاهم Witness، وكل واحد في مكان."},{"q":"ليه VMware بتنصح بـ 4 بدل 3؟","options":["عشان السرعة تزيد","عشان الرخصة","عشان لو واحد وقع يبقى فيه مكان لنسخة جديدة","عشان الـ Witness بيحتاج 2"],"answer":2,"why":"مع 3 بس، لازم تستني لحد ما اللي وقع يتصلح."},{"q":"عندك Host في FD1 وضفتيه لـ FD2. يحصل إيه؟","options":["يتنقل لـ FD2","يبقى في الاتنين","يطلع error","يتمسح من الـ Cluster"],"answer":0,"why":"كل Host في مجموعة واحدة بس."},{"q":"3 Hosts لوحدهم. حطيتي 2 منهم في مجموعة. الـ failures to tolerate؟","options":["يفضل 1","ينزل 0","يبقى 2","يبقى 3"],"answer":1,"why":"بقى عندك 2 domains بس."},{"q":"عندك 3 شاسيهات Blades. تقسمي إزاي؟","options":["كل الـ Blades في مجموعة","سيرفر من كل شاسيه في كل مجموعة","من غير تقسيم أحسن","كل شاسيه مجموعة"],"answer":3,"why":"اللي بيقعوا مع بعض يبقوا في نفس المجموعة."},{"q":"الـ switch اللي فوق Rack 1 وقع، وعندك 4 Fault Domains مظبوطين. الـ VM؟","options":["تقع","بياناتها تتمسح","بياناتها موجودة في Racks تانية","محتاجة RAID-0"],"answer":2,"why":"الـ Racks التانية فيها نسخة كاملة، ومعاها أغلبية."},{"q":"مين بيحدد عدد النسخ؟","options":["الـ Fault Domain","الـ Storage Policy","الـ Rack","الـ DRS"],"answer":1,"why":"الـ Fault Domain بيحدد المكان بس."}]</script>
+<script type="application/json" id="wizard-data">{"title":"New Fault Domain","task":"Group the hosts of Rack 1","steps":[{"name":"Open","ask":"تفتحي الشاشة منين؟","ok":1,"options":[["Host > Configure > Storage Adapters","دي كروت الـ storage بتاعة Host واحد."],["Cluster > Configure > vSAN > Fault Domains","مظبوط. التقسيم على مستوى الـ Cluster."],["Cluster > Monitor > vSAN > Capacity","دي بتوريكي المساحة بس."]]},{"name":"Fault domain name","ask":"تسميها إيه؟","ok":0,"options":[["Rack-1","مظبوط. اسم المكان، فأي حد يفهمه."],["Test","بعد شهر محدش هيعرف دي أنهي Rack."],["RAID-1","ده نوع النسخ، مش مكان."]]},{"name":"Hosts","ask":"تعلمي على مين؟","ok":2,"options":[["سيرفر واحد من كل Rack","كده Rack واحد يقع ويأثر على كل المجموعات."],["الـ 8 Hosts كلهم","كده domain واحد بس، ومفيش حماية."],["الـ 2 Hosts اللي في Rack 1","مظبوط. اللي بيقعوا مع بعض يبقوا مع بعض."]]},{"name":"How many domains","ask":"هتعملي كام Fault Domain في الآخر؟","ok":2,"options":[["1","النسختين مش هيلاقوا مكانين مختلفين."],["2","الـ Witness محتاج مكان تالت."],["4","مظبوط. واحد لكل Rack، وفيه واحد زيادة للطوارئ."]]}],"summary":[["Name","Rack-1"],["Hosts","2, Rack 1"],["Total domains","4"],["Failures to tolerate","1"]],"done":"كرري نفس الخطوات للـ 3 Racks الباقيين. بعدها أي Rack يقع، الـ VMs تفضل شغالة."}</script>
+<script src="app.js?v=8ecc9f06"></script>
+</body>
+</html>

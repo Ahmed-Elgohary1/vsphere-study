@@ -1,0 +1,101 @@
+{
+ "title": "New Fault Domain",
+ "task": "Group the hosts of Rack 1",
+ "steps": [
+  {
+   "name": "Open",
+   "ask": "تفتحي الشاشة منين؟",
+   "ok": 1,
+   "options": [
+    [
+     "Host > Configure > Storage Adapters",
+     "دي كروت الـ storage بتاعة Host واحد."
+    ],
+    [
+     "Cluster > Configure > vSAN > Fault Domains",
+     "مظبوط. التقسيم على مستوى الـ Cluster."
+    ],
+    [
+     "Cluster > Monitor > vSAN > Capacity",
+     "دي بتوريكي المساحة بس."
+    ]
+   ]
+  },
+  {
+   "name": "Fault domain name",
+   "ask": "تسميها إيه؟",
+   "ok": 0,
+   "options": [
+    [
+     "Rack-1",
+     "مظبوط. اسم المكان، فأي حد يفهمه."
+    ],
+    [
+     "Test",
+     "بعد شهر محدش هيعرف دي أنهي Rack."
+    ],
+    [
+     "RAID-1",
+     "ده نوع النسخ، مش مكان."
+    ]
+   ]
+  },
+  {
+   "name": "Hosts",
+   "ask": "تعلمي على مين؟",
+   "ok": 2,
+   "options": [
+    [
+     "سيرفر واحد من كل Rack",
+     "كده Rack واحد يقع ويأثر على كل المجموعات."
+    ],
+    [
+     "الـ 8 Hosts كلهم",
+     "كده domain واحد بس، ومفيش حماية."
+    ],
+    [
+     "الـ 2 Hosts اللي في Rack 1",
+     "مظبوط. اللي بيقعوا مع بعض يبقوا مع بعض."
+    ]
+   ]
+  },
+  {
+   "name": "How many domains",
+   "ask": "هتعملي كام Fault Domain في الآخر؟",
+   "ok": 2,
+   "options": [
+    [
+     "1",
+     "النسختين مش هيلاقوا مكانين مختلفين."
+    ],
+    [
+     "2",
+     "الـ Witness محتاج مكان تالت."
+    ],
+    [
+     "4",
+     "مظبوط. واحد لكل Rack، وفيه واحد زيادة للطوارئ."
+    ]
+   ]
+  }
+ ],
+ "summary": [
+  [
+   "Name",
+   "Rack-1"
+  ],
+  [
+   "Hosts",
+   "2, Rack 1"
+  ],
+  [
+   "Total domains",
+   "4"
+  ],
+  [
+   "Failures to tolerate",
+   "1"
+  ]
+ ],
+ "done": "كرري نفس الخطوات للـ 3 Racks الباقيين. بعدها أي Rack يقع، الـ VMs تفضل شغالة."
+}

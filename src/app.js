@@ -542,6 +542,21 @@ function raid(root) {
   ], ({ type, lost }) => [type === 'r6' || (type !== 'r0' && lost === '1'), why[type][lost - 1]]);
 }
 
+/* Lesson 87: does a RAID-1, FTT=1 VM survive a host or a whole rack going down? */
+function racks(root) {
+  const few = 'مش مضمونة. محتاجة 3 domains: نسختين و Witness. مع 2 بس، الـ policy مش هتتحقق.';
+  const say = {
+    none: { host: 'عايشة. النسخة التانية على Host تاني.', rack: 'على حسب الحظ! ممكن النسختين يكونوا في نفس الـ Rack ده.' },
+    two: { host: few, rack: few },
+    three: { host: 'عايشة. النسخة التانية في Rack تاني.', rack: 'عايشة. بس مفيش Rack رابع لنسخة جديدة، فصلحيه بسرعة.' },
+    four: { host: 'عايشة. النسخة التانية في Rack تاني.', rack: 'عايشة. والـ vSAN يقدر يعمل نسخة جديدة في الـ Rack الرابع.' },
+  };
+  picker(root, 'racks', [
+    ['split', 'التقسيم', [['none', 'من غير Fault Domains'], ['two', '2 Fault Domains'], ['three', '3 Fault Domains'], ['four', '4 Fault Domains']]],
+    ['down', 'إيه اللي وقع؟', [['host', 'سيرفر واحد (Host)'], ['rack', 'دولاب كامل (Rack)']]],
+  ], ({ split, down }) => [split !== 'two' && !(split === 'none' && down === 'rack'), say[split][down]]);
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -578,7 +593,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

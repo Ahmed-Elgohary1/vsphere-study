@@ -1,0 +1,10 @@
+Topic: vSAN Fault Domains (vSphere 7.0).
+A fault domain is a group of hosts that can fail together (a rack or a blade chassis). vSAN never puts two redundant components of the same object in the same fault domain.
+Problem: with RAID-1 FTT=1 and no defined domains, both copies can land on two hosts in the same rack; a rack power or top-of-rack switch failure then loses both.
+Slide example: C1 in Rack 1, witness in Rack 2, C2 in Rack 3, Rack 4 spare. Protects against rack, cache/capacity device, network device and power failures.
+Default: each host is its own implicit fault domain. (The instructor says one domain holds all hosts; the slide's "each host is considered an implicit fault domain" is the accurate one.)
+Minimum fault domains: RAID-1 FTT1 3 (4 recommended so data can be rebuilt), RAID-5 4, RAID-1 FTT2 5, RAID-6 6, RAID-1 FTT3 7. Use equal host counts per domain.
+Demo: Cluster > Configure > vSAN > Fault Domains, plus sign, name, tick hosts, Create. 3 standalone hosts show "failures to tolerate 1"; grouping two of them leaves 2 domains, so it drops to 0 (demo only, less protection). A host belongs to one domain only: adding host 113 to FD2 moved it out of the first.
+Domains decide where copies go, not how many (that is the storage policy).
+Analogy used: two copies of a certificate with two friends in the same building, which floods; the fix is a different building for each copy and a third building for the small note (witness).
+Next lesson: 88, Storage DRS.
