@@ -585,6 +585,18 @@ function apart(root) {
         : [true, need === 'disks' ? 'أيوه. كل هارد على datastore، والضغط اتقسم.' : 'أيوه. لو datastore وقع، النسخة التانية موجودة.']);
 }
 
+/* Lesson 90: delete the snapshot or revert to it? */
+function snap(root) {
+  picker(root, 'snap', [
+    ['result', 'الـ Update', [['good', 'نجح'], ['bad', 'بوّظ البرنامج']]],
+    ['act', 'هتعملي إيه؟', [['delete', 'هعمل Delete'], ['revert', 'هعمل Revert']]],
+    ['memory', 'الـ Snapshot', [['no', 'من غير ميموري'], ['yes', 'بالميموري']]],
+  ], ({ result, act, memory }) => result === 'good'
+    ? act === 'delete' ? [true, 'مظبوط. الـ Update اندمج مع الهارد الأصلي، ونقطة الرجوع اتمسحت.'] : [false, 'لأ. كده الـ Update هيضيع مع إنه نجح.']
+    : act === 'delete' ? [false, 'لأ! كده المشكلة هتثبت، ومش هتقدري ترجعي.']
+      : [true, memory === 'yes' ? 'مظبوط. رجعتي لقبل الـ Update، والـ VM شغالة زي ما كانت.' : 'مظبوط. رجعتي لقبل الـ Update، بس الـ VM مقفولة. شغليها.']);
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -621,7 +633,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, join, apart, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, join, apart, snap, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

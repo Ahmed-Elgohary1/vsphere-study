@@ -41,6 +41,11 @@ const boxes = (at) => at.map(([x, y]) => room(x, y, 32, 28, '', 'store')).join('
 const item = (x, y, w, s) => room(x, y, w, 32, '', 'store') + t(x + w / 2, y + 21, s, 'storage');
 const bag = (x, y, w, h, s) => `<path d="M${x + w / 2 - 18} ${y}v-8a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v8" fill="none" stroke="#8a8f98" stroke-width="4"/>` + room(x, y, w, h, s);
 
+// Lesson 90: a drawing of a house, a see-through sheet and the sun tried out on it.
+const sheet = (x, y, clear) => `<rect class="room" x="${x}" y="${y}" width="100" height="94" rx="4"${clear ? ' stroke-dasharray="5 4"' : ''}/>`;
+const house = (x, y) => `<path d="M${x - 24} ${y}v-26l24-20l24 20v26zM${x - 6} ${y}v-16h12v16" fill="none" stroke="#8a8f98" stroke-width="3"/>`;
+const sun = (x, y) => `<circle cx="${x}" cy="${y}" r="10" style="fill:var(--storage)"/>`;
+
 const scenes = {
   '65a': [158, 'اللابتوب اتغير والملف مكانه', () => drives(1) + laptops(true)],
   '65b': [158, 'الملف اتنقل من Drive 1 لـ Drive 2 واللابتوب هو هو', () => drives(2) + laptops(false)],
@@ -206,6 +211,12 @@ const scenes = {
     bag(200, 24, 130, 92, 'شنطة 1') + item(225, 62, 80, 'كتب تقيلة') + bag(30, 24, 130, 92, 'شنطة 2') + moves(170, 0, item(55, 62, 80, 'كتب تقيلة')) + arrow(196, 78, 166, 78, 'store')],
   '89c': [148, 'المفتاح في شنطة ونسخته في شنطة تانية، والأولى ضاعت', () =>
     `<g class="gone">${bag(200, 24, 130, 92, 'شنطة 1') + item(225, 62, 80, 'المفتاح')}</g>` + no(330, 24) + t(265, 138, 'ضاعت', 'bad') + bag(30, 24, 130, 92, 'شنطة 2') + item(55, 62, 80, 'النسخة') + yes(30, 24) + t(95, 138, 'لسه معاكي مفتاح', 'compute')],
+  '90a': [134, 'الرسمة الأصلية، وجنبها ورقة شفافة عليها الشمس', () =>
+    sheet(225, 8) + house(275, 92) + t(275, 126, 'الرسمة') + t(180, 60, '+', 'b') + sheet(35, 8, true) + sun(112, 32) + t(85, 126, 'ورقة شفافة عليها التجربة', 'storage')],
+  '90b': [134, 'الشمس اتنقلت من الورقة الشفافة للرسمة', () =>
+    `<g class="gone">${sheet(225, 8, true)}</g>` + t(275, 126, 'الورقة اترمت', 's') + arrow(216, 55, 144, 55, 'store') + sheet(35, 8) + house(85, 92) + moves(190, 0, sun(118, 28)) + t(85, 126, 'الشمس ثبتت على الرسمة', 'compute')],
+  '90c': [134, 'الورقة الشفافة اترمت بالشمس، والرسمة زي ما هي', () =>
+    `<g class="gone">${sheet(225, 8, true) + sun(302, 32)}</g>` + no(225, 12) + t(275, 126, 'الورقة والشمس اترموا', 'bad') + sheet(35, 8) + house(85, 92) + yes(35, 12) + t(85, 126, 'الرسمة زي ما هي', 'compute')],
 };
 
 export const drawing = (n) => {

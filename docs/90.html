@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>90 - VM Snapshots</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=FDVRLNep0Nw" target="_blank" rel="noopener">الفيديو على YouTube (38:51)</a></header>
+<main data-lesson="90">
+<p class="num">فيديو 90</p>
+<h1>VM Snapshots</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">بنستعمله إمتى؟</a></li><li><a href="#s3">بيحفظ إيه؟</a></li><li><a href="#s4">إيه اللي بيحصل للهارد؟</a></li><li><a href="#s5">أنواع الـ Delta</a></li><li><a href="#s6">الملفات</a></li><li><a href="#s7">لو عندك كذا Snapshot</a></li><li><a href="#s8">الـ Demo</a></li><li><a href="#s9">ليه ماتسيبيهوش كتير؟</a></li><li><a href="#s10">جربي: Delete ولا Revert؟</a></li><li><a href="#s11">جربي بنفسك</a></li><li><a href="#s12">الشروط</a></li><li><a href="#s13">كلمات مهمة</a></li><li><a href="#s14">خلي بالك</a></li><li><a href="#s15">اختبري نفسك</a></li><li><a href="#s16">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>عندك <strong>رسمة</strong> بتحبيها، وعايزة تجربي تضيفي عليها شمس. بس خايفة تبوظ.</p>
+<p>الحل: حطي فوقها <strong>ورقة شفافة</strong>، وارسمي عليها. الرسمة نفسها محدش لمسها.</p>
+<svg class="draw" viewBox="0 0 360 134" role="img" aria-label="الرسمة الأصلية، وجنبها ورقة شفافة عليها الشمس"><rect class="room" x="225" y="8" width="100" height="94" rx="4"/><path d="M251 92v-26l24-20l24 20v26zM269 92v-16h12v16" fill="none" stroke="#8a8f98" stroke-width="3"/><text x="275" y="126" class="">الرسمة</text><text x="180" y="60" class="b">+</text><rect class="room" x="35" y="8" width="100" height="94" rx="4" stroke-dasharray="5 4"/><circle cx="112" cy="32" r="10" style="fill:var(--storage)"/><text x="85" y="126" class="storage">ورقة شفافة عليها التجربة</text></svg>
+
+<p><strong>عجبتك؟</strong> انقلي الشمس على الرسمة، وارمي الورقة الشفافة.</p>
+<svg class="draw" viewBox="0 0 360 134" role="img" aria-label="الشمس اتنقلت من الورقة الشفافة للرسمة"><g class="gone"><rect class="room" x="225" y="8" width="100" height="94" rx="4" stroke-dasharray="5 4"/></g><text x="275" y="126" class="s">الورقة اترمت</text><g class="arrow store"><path d="M216 55L150.0 55.0"/><path class="tip" d="M144 55L153.9 59.8L153.9 50.2z"/></g><rect class="room" x="35" y="8" width="100" height="94" rx="4"/><path d="M61 92v-26l24-20l24 20v26zM79 92v-16h12v16" fill="none" stroke="#8a8f98" stroke-width="3"/><g class="moves" style="--dx:190px;--dy:0px"><circle cx="118" cy="28" r="10" style="fill:var(--storage)"/></g><text x="85" y="126" class="compute">الشمس ثبتت على الرسمة</text></svg>
+
+<p><strong>ماعجبتكيش؟</strong> ارمي الورقة باللي عليها. الرسمة زي ما هي.</p>
+<svg class="draw" viewBox="0 0 360 134" role="img" aria-label="الورقة الشفافة اترمت بالشمس، والرسمة زي ما هي"><g class="gone"><rect class="room" x="225" y="8" width="100" height="94" rx="4" stroke-dasharray="5 4"/><circle cx="302" cy="32" r="10" style="fill:var(--storage)"/></g><g class="no"><circle cx="225" cy="12" r="10"/><path d="M221 8l8 8m0-8l-8 8"/></g><text x="275" y="126" class="bad">الورقة والشمس اترموا</text><rect class="room" x="35" y="8" width="100" height="94" rx="4"/><path d="M61 92v-26l24-20l24 20v26zM79 92v-16h12v16" fill="none" stroke="#8a8f98" stroke-width="3"/><g class="yes"><circle cx="35" cy="12" r="10"/><path d="M30 12l4 4l6-7"/></g><text x="85" y="126" class="compute">الرسمة زي ما هي</text></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الرسمة</td>
+<td>هارد الـ VM الأصلي (<strong dir="ltr">Base disk</strong>)</td>
+</tr>
+<tr>
+<td>تحطي ورقة شفافة</td>
+<td><strong dir="ltr">Take Snapshot</strong></td>
+</tr>
+<tr>
+<td>الورقة الشفافة</td>
+<td>هارد جديد اسمه <strong dir="ltr">Delta disk</strong></td>
+</tr>
+<tr>
+<td>تنقلي الشمس على الرسمة</td>
+<td><strong dir="ltr">Delete Snapshot</strong>: التغييرات تثبت</td>
+</tr>
+<tr>
+<td>ترمي الورقة باللي عليها</td>
+<td><strong dir="ltr">Revert</strong>: التغييرات تضيع</td>
+</tr>
+</tbody></table></div>
+<div class="note key"><b>الدرس كله في جملة</b>
+الـ <b>Snapshot</b> بيحفظ حالة الـ VM قبل ما تغيري حاجة. لو التغيير نجح: <b>Delete</b>. لو فشل: <b>Revert</b>.</div>
+
+<div class="note"><b>أكتر حاجة بتلخبط</b>
+<b>Delete مش بيمسح شغلك.</b> بيمسح نقطة الرجوع بس، وشغلك بيفضل. اللي بيضيع شغلك هو <b>Revert</b>.</div>
+
+<h2 id="s2">بنستعمله إمتى؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=20s" target="_blank" rel="noopener">▶ 0:20</a> قبل أي تغيير ممكن يعمل مشكلة: Windows Update، أو نسخة جديدة من برنامج، أو تعديل في الإعدادات.</p>
+<a class="shot" href="img/90/01-manage.webp" target="_blank"><img src="img/90/01-manage.webp" alt="الـ Snapshots بتاعة VM واحدة" loading="lazy"></a>
+<p>من غيره، كنتي هتاخدي Full Backup كل مرة، وده وقته طويل. الـ Snapshot بياخد <strong>ثواني</strong>، حتى لو الـ VM كبيرة.</p>
+<h3>الـ Snapshot مش Backup</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=147s" target="_blank" rel="noopener">▶ 2:27</a> دي أهم معلومة في الدرس، والمهندس بيأكد عليها:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Snapshot</th>
+<th>Backup</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>مكانه</strong></td>
+<td>جنب الـ VM على نفس الـ datastore</td>
+<td>مكان تاني</td>
+</tr>
+<tr>
+<td><strong>لو الهارد الأصلي ضاع</strong></td>
+<td>مالوش فايدة</td>
+<td>يرجعلك الـ VM</td>
+</tr>
+<tr>
+<td><strong>بيقعد قد إيه؟</strong></td>
+<td>يوم أو اتنين</td>
+<td>شهور</td>
+</tr>
+<tr>
+<td><strong>بيتعمل إمتى؟</strong></td>
+<td>قبل التغيير</td>
+<td>كل يوم أو كل أسبوع</td>
+</tr>
+</tbody></table></div>
+<p>زي الورقة الشفافة: لو الرسمة نفسها اتحرقت، الورقة عليها الشمس بس.</p>
+<h2 id="s3">بيحفظ إيه؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=248s" target="_blank" rel="noopener">▶ 4:08</a> ينفع تاخديه والـ VM شغالة، أو مقفولة، أو Suspended:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحاجة</th>
+<th>بتتحفظ؟</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>إعدادات الـ VM</strong></td>
+<td>أيوه</td>
+</tr>
+<tr>
+<td><strong>الهاردات</strong></td>
+<td>أيوه</td>
+</tr>
+<tr>
+<td><strong>الميموري</strong></td>
+<td>لو اخترتي كده</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Independent disks</strong></td>
+<td><strong>لأ</strong></td>
+</tr>
+</tbody></table></div>
+<p>الـ <strong dir="ltr">Independent disk</strong> هارد إنتي محددة من إعداداته إنه برّه الـ Snapshots.</p>
+<h3>ناخد الميموري ولا لأ؟</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=262s" target="_blank" rel="noopener">▶ 4:22</a> لو الـ VM شغالة، فيه حاجات لسه في الميموري ومتكتبتش على الهارد.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>من غير ميموري</th>
+<th>بالميموري</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>وقت الـ Snapshot</strong></td>
+<td>ثواني</td>
+<td>أطول</td>
+</tr>
+<tr>
+<td><strong>بعد الـ Revert</strong></td>
+<td>الـ VM بترجع <strong>مقفولة</strong></td>
+<td>بترجع <strong>شغالة</strong> زي ما كانت</td>
+</tr>
+</tbody></table></div>
+<p>المهندس بيفضل <strong>من غير ميموري</strong> في أغلب الحالات، عشان أسرع.</p>
+<h2 id="s4">إيه اللي بيحصل للهارد؟</h2>
+<h3>لما تاخدي Snapshot</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=365s" target="_blank" rel="noopener">▶ 6:05</a> VM عندها هارد واحد اسمه <bdi dir="ltr">VM1.vmdk</bdi>:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الهارد</th>
+<th>قبل</th>
+<th>بعد</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><bdi dir="ltr">VM1.vmdk</bdi></td>
+<td>قراءة وكتابة</td>
+<td><strong>قراءة بس</strong></td>
+</tr>
+<tr>
+<td><bdi dir="ltr">VM1-000001.vmdk</bdi></td>
+<td>مش موجود</td>
+<td><strong>قراءة وكتابة</strong></td>
+</tr>
+</tbody></table></div>
+<p>أي حاجة جديدة بتتكتب في التاني. ده الـ <strong dir="ltr">Delta disk</strong>. ولو الـ VM عندها 5 هاردات، هيتعمل 5.</p>
+<p>الـ Snapshot اللي بعده هيعمل رقم 2، وبعده 3. ودايمًا <strong>آخر واحد بس</strong> اللي بيتكتب عليه.</p>
+<h3>لما تعملي Delete</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=449s" target="_blank" rel="noopener">▶ 7:29</a> الـ Delta <strong>بيندمج</strong> مع الأصلي، ويرجعوا هارد واحد عليه القديم والجديد.</p>
+<h3>لما تعملي Revert</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=498s" target="_blank" rel="noopener">▶ 8:18</a> اللي اتكتب في الـ Delta <strong>بيضيع</strong>، وترجعي للحظة اللي أخدتي فيها الـ Snapshot. والـ Snapshot نفسه <strong>بيفضل موجود</strong>، فممكن تجربي تاني وترجعي تاني.</p>
+<h2 id="s5">أنواع الـ Delta</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=565s" target="_blank" rel="noopener">▶ 9:25</a> الشكل بيختلف حسب الـ datastore:</p>
+<a class="shot" href="img/90/02-types.webp" target="_blank"><img src="img/90/02-types.webp" alt="أنواع الـ Delta disks" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>النوع</th>
+<th>إمتى؟</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">VMFSsparse</strong></td>
+<td>نوع VMFS 5، والهارد أصغر من ⁦2 TB⁩</td>
+</tr>
+<tr>
+<td><strong dir="ltr">SEsparse</strong></td>
+<td>نوع VMFS 6، أو VMFS 5 والهارد أكبر من ⁦2 TB⁩</td>
+</tr>
+<tr>
+<td><strong dir="ltr">vsanSparse</strong></td>
+<td>على vSAN</td>
+</tr>
+</tbody></table></div>
+<p>الـ <strong dir="ltr">SEsparse</strong> بيعرف يرجّع المساحة الفاضية (unmap).</p>
+<h2 id="s6">الملفات</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=704s" target="_blank" rel="noopener">▶ 11:44</a> لما تاخدي Snapshot، فولدر الـ VM بيزيد فيه ملفات:</p>
+<a class="shot" href="img/90/03-files.webp" target="_blank"><img src="img/90/03-files.webp" alt="ملفات الـ Snapshot" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>آخر اسم الملف</th>
+<th>فيه إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><bdi dir="ltr">.vmsn</bdi></td>
+<td>حالة الـ VM وقت الـ Snapshot</td>
+</tr>
+<tr>
+<td><bdi dir="ltr">.vmem</bdi></td>
+<td>الميموري، لو اخترتيها</td>
+</tr>
+<tr>
+<td><bdi dir="ltr">-000001.vmdk</bdi></td>
+<td>وصف الـ Delta disk</td>
+</tr>
+<tr>
+<td><bdi dir="ltr">-delta.vmdk</bdi> أو<br><bdi dir="ltr" style="white-space:nowrap">-sesparse.vmdk</bdi></td>
+<td>الداتا الجديدة نفسها</td>
+</tr>
+<tr>
+<td><bdi dir="ltr">.vmsd</bdi></td>
+<td>أسماء الـ Snapshots وترتيبهم</td>
+</tr>
+</tbody></table></div>
+<p><strong>علامة سريعة:</strong> شفتي أصفار كتير في اسم <bdi dir="ltr">.vmdk</bdi>؟ الـ VM دي عليها Snapshot.</p>
+<h2 id="s7">لو عندك كذا Snapshot</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=904s" target="_blank" rel="noopener">▶ 15:04</a> كل Snapshot بيتبني على اللي قبله، ودي اسمها <strong dir="ltr">Snapshot chain</strong>. وعلامة <strong dir="ltr">You are here</strong> معناها: إنتي واقفة هنا دلوقتي.</p>
+<p>لو مسحتي واحد، النتيجة بتعتمد على <strong>مكانه من You are here</strong>:</p>
+<h3>1. واحد فوقك في السلسلة</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=1064s" target="_blank" rel="noopener">▶ 17:44</a> بنمسح snap01، وإنتي واقفة بعد snap02:</p>
+<a class="shot" href="img/90/04-delete1.webp" target="_blank"><img src="img/90/04-delete1.webp" alt="مسح snapshot فوق مكانك" loading="lazy"></a>
+<p>داتا snap01 <strong>تندمج مع الأصلي</strong>، و snap02 يفضل زي ما هو.</p>
+<h3>2. آخر واحد</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=1135s" target="_blank" rel="noopener">▶ 18:55</a> بنمسح snap02:</p>
+<a class="shot" href="img/90/05-delete2.webp" target="_blank"><img src="img/90/05-delete2.webp" alt="مسح آخر snapshot" loading="lazy"></a>
+<p>داتا snap02 <strong>تندمج مع snap01</strong>. والأصلي لسه قراءة بس.</p>
+<h3>3. واحد تحتك</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=1170s" target="_blank" rel="noopener">▶ 19:30</a> كنتي عند snap02، وعملتي Revert لـ snap01. وبعدها مسحتي snap02:</p>
+<a class="shot" href="img/90/06-delete3.webp" target="_blank"><img src="img/90/06-delete3.webp" alt="مسح snapshot بعد مكانك" loading="lazy"></a>
+<p>هنا <strong>مفيش دمج</strong>. الداتا بتتمسح، ومش هتقدري ترجعيلها.</p>
+<h3>4. امسحي الكل: Delete All</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=1304s" target="_blank" rel="noopener">▶ 21:44</a> كله بيندمج مع الأصلي، وتبقي على هارد واحد:</p>
+<a class="shot" href="img/90/07-deleteall.webp" target="_blank"><img src="img/90/07-deleteall.webp" alt="النتيجة بعد Delete All" loading="lazy"></a>
+<p>ده اللي المفروض نوصله في الآخر، لما كل التغييرات تنجح.</p>
+<h2 id="s8">الـ Demo</h2>
+<h3>1. خدي Snapshot</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=1391s" target="_blank" rel="noopener">▶ 23:11</a> ينفع من الـ <strong dir="ltr">ESXi</strong> نفسه، مش لازم vCenter:</p>
+<a class="shot" href="img/90/08-esxi.webp" target="_blank"><img src="img/90/08-esxi.webp" alt="Take snapshot من الـ ESXi" loading="lazy"></a>
+<p>ومن vCenter: كليك يمين على الـ VM، وبعدها <strong dir="ltr">Snapshots</strong>، وبعدها <strong dir="ltr">Take Snapshot</strong>.</p>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=1540s" target="_blank" rel="noopener">▶ 25:40</a> اكتبي اسم يفكرك بالسبب، زي <strong dir="ltr">Before-update</strong>. والمهندس شال علامة الميموري:</p>
+<a class="shot" href="img/90/09-take.webp" target="_blank"><img src="img/90/09-take.webp" alt="شاشة Take snapshot" loading="lazy"></a>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=1689s" target="_blank" rel="noopener">▶ 28:09</a> النتيجة في تاب <strong dir="ltr">Snapshots</strong>:</p>
+<a class="shot" href="img/90/10-tab.webp" target="_blank"><img src="img/90/10-tab.webp" alt="الـ Snapshot ظهر" loading="lazy"></a>
+<h3>2. شوفي الفولدر</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=1719s" target="_blank" rel="noopener">▶ 28:39</a> ظهر هارد جديد رقمه 000001:</p>
+<a class="shot" href="img/90/11-folder.webp" target="_blank"><img src="img/90/11-folder.webp" alt="الـ Delta disk في الفولدر" loading="lazy"></a>
+<h3>3. غيري حاجة، وارجعي</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=1771s" target="_blank" rel="noopener">▶ 29:31</a> المهندس عمل ملف على الـ Desktop، وبعدها داس <strong dir="ltr">Revert</strong>. الملف <strong>اختفى</strong>:</p>
+<a class="shot" href="img/90/12-desktop.webp" target="_blank"><img src="img/90/12-desktop.webp" alt="الـ Desktop قبل وبعد الـ Revert" loading="lazy"></a>
+<p>والـ VM <strong>اتقفلت</strong> بعد الـ Revert، لأن الـ Snapshot كان من غير ميموري. بعدها قامت تاني.</p>
+<h3>4. الفولدر بعد الـ Revert</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=1948s" target="_blank" rel="noopener">▶ 32:28</a> بصي على رقم الهارد:</p>
+<a class="shot" href="img/90/13-after-revert.webp" target="_blank"><img src="img/90/13-after-revert.webp" alt="هارد جديد رقمه 000002" loading="lazy"></a>
+<p>الرقم بقى <strong dir="ltr">000002</strong>. يعني القديم اتمسح، واتعمل <strong>Delta جديد فاضي</strong>. زي ما رميتي الورقة الشفافة وحطيتي واحدة نضيفة.</p>
+<div class="note"><b>هنا الدرس مختلف عن كلام المهندس</b>
+هو قال إن الـ Delta القديم لسه موجود، وإن الكتابة رجعت على الهارد الأصلي، وإنك لو رجعتي للـ Snapshot هتلاقي الملف. الشاشة بتقول غير كده: رقم 1 مش موجود، وفيه رقم 2 جديد. والتوثيق بيقول إن الـ Revert <b>بيرمي الحالة الحالية</b>. يعني الملف <b>راح خلاص</b>.<br>
+عايزة تحتفظي بالحالتين؟ خدي <b>Snapshot تاني قبل الـ Revert</b>.</div>
+
+<h3>5. امسحيه بعد ما تخلصي</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=2047s" target="_blank" rel="noopener">▶ 34:07</a> بعد <strong dir="ltr">Delete</strong>، رجعنا لهارد واحد:</p>
+<a class="shot" href="img/90/14-after-delete.webp" target="_blank"><img src="img/90/14-after-delete.webp" alt="الفولدر بعد Delete" loading="lazy"></a>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=2122s" target="_blank" rel="noopener">▶ 35:22</a> وبعدها جرب العكس: خد Snapshot، وعمل ملفات، وداس <strong dir="ltr">Delete</strong> من غير Revert. الملفات <strong>فضلت موجودة</strong>، لأنها اندمجت.</p>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s9">ليه ماتسيبيهوش كتير؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=FDVRLNep0Nw&t=1616s" target="_blank" rel="noopener">▶ 26:56</a> الـ Delta بيكبر مع كل كتابة. والنتيجة:</p>
+<ul>
+<li>الـ VM بتبقى <strong>أبطأ</strong>.</li>
+<li>الـ datastore ممكن <strong>يتملي</strong>.</li>
+<li>الـ <strong>Delete بياخد وقت طويل</strong>. المهندس حكى عن Snapshot فضل حوالي سنة، ووصل 2 أو ⁦3 TB⁩. الدمج أخد حوالي <strong>يوم كامل</strong>.</li>
+</ul>
+<p>لو كبر أوي، المهندس بينصح تقفلي الـ VM وقت الـ Delete عشان يخلص أسرع. في العادي مش محتاجة تقفليها.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>القاعدة</th>
+<th>الرقم</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>أقصى مدة للـ Snapshot</td>
+<td><strong>72 ساعة</strong></td>
+</tr>
+<tr>
+<td>العدد المناسب في السلسلة</td>
+<td><strong>2 أو 3</strong></td>
+</tr>
+<tr>
+<td>الحد الأقصى في السلسلة</td>
+<td><strong dir="ltr">32</strong></td>
+</tr>
+</tbody></table></div>
+<p>الأرقام دي من Broadcom. والمهندس بيقول يوم أو اتنين.</p>
+<h2 id="s10">جربي: Delete ولا Revert؟</h2>
+<p>أخدتي Snapshot والـ VM شغالة، وبعدها نزلتي Update:</p>
+<div data-widget="snap"></div>
+
+<h2 id="s11">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> عندك Update خطير على VM اسمها ABCWSQL01. امشي صح من الأول للآخر.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s12">الشروط</h2>
+<ul>
+<li>ينفع من الـ ESXi أو من vCenter.</li>
+<li>الـ VM شغالة أو مقفولة أو Suspended.</li>
+<li>حفظ الميموري محتاج الـ VM تكون شغالة.</li>
+<li>مساحة فاضية على الـ datastore عشان الـ Delta يكبر.</li>
+</ul>
+<h2 id="s13">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Snapshot</strong></td>
+<td>نقطة رجوع لحالة الـ VM</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Base disk</strong></td>
+<td>الهارد الأصلي</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Delta disk</strong></td>
+<td>الهارد اللي عليه التغييرات الجديدة بس</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Revert</strong></td>
+<td>ارجعي لنقطة الرجوع</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Delete</strong></td>
+<td>ثبتي التغييرات وامسحي نقطة الرجوع</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Snapshot chain</strong></td>
+<td>كذا Snapshot ورا بعض</td>
+</tr>
+<tr>
+<td><strong dir="ltr">You are here</strong></td>
+<td>إنتي واقفة فين دلوقتي</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Independent disk</strong></td>
+<td>هارد مش داخل في الـ Snapshot</td>
+</tr>
+</tbody></table></div>
+<h2 id="s14">خلي بالك</h2>
+<ul>
+<li><strong>Delete بيثبت، و Revert بيرجع.</strong> ماتعمليش Delete لو الـ Update بوظ حاجة.</li>
+<li><strong>Snapshot مش Backup.</strong></li>
+<li><strong>بعد Revert، امسحي الـ Snapshot</strong> لو مش هتجربي تاني. هو لسه موجود.</li>
+<li><strong>Revert بيضيع كل حاجة بعد الـ Snapshot</strong>، مش الـ Update بس. يعني أي داتا جديدة كمان.</li>
+</ul>
+<h2 id="s15">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s16">مراجعة ليلة الامتحان</h2>
+<ol>
+<li>Snapshot = نقطة رجوع مؤقتة. <strong>مش Backup</strong>.</li>
+<li>الأصلي بيبقى <strong>قراءة بس</strong>، والكتابة على الـ <strong dir="ltr">Delta</strong>.</li>
+<li><strong dir="ltr">Delete</strong>: دمج. <strong dir="ltr">Revert</strong>: رجوع.</li>
+<li>بيحفظ الإعدادات والهاردات، والميموري <strong>اختياري</strong>.</li>
+<li>من غير ميموري: الـ VM بترجع <strong>مقفولة</strong> بعد الـ Revert.</li>
+<li>الـ <strong dir="ltr">Independent disks</strong> مش بتدخل.</li>
+<li>أقصى مدة <strong>72 ساعة</strong>، و <strong>2 أو 3</strong> في السلسلة، والحد الأقصى <strong dir="ltr">32</strong>.</li>
+<li>مسح Snapshot <strong>بعد</strong> You are here: الداتا بتضيع من غير دمج.</li>
+<li>مش محتاج vCenter.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: Quiesced Snapshots (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2090%3A%20VM%20Snapshots.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F90.html%0ATopic%3A%20Virtual%20machine%20snapshots%20(vSphere%207.0).%0AA%20snapshot%20preserves%20a%20VM's%20state%20before%20a%20change.%20Base%20disk%20becomes%20read-only%3B%20a%20new%20delta%20disk%20(VM1-000001.vmdk)%20takes%20writes%3B%20one%20per%20virtual%20disk%3B%20only%20the%20newest%20is%20writable.%20Delete%20%3D%20merge%20the%20delta%20into%20its%20parent%2C%20changes%20kept.%20Revert%20%3D%20go%20back%20to%20the%20snapshot%20moment%2C%20changes%20lost%2C%20snapshot%20stays.%20Not%20a%20backup.%0ACaptures%20VM%20settings%2C%20disks%2C%20and%20optionally%20memory%3B%20not%20independent%20disks.%20Works%20powered%20on%2C%20off%20or%20suspended%2C%20from%20ESXi%20directly%20or%20vCenter.%20Without%20memory%20it%20is%20quicker%2C%20but%20revert%20leaves%20the%20VM%20powered%20off%3B%20with%20memory%20it%20returns%20running.%0ADelta%20types%3A%20VMFSsparse%20(VMFS5%2C%20disks%20under%202%20TB)%2C%20SEsparse%20(VMFS6%2C%20or%20VMFS5%20over%202%20TB)%2C%20vsanSparse%20(vSAN).%20Files%3A%20.vmsn%20state%2C%20.vmem%20memory%2C%20-00000%23.vmdk%20descriptor%2C%20-delta%2F-sesparse.vmdk%20data%2C%20.vmsd%20list%20of%20snapshots.%0ADeleting%20in%20a%20chain%3A%20above%20You%20are%20here%20merges%20into%20parent%20(base)%3B%20latest%20merges%20into%20the%20previous%20snapshot%3B%20below%20You%20are%20here%20is%20deleted%20without%20merging%3B%20Delete%20All%20merges%20everything%20into%20base.%0ADemo%3A%20VM%20ABCWSQL01%2C%20snapshot%20Before-update%20without%20memory.%20Created%20a%20file%2C%20reverted%2C%20file%20gone%2C%20VM%20powered%20off.%20Folder%20then%20had%20a%20new%20000002%20delta%2C%20not%20000001.%20The%20instructor%20says%20the%20old%20delta%20remains%20and%20the%20file%20can%20come%20back%3B%20the%20screen%20and%20VMware%20docs%20say%20the%20current%20state%20is%20discarded%2C%20so%20it%20is%20gone.%20Take%20a%20second%20snapshot%20before%20reverting%20to%20keep%20both%20states.%0ALimits%20(Broadcom)%3A%20max%2072%20hours%2C%202-3%20in%20a%20chain%2C%2032%20maximum.%20Old%20snapshots%20slow%20the%20VM%2C%20fill%20the%20datastore%20and%20take%20long%20to%20merge%20(instructor%3A%20about%20a%20day%20for%20a%20year-old%202-3%20TB%20one).%0AAnalogy%20used%3A%20a%20transparent%20sheet%20over%20a%20drawing%3A%20draw%20a%20sun%20on%20the%20sheet%3B%20if%20you%20like%20it%20copy%20it%20to%20the%20drawing%20(Delete)%2C%20if%20not%20throw%20the%20sheet%20away%20(Revert).%0ANext%20lesson%3A%2091%2C%20Quiesced%20Snapshots.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 90: VM Snapshots.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/90.html
+Topic: Virtual machine snapshots (vSphere 7.0).
+A snapshot preserves a VM's state before a change. Base disk becomes read-only; a new delta disk (VM1-000001.vmdk) takes writes; one per virtual disk; only the newest is writable. Delete = merge the delta into its parent, changes kept. Revert = go back to the snapshot moment, changes lost, snapshot stays. Not a backup.
+Captures VM settings, disks, and optionally memory; not independent disks. Works powered on, off or suspended, from ESXi directly or vCenter. Without memory it is quicker, but revert leaves the VM powered off; with memory it returns running.
+Delta types: VMFSsparse (VMFS5, disks under 2 TB), SEsparse (VMFS6, or VMFS5 over 2 TB), vsanSparse (vSAN). Files: .vmsn state, .vmem memory, -00000#.vmdk descriptor, -delta/-sesparse.vmdk data, .vmsd list of snapshots.
+Deleting in a chain: above You are here merges into parent (base); latest merges into the previous snapshot; below You are here is deleted without merging; Delete All merges everything into base.
+Demo: VM ABCWSQL01, snapshot Before-update without memory. Created a file, reverted, file gone, VM powered off. Folder then had a new 000002 delta, not 000001. The instructor says the old delta remains and the file can come back; the screen and VMware docs say the current state is discarded, so it is gone. Take a second snapshot before reverting to keep both states.
+Limits (Broadcom): max 72 hours, 2-3 in a chain, 32 maximum. Old snapshots slow the VM, fill the datastore and take long to merge (instructor: about a day for a year-old 2-3 TB one).
+Analogy used: a transparent sheet over a drawing: draw a sun on the sheet; if you like it copy it to the drawing (Delete), if not throw the sheet away (Revert).
+Next lesson: 91, Quiesced Snapshots.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"أخدتي Snapshot. الكتابة الجديدة بتروح فين؟","options":["الهارد الأصلي","الـ Delta disk","الميموري بس","الـ vCenter"],"answer":1,"why":"الأصلي بقى قراءة بس."},{"q":"الـ Update نجح، وعايزة تثبتيه. تعملي إيه؟","options":["تعملي Revert","تقفلي الـ VM","تعملي Delete للـ Snapshot","تسيبيه زي ما هو"],"answer":2,"why":"الـ Delete بيدمج التغييرات مع الأصلي."},{"q":"الـ Update بوظ الـ VM. تعملي إيه؟","options":["تعملي Revert","تعملي Delete","تعملي Delete All","تاخدي Snapshot تاني وتكملي"],"answer":0,"why":"لو عملتي Delete، المشكلة هتثبت."},{"q":"الـ Snapshot ينفع بدل الـ Backup؟","options":["أيوه، أسرع","أيوه، لو بالميموري","أيوه، لو على vSAN","لأ، محتاج الهارد الأصلي يكون سليم"],"answer":3,"why":"لو الأصلي ضاع، الـ Delta لوحده مالوش فايدة."},{"q":"أخدتي Snapshot من غير ميموري والـ VM شغالة. بعد الـ Revert؟","options":["الـ VM شغالة","الـ VM مقفولة","الـ VM اتمسحت","الـ VM بقت على Host تاني"],"answer":1,"why":"عشان ترجع شغالة، لازم الميموري."},{"q":"أنهي حاجة مش بتدخل في الـ Snapshot؟","options":["إعدادات الـ VM","الهارد العادي","الـ Independent disks","الميموري لو اخترتيها"],"answer":2,"why":"دي معمولة عشان تفضل برّه."},{"q":"واقفة عند snap01، ومسحتي snap02 اللي بعده. داتا snap02؟","options":["بتضيع من غير دمج","تندمج مع snap01","تندمج مع الأصلي","تروح على Host تاني"],"answer":0,"why":"إنتي مش واقفة عليه، فمفيش سبب للدمج."},{"q":"أقصى مدة موصى بيها للـ Snapshot؟","options":["سنة","شهر","أسبوعين","72 ساعة"],"answer":3,"why":"بعد كده بيكبر وبيبطأ الـ VM."},{"q":"شفتي ملف اسمه VM1-000002.vmdk. معناه إيه؟","options":["الـ VM عليها Snapshot","الـ VM عندها هاردين عاديين","الهارد فيه مشكلة","ده Backup"],"answer":0,"why":"الأصفار علامة الـ Delta disk."},{"q":"لازم vCenter عشان تاخدي Snapshot؟","options":["أيوه دايمًا","أيوه، لو الـ VM شغالة","لأ، ينفع من الـ ESXi","أيوه، لو بالميموري"],"answer":2,"why":"كليك يمين على الـ VM من الـ ESXi."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Update ABCWSQL01 safely","task":"Snapshot, update, then clean up","steps":[{"name":"Before the update","ask":"هتبدأي بإيه؟","ok":1,"options":[["تنزلي الـ Update على طول","لو حصلت مشكلة، مفيش رجوع."],["تاخدي Snapshot الأول","مظبوط. دي نقطة الرجوع."]]},{"name":"Name","ask":"أنهي اسم أحسن؟","ok":0,"options":[["الاسم Before-update","مظبوط. بعد يومين هتعرفي ده إيه."],["الاسم 123","مش هتفتكري ده إيه."]]},{"name":"Memory","ask":"عايزاه سريع، ومش مشكلة الـ VM ترجع مقفولة.","ok":1,"options":[["تسيبي علامة الميموري","هياخد وقت أطول، ومش محتاجاها هنا."],["تشيلي علامة الميموري","مظبوط. هياخد ثواني."]]},{"name":"After the update","ask":"الـ Update نجح، وكله شغال. تعملي إيه؟","ok":2,"options":[["تعملي Revert","كده الـ Update هيضيع."],["تسيبي الـ Snapshot سنة","الـ Delta هيكبر والـ VM هتبطأ."],["تعملي Delete للـ Snapshot","مظبوط. الـ Update يثبت، وترجعي لهارد واحد."]]}],"summary":[["VM","ABCWSQL01"],["Snapshot","Before-update"],["Memory","No"],["After success","Delete"]],"done":"الـ Update ثبت، ومفيش Snapshots سايبة على الـ VM."}</script>
+<script src="app.js?v=f69494c6"></script>
+</body>
+</html>

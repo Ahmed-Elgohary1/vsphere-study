@@ -1,0 +1,9 @@
+Topic: Virtual machine snapshots (vSphere 7.0).
+A snapshot preserves a VM's state before a change. Base disk becomes read-only; a new delta disk (VM1-000001.vmdk) takes writes; one per virtual disk; only the newest is writable. Delete = merge the delta into its parent, changes kept. Revert = go back to the snapshot moment, changes lost, snapshot stays. Not a backup.
+Captures VM settings, disks, and optionally memory; not independent disks. Works powered on, off or suspended, from ESXi directly or vCenter. Without memory it is quicker, but revert leaves the VM powered off; with memory it returns running.
+Delta types: VMFSsparse (VMFS5, disks under 2 TB), SEsparse (VMFS6, or VMFS5 over 2 TB), vsanSparse (vSAN). Files: .vmsn state, .vmem memory, -00000#.vmdk descriptor, -delta/-sesparse.vmdk data, .vmsd list of snapshots.
+Deleting in a chain: above You are here merges into parent (base); latest merges into the previous snapshot; below You are here is deleted without merging; Delete All merges everything into base.
+Demo: VM ABCWSQL01, snapshot Before-update without memory. Created a file, reverted, file gone, VM powered off. Folder then had a new 000002 delta, not 000001. The instructor says the old delta remains and the file can come back; the screen and VMware docs say the current state is discarded, so it is gone. Take a second snapshot before reverting to keep both states.
+Limits (Broadcom): max 72 hours, 2-3 in a chain, 32 maximum. Old snapshots slow the VM, fill the datastore and take long to merge (instructor: about a day for a year-old 2-3 TB one).
+Analogy used: a transparent sheet over a drawing: draw a sun on the sheet; if you like it copy it to the drawing (Delete), if not throw the sheet away (Revert).
+Next lesson: 91, Quiesced Snapshots.

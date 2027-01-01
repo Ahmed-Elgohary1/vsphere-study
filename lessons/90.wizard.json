@@ -1,0 +1,89 @@
+{
+ "title": "Update ABCWSQL01 safely",
+ "task": "Snapshot, update, then clean up",
+ "steps": [
+  {
+   "name": "Before the update",
+   "ask": "هتبدأي بإيه؟",
+   "ok": 1,
+   "options": [
+    [
+     "تنزلي الـ Update على طول",
+     "لو حصلت مشكلة، مفيش رجوع."
+    ],
+    [
+     "تاخدي Snapshot الأول",
+     "مظبوط. دي نقطة الرجوع."
+    ]
+   ]
+  },
+  {
+   "name": "Name",
+   "ask": "أنهي اسم أحسن؟",
+   "ok": 0,
+   "options": [
+    [
+     "الاسم Before-update",
+     "مظبوط. بعد يومين هتعرفي ده إيه."
+    ],
+    [
+     "الاسم 123",
+     "مش هتفتكري ده إيه."
+    ]
+   ]
+  },
+  {
+   "name": "Memory",
+   "ask": "عايزاه سريع، ومش مشكلة الـ VM ترجع مقفولة.",
+   "ok": 1,
+   "options": [
+    [
+     "تسيبي علامة الميموري",
+     "هياخد وقت أطول، ومش محتاجاها هنا."
+    ],
+    [
+     "تشيلي علامة الميموري",
+     "مظبوط. هياخد ثواني."
+    ]
+   ]
+  },
+  {
+   "name": "After the update",
+   "ask": "الـ Update نجح، وكله شغال. تعملي إيه؟",
+   "ok": 2,
+   "options": [
+    [
+     "تعملي Revert",
+     "كده الـ Update هيضيع."
+    ],
+    [
+     "تسيبي الـ Snapshot سنة",
+     "الـ Delta هيكبر والـ VM هتبطأ."
+    ],
+    [
+     "تعملي Delete للـ Snapshot",
+     "مظبوط. الـ Update يثبت، وترجعي لهارد واحد."
+    ]
+   ]
+  }
+ ],
+ "summary": [
+  [
+   "VM",
+   "ABCWSQL01"
+  ],
+  [
+   "Snapshot",
+   "Before-update"
+  ],
+  [
+   "Memory",
+   "No"
+  ],
+  [
+   "After success",
+   "Delete"
+  ]
+ ],
+ "done": "الـ Update ثبت، ومفيش Snapshots سايبة على الـ VM."
+}
