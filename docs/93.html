@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>93 - vCenter Server Update Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=KR5fHVzHR2g" target="_blank" rel="noopener">الفيديو على YouTube (17:45)</a></header>
+<main data-lesson="93">
+<p class="num">فيديو 93</p>
+<h1>vCenter Server Update Planner</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">إحنا فين دلوقتي؟</a></li><li><a href="#s3">بيعمل إيه؟</a></li><li><a href="#s4">محتاج إيه عشان يشتغل؟</a></li><li><a href="#s5">إزاي تقري الجدول؟</a></li><li><a href="#s6">الـ Demo</a></li><li><a href="#s7">جربي: الـ Update Planner هيساعدك؟</a></li><li><a href="#s8">جربي بنفسك</a></li><li><a href="#s9">الشروط</a></li><li><a href="#s10">كلمات مهمة</a></li><li><a href="#s11">خلي بالك</a></li><li><a href="#s12">اختبري نفسك</a></li><li><a href="#s13">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>موبايلك طلع رسالة: <strong>فيه تحديث جديد</strong>. تدوسي على طول؟</p>
+<svg class="draw" viewBox="0 0 360 134" role="img" aria-label="الموبايل بيقول: فيه تحديث جديد. تدوسي؟"><g class="who "><circle cx="290" cy="67" r="7.5"/><path d="M279 100v-11a11 11 0 0 1 22 0v11z"/></g><rect class="say-box" x="248" y="32" width="84" height="23" rx="11"/><text x="290" y="48" class="">أدوس؟</text><text x="290" y="122" class="">انتي</text><g class="lap"><rect x="113" y="40" width="34" height="60" rx="6"/><circle class="dot" cx="130" cy="94" r="2.5"/></g><rect class="say-box" x="78" y="14" width="104" height="23" rx="11"/><text x="130" y="30" class="">تحديث جديد!</text><text x="130" y="122" class="compute">موبايلك</text></svg>
+
+<p>لو دوستي من غير ما تسألي، ممكن <strong>تطبيق البنك يقف</strong>، لأنه لسه مش شغال على النظام الجديد.</p>
+<svg class="draw" viewBox="0 0 360 134" role="img" aria-label="حدّثتي من غير ما تسألي، فتطبيق البنك وقف"><g class="lap"><rect x="273" y="40" width="34" height="60" rx="6"/><circle class="dot" cx="290" cy="94" r="2.5"/></g><text x="290" y="122" class="">حدّثتي على طول</text><g class="arrow "><path d="M256 70L196.0 70.0"/><path class="tip" d="M190 70L199.9 74.8L199.9 65.2z"/></g><rect class="room store" x="70" y="54" width="110" height="32" rx="8"/><text x="125" y="75" class="storage">تطبيق البنك</text><g class="no"><circle cx="70" cy="50" r="10"/><path d="M66 46l8 8m0-8l-8 8"/></g><text x="125" y="122" class="bad">مش شغال على النظام الجديد</text></svg>
+
+<p>الأحسن تسألي الأول: <strong>كل تطبيقاتي شغالة على النظام الجديد؟</strong> وبعدها تحدّثي وانتي مطمنة.</p>
+<svg class="draw" viewBox="0 0 360 134" role="img" aria-label="سألتي الأول، فكل التطبيقات فضلت شغالة"><rect class="room store" x="226" y="14" width="110" height="32" rx="8"/><text x="281" y="35" class="storage">تطبيق البنك</text><g class="yes"><circle cx="226" cy="14" r="10"/><path d="M221 14l4 4l6-7"/></g><rect class="room store" x="226" y="62" width="110" height="32" rx="8"/><text x="281" y="83" class="storage">الواتساب</text><g class="yes"><circle cx="226" cy="62" r="10"/><path d="M221 62l4 4l6-7"/></g><text x="281" y="122" class="">1. اسألي الأول</text><g class="arrow compute"><path d="M206 54L146.0 54.0"/><path class="tip" d="M140 54L149.9 58.8L149.9 49.2z"/></g><g class="lap"><rect x="78" y="40" width="34" height="60" rx="6"/><circle class="dot" cx="95" cy="94" r="2.5"/></g><g class="yes"><circle cx="95" cy="58" r="10"/><path d="M90 58l4 4l6-7"/></g><text x="95" y="122" class="compute">2. حدّثي</text></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الموبايل</td>
+<td><strong dir="ltr">vCenter Server</strong></td>
+</tr>
+<tr>
+<td>التطبيقات اللي عليه</td>
+<td>منتجات VMware التانية، زي <strong dir="ltr">ESXi</strong></td>
+</tr>
+<tr>
+<td>السؤال قبل التحديث</td>
+<td><strong dir="ltr">vCenter Server Update Planner</strong></td>
+</tr>
+<tr>
+<td>التطبيق شغال على النظام الجديد</td>
+<td><strong dir="ltr">Compatible</strong></td>
+</tr>
+</tbody></table></div>
+<div class="note key"><b>الدرس كله في جملة</b>
+الـ <b>Update Planner</b> بيقولك إيه التحديثات الموجودة، وهل هي متوافقة مع باقي المنتجات عندك. هو <b>بيخطط بس، ومابيعملش التحديث</b>.</div>
+
+<h2 id="s2">إحنا فين دلوقتي؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=6s" target="_blank" rel="noopener">▶ 0:06</a> ده أول درس في موضوع جديد: <strong dir="ltr">vSphere Lifecycle Manager</strong>، واختصاره <strong dir="ltr">vLCM</strong>. اسمه القديم <strong dir="ltr">vSphere Update Manager</strong>.</p>
+<p>الـ vLCM هو اللي بيحدّث الـ <strong dir="ltr">ESXi</strong> والـ Drivers والـ VMware Tools. هنشرحه من الدرس الجاي.</p>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=93s" target="_blank" rel="noopener">▶ 1:33</a> النهارده هنبدأ بحاجة جديدة جت مع <strong dir="ltr">vSphere 7</strong>: الـ <strong dir="ltr">Update Planner</strong>. دي اللي بتسأل قبل ما نحدّث.</p>
+<h2 id="s3">بيعمل إيه؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=120s" target="_blank" rel="noopener">▶ 2:00</a> أربع حاجات:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>المهمة</th>
+<th>يعني إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>يجمع المنتجات</strong></td>
+<td>يشوف منتجات VMware المتسجلة على الـ vCenter</td>
+</tr>
+<tr>
+<td><strong>يعرض التحديثات</strong></td>
+<td>يجيب إصدارات الـ vCenter الأحدث</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Interoperability report</strong></td>
+<td>تقرير: المنتجات متوافقة مع الإصدار الجديد؟</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Pre-update check</strong></td>
+<td>يفحص: الـ vCenter نفسه جاهز للتحديث؟</td>
+</tr>
+</tbody></table></div>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=202s" target="_blank" rel="noopener">▶ 3:22</a> قبل كده كنا بنعمل ده <strong>بإيدينا</strong>: ندخل موقع <strong dir="ltr">VMware Product Interoperability Matrix</strong>، ونبحث عن كل منتج لوحده.</p>
+<h3>مين بيعمل التحديث نفسه؟</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=275s" target="_blank" rel="noopener">▶ 4:35</a> كل منتج ليه مكانه:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>المنتج</th>
+<th>التحديث منين؟</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">ESXi</strong></td>
+<td>من <strong dir="ltr">vSphere Lifecycle Manager</strong></td>
+</tr>
+<tr>
+<td><strong dir="ltr">vCenter</strong></td>
+<td>من صفحة <strong dir="ltr">vCenter Server Management</strong></td>
+</tr>
+<tr>
+<td>باقي المنتجات</td>
+<td>من المنتج نفسه</td>
+</tr>
+</tbody></table></div>
+<h2 id="s4">محتاج إيه عشان يشتغل؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=315s" target="_blank" rel="noopener">▶ 5:15</a> تلات حاجات:</p>
+<ol>
+<li><strong dir="ltr">vCenter 7.0</strong> أو أحدث.</li>
+<li>الاشتراك في برنامج <strong dir="ltr">CEIP</strong>.</li>
+<li>الـ vCenter واصل للإنترنت، مباشر أو عن طريق <strong dir="ltr">Proxy</strong>.</li>
+</ol>
+<p>الـ <strong dir="ltr">CEIP</strong> هو Customer Experience Improvement Program. برنامج <strong>مجاني</strong>: الـ vCenter بيبعت لـ VMware معلومات عن الإعدادات والاستخدام.</p>
+<p>لو مش مشتركة، هتشوفي الرسالة دي:</p>
+<a class="shot" href="img/93/01-ceip-error.webp" target="_blank"><img src="img/93/01-ceip-error.webp" alt="رسالة الـ CEIP" loading="lazy"></a>
+<p>الحل في اللينك اللي تحتها: <strong dir="ltr">Learn more and enable CEIP</strong>.</p>
+<h2 id="s5">إزاي تقري الجدول؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=373s" target="_blank" rel="noopener">▶ 6:13</a> ده مثال من الـ Slide، فيه منتجات كتير:</p>
+<a class="shot" href="img/93/02-table.webp" target="_blank"><img src="img/93/02-table.webp" alt="جدول الـ Interoperability" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>العمود</th>
+<th>معناه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Product</strong></td>
+<td>اسم المنتج</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Current Version</strong></td>
+<td>الإصدار اللي عندك</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Compatible Version(s)</strong></td>
+<td>الإصدارات اللي تنفع مع الـ vCenter</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Release Notes</strong></td>
+<td>لينك فيه الجديد والمشاكل اللي اتصلحت</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>علامة خضرا</strong>: فيه إصدار متوافق. مثلًا vRealize Automation عندك 7.5.0، والمتوافق 8.0.0.</li>
+<li><strong>علامة حمرا</strong>: مكتوب <strong dir="ltr">No compatible version</strong>، يعني مالقاش إصدار متوافق.</li>
+</ul>
+<h2 id="s6">الـ Demo</h2>
+<p>الـ Update Planner موجود في <strong>مكانين</strong>، وكل واحد بيجاوب على سؤال مختلف:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>المكان</th>
+<th>بيجاوب على إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Monitor</strong>، وبعدها <strong dir="ltr">Interoperability</strong></td>
+<td>المنتجات التانية ليها إصدار أحدث يناسب الـ vCenter <strong>الحالي</strong>؟</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Updates</strong>، وبعدها <strong dir="ltr">Update Planner</strong></td>
+<td>الـ <strong>vCenter نفسه</strong> ليه إصدار أحدث؟ وينفع أحدّثه؟</td>
+</tr>
+</tbody></table></div>
+<h3>1. المنتجات التانية</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=492s" target="_blank" rel="noopener">▶ 8:12</a> اختاري الـ <strong dir="ltr">vCenter</strong> من القايمة، وبعدها <strong dir="ltr">Monitor</strong>، وبعدها <strong dir="ltr">Interoperability</strong>:</p>
+<a class="shot" href="img/93/03-monitor.webp" target="_blank"><img src="img/93/03-monitor.webp" alt="صفحة Interoperability" loading="lazy"></a>
+<p>عندنا 3 Hosts عليهم ESXi إصدار <strong dir="ltr">7.0.2</strong>، والإصدار المتوافق الأحدث <strong dir="ltr">7.0 U3</strong>.</p>
+<p>الـ vCenter نفسه <strong>مش في الجدول ده</strong>. هنلاقيه في المكان التاني.</p>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=572s" target="_blank" rel="noopener">▶ 9:32</a> زرار <strong dir="ltr">EXPORT</strong> بينزل الجدول في ملف. و <strong dir="ltr">MODIFY PRODUCT LIST</strong> تزودي منه منتج مش ظاهر.</p>
+<h3>2. التحذير الأصفر</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=586s" target="_blank" rel="noopener">▶ 9:46</a> مكتوب: قبل التحديث، راجعي توافق منتجات الـ <strong dir="ltr">3rd party</strong>. يعني البرامج اللي من شركات تانية.</p>
+<p>الـ Update Planner بيعرف منتجات <strong>VMware بس</strong>. الباقي عليكي:</p>
+<ul>
+<li>برنامج الـ <strong dir="ltr">Backup</strong>، زي <strong dir="ltr">Veeam</strong>.</li>
+<li>الـ <strong dir="ltr">Storage</strong> اللي عندك.</li>
+</ul>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=639s" target="_blank" rel="noopener">▶ 10:39</a> لو نسيتيهم، ممكن الـ Backup يقف بعد التحديث.</p>
+<h3>3. تحديثات الـ vCenter</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=654s" target="_blank" rel="noopener">▶ 10:54</a> من نفس الـ vCenter، دوسي على <strong>التلات نقط</strong> في آخر التابات، وبعدها <strong dir="ltr">Updates</strong>:</p>
+<a class="shot" href="img/93/04-updates.webp" target="_blank"><img src="img/93/04-updates.webp" alt="فتح Updates" loading="lazy"></a>
+<h3>4. اختاري إصدار واطلبي تقرير</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=728s" target="_blank" rel="noopener">▶ 12:08</a> هتلاقي كل إصدارات الـ vCenter الأحدث بالتاريخ. علّمي على واحد، وبعدها <strong dir="ltr">GENERATE REPORT</strong>:</p>
+<a class="shot" href="img/93/05-report.webp" target="_blank"><img src="img/93/05-report.webp" alt="اختيار الإصدار والتقرير" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>التقرير</th>
+<th>بيسأل</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Interoperability</strong></td>
+<td>باقي المنتجات، زي ESXi، هتشتغل مع الإصدار ده؟</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Pre-Update Checks</strong></td>
+<td>الـ vCenter ناقصه حاجة قبل التحديث؟</td>
+</tr>
+</tbody></table></div>
+<p>زي الموبايل: الأول بيسأل عن <strong>التطبيقات</strong>، والتاني بيسأل عن <strong>الموبايل نفسه</strong>، زي المساحة والشحن.</p>
+<h3>5. نتيجة الفحص</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=854s" target="_blank" rel="noopener">▶ 14:14</a> طلع أخضر: <strong dir="ltr">No issues found</strong>. يعني مفيش مانع:</p>
+<a class="shot" href="img/93/06-passed.webp" target="_blank"><img src="img/93/06-passed.webp" alt="نتيجة Pre-Update Checks" loading="lazy"></a>
+<p>لو فيه مشكلة، هتظهر في الجدول ومعاها الحل في عمود <strong dir="ltr">Resolution</strong>.</p>
+<h3>6. التحديث نفسه من مكان تاني</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=867s" target="_blank" rel="noopener">▶ 14:27</a> زرار <strong dir="ltr">OPEN APPLIANCE MANAGEMENT</strong> بيفتح صفحة <strong dir="ltr">vCenter Server Management</strong> على بورت <strong dir="ltr">5480</strong>. بتدخلي بـ <strong dir="ltr">root</strong>، وبعدها <strong dir="ltr">Update</strong>:</p>
+<a class="shot" href="img/93/07-vami.webp" target="_blank"><img src="img/93/07-vami.webp" alt="صفحة Update" loading="lazy"></a>
+<p>الصفحة دي اسمها المشهور <strong dir="ltr">VAMI</strong>. المهندس وقف هنا، وهيشرح تحديث الـ vCenter في فيديو تاني.</p>
+<h3>7. الاشتراك في CEIP</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=KR5fHVzHR2g&t=983s" target="_blank" rel="noopener">▶ 16:23</a> لو مش مشتركة: <strong dir="ltr">Menu</strong>، وبعدها <strong dir="ltr">Administration</strong>، وبعدها <strong dir="ltr">Customer Experience Improvement Program</strong>. دوسي <strong dir="ltr">Join</strong>.</p>
+<p>بعدها الحالة تبقى <strong dir="ltr">Joined</strong>:</p>
+<a class="shot" href="img/93/08-joined.webp" target="_blank"><img src="img/93/08-joined.webp" alt="حالة الـ CEIP" loading="lazy"></a>
+<p>ممكن كمان تكوني مشتركة من الأول، لأن الاختيار ده بيظهر في آخر خطوات تثبيت الـ vCenter.</p>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s7">جربي: الـ Update Planner هيساعدك؟</h2>
+<div data-widget="planner"></div>
+
+<h2 id="s8">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> الـ vCenter عندك إصدار 7.0.2، وعايزة تعرفي ينفع يبقى 7.0.3 ولا لأ.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s9">الشروط</h2>
+<ul>
+<li><strong dir="ltr">vCenter 7.0</strong> أو أحدث.</li>
+<li>مشتركة في <strong dir="ltr">CEIP</strong>.</li>
+<li>الـ vCenter واصل للإنترنت، مباشر أو بـ <strong dir="ltr">Proxy</strong>.</li>
+</ul>
+<h2 id="s10">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">vLCM</strong></td>
+<td>vSphere Lifecycle Manager، بيحدّث الـ ESXi</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Update Planner</strong></td>
+<td>بيخطط للتحديث</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Interoperability</strong></td>
+<td>المنتجات بتشتغل مع بعض</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Pre-update check</strong></td>
+<td>فحص قبل التحديث</td>
+</tr>
+<tr>
+<td><strong dir="ltr">CEIP</strong></td>
+<td>برنامج بيبعت معلومات لـ VMware</td>
+</tr>
+<tr>
+<td><strong dir="ltr">3rd party</strong></td>
+<td>برامج من شركات تانية</td>
+</tr>
+<tr>
+<td><strong dir="ltr">VAMI</strong></td>
+<td>صفحة إدارة الـ vCenter على بورت 5480</td>
+</tr>
+</tbody></table></div>
+<h2 id="s11">خلي بالك</h2>
+<ul>
+<li><strong>Planner يعني بيخطط.</strong> لو السؤال قال إنه بيثبّت التحديث، الإجابة غلط.</li>
+<li><strong>الترتيب مهم:</strong> حدّثي الـ <strong>vCenter الأول</strong>، وبعده الـ <strong dir="ltr">ESXi</strong>.</li>
+<li>أخضر في الـ Pre-Update Checks <strong>مش معناه</strong> إن الـ Backup متوافق. راجعيه لوحده.</li>
+<li><strong>الموقع اتغير:</strong> VMware بقت تبع <strong dir="ltr">Broadcom</strong>، والجدول بقى على <bdi dir="ltr" style="white-space:nowrap">interopmatrix.broadcom.com</bdi>.</li>
+</ul>
+<h2 id="s12">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s13">مراجعة ليلة الامتحان</h2>
+<ol>
+<li>الـ <strong dir="ltr">Update Planner</strong> جديد في <strong dir="ltr">vSphere 7</strong>.</li>
+<li><strong>بيخطط بس</strong>، ومابيثبّتش تحديثات.</li>
+<li>لازم <strong dir="ltr">CEIP</strong> و <strong>إنترنت</strong>.</li>
+<li>المنتجات التانية: <strong dir="ltr">Monitor</strong>، وبعدها <strong dir="ltr">Interoperability</strong>.</li>
+<li>الـ vCenter نفسه: <strong dir="ltr">Updates</strong>، وبعدها <strong dir="ltr">Update Planner</strong>.</li>
+<li>تقريرين: <strong dir="ltr">Interoperability</strong> و <strong dir="ltr">Pre-Update Checks</strong>.</li>
+<li>تحديث الـ <strong dir="ltr">vCenter</strong> من صفحة بورت <strong dir="ltr">5480</strong>.</li>
+<li>تحديث الـ <strong dir="ltr">ESXi</strong> من <strong dir="ltr">vLCM</strong>.</li>
+<li>برامج الشركات التانية، زي <strong dir="ltr">Veeam</strong>، تراجعيها بنفسك.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: vSphere Lifecycle Manager (vLCM) (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2093%3A%20vCenter%20Server%20Update%20Planner.%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F93.html%0ATopic%3A%20vCenter%20Server%20Update%20Planner%20(vSphere%207.0)%2C%20first%20lesson%20of%20the%20Lifecycle%20Manager%20section.%0AvSphere%20Lifecycle%20Manager%20(vLCM)%20is%20the%20new%20name%20of%20vSphere%20Update%20Manager%3B%20it%20updates%20ESXi%20hosts%2C%20drivers%20and%20VMware%20Tools%20(next%20lessons).%0AUpdate%20Planner%2C%20new%20in%20vSphere%207%2C%20only%20PLANS%3B%20it%20does%20not%20install%20anything.%20It%20finds%20VMware%20products%20registered%20with%20vCenter%2C%20lists%20newer%20vCenter%20versions%2C%20creates%20an%20interoperability%20report%20and%20runs%20pre-update%20checks.%20Before%20it%2C%20people%20checked%20the%20VMware%20Product%20Interoperability%20Matrix%20website%20by%20hand%20(now%20interopmatrix.broadcom.com).%0ARequirements%3A%20vCenter%207.0%20or%20later%2C%20joined%20to%20CEIP%20(Customer%20Experience%20Improvement%20Program%2C%20free)%2C%20vCenter%20online%20directly%20or%20by%20proxy.%20If%20not%20joined%2C%20a%20red%20message%20appears%20with%20a%20link%20to%20enable%20CEIP.%20Join%3A%20Menu%20%3E%20Administration%20%3E%20Customer%20Experience%20Improvement%20Program.%0ATwo%20places%3A%20(1)%20vCenter%20%3E%20Monitor%20%3E%20Interoperability%3A%20other%20products%20such%20as%20ESXi%2C%20current%20and%20compatible%20versions%20with%20the%20current%20vCenter%2C%20Export%2C%20Modify%20Product%20List.%20Demo%3A%203%20ESXi%20hosts%207.0.2%2C%20compatible%207.0%20U3.%20(2)%20vCenter%20%3E%20three%20dots%20%3E%20Updates%20%3E%20Update%20Planner%3A%20newer%20vCenter%20versions%3B%20pick%20one%2C%20Generate%20Report%20%3E%20Interoperability%20(will%20other%20products%20work%20with%20it%3F)%20or%20Pre-Update%20Checks%20(is%20vCenter%20itself%20ready%3F).%20Demo%20result%3A%20No%20issues%20found.%0AThe%20vCenter%20update%20is%20done%20in%20vCenter%20Server%20Management%20(VAMI)%2C%20port%205480%2C%20login%20root%2C%20Update.%20ESXi%20is%20updated%20by%20vLCM.%20Other%20products%20by%20themselves.%20Update%20vCenter%20before%20ESXi.%0AIt%20knows%20VMware%20products%20only%3B%20third-party%20ones%20(Veeam%20backup%2C%20storage)%20must%20be%20checked%20by%20hand.%0AAnalogy%20used%3A%20phone%20offers%20a%20system%20update.%20If%20you%20accept%20without%20asking%2C%20the%20bank%20app%20may%20stop.%20Ask%20first%20whether%20all%20your%20apps%20work%20with%20the%20new%20system.%20Phone%20%3D%20vCenter%2C%20apps%20%3D%20other%20products%2C%20asking%20%3D%20Update%20Planner.%0ANext%20lesson%3A%2094%2C%20vSphere%20Lifecycle%20Manager%20(vLCM).%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 93: vCenter Server Update Planner.
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/93.html
+Topic: vCenter Server Update Planner (vSphere 7.0), first lesson of the Lifecycle Manager section.
+vSphere Lifecycle Manager (vLCM) is the new name of vSphere Update Manager; it updates ESXi hosts, drivers and VMware Tools (next lessons).
+Update Planner, new in vSphere 7, only PLANS; it does not install anything. It finds VMware products registered with vCenter, lists newer vCenter versions, creates an interoperability report and runs pre-update checks. Before it, people checked the VMware Product Interoperability Matrix website by hand (now interopmatrix.broadcom.com).
+Requirements: vCenter 7.0 or later, joined to CEIP (Customer Experience Improvement Program, free), vCenter online directly or by proxy. If not joined, a red message appears with a link to enable CEIP. Join: Menu &gt; Administration &gt; Customer Experience Improvement Program.
+Two places: (1) vCenter &gt; Monitor &gt; Interoperability: other products such as ESXi, current and compatible versions with the current vCenter, Export, Modify Product List. Demo: 3 ESXi hosts 7.0.2, compatible 7.0 U3. (2) vCenter &gt; three dots &gt; Updates &gt; Update Planner: newer vCenter versions; pick one, Generate Report &gt; Interoperability (will other products work with it?) or Pre-Update Checks (is vCenter itself ready?). Demo result: No issues found.
+The vCenter update is done in vCenter Server Management (VAMI), port 5480, login root, Update. ESXi is updated by vLCM. Other products by themselves. Update vCenter before ESXi.
+It knows VMware products only; third-party ones (Veeam backup, storage) must be checked by hand.
+Analogy used: phone offers a system update. If you accept without asking, the bank app may stop. Ask first whether all your apps work with the new system. Phone = vCenter, apps = other products, asking = Update Planner.
+Next lesson: 94, vSphere Lifecycle Manager (vLCM).
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"الـ Update Planner بيعمل إيه؟","options":["يثبّت التحديثات","ياخد Backup","يقولك إيه التحديثات الموجودة والمتوافقة","ينقل الـ VMs"],"answer":2,"why":"هو بيخطط بس. التثبيت من مكان تاني."},{"q":"إيه البرنامج اللي لازم تشتركي فيه؟","options":["الـ CEIP","الـ vSAN","الـ DRS","الـ NSX"],"answer":0,"why":"ومعاه الـ vCenter يكون واصل للإنترنت."},{"q":"عايزة تشوفي الـ ESXi متوافق مع الـ vCenter الحالي. تروحي فين؟","options":["من Permissions","من Datastores","من VMs","من Monitor وبعدها Interoperability"],"answer":3,"why":"الصفحة دي للمنتجات التانية غير الـ vCenter."},{"q":"عايزة إصدارات الـ vCenter الأحدث. تروحي فين؟","options":["من Networks","من Updates وبعدها Update Planner","من Summary بتاع الـ Host","من Datacenters"],"answer":1,"why":"هتلاقيها تحت التلات نقط في آخر التابات."},{"q":"تقرير Pre-Update Checks بيفحص إيه؟","options":["الـ vCenter نفسه جاهز ولا لأ","سرعة الـ VMs","برنامج الـ Backup","الباسوردات"],"answer":0,"why":"لو فيه مشكلة، هيوريكي الحل معاها."},{"q":"عندك Veeam للـ Backup. مين هيقولك متوافق مع التحديث؟","options":["الـ Update Planner","الـ DRS","تراجعيه بنفسك من موقع الشركة","الـ vSphere HA"],"answer":2,"why":"الـ Update Planner بيعرف منتجات VMware بس."},{"q":"تحديث الـ vCenter نفسه بيتعمل منين؟","options":["من الـ Update Planner","من صفحة vCenter Server Management، بورت 5480","من الـ Host","من Monitor"],"answer":1,"why":"بتدخلي بـ root، وبعدها Update."},{"q":"تحديث الـ ESXi بيتعمل منين؟","options":["من CEIP","من صفحة Interoperability","من vCenter HA","من vSphere Lifecycle Manager"],"answer":3,"why":"اسمه القديم vSphere Update Manager."},{"q":"جنب المنتج مكتوب No compatible version. معناها إيه؟","options":["المنتج اتمسح","التحديث خلص","مالقاش إصدار متوافق","الرخصة خلصت"],"answer":2,"why":"وبتلاقي جنبه علامة حمرا."},{"q":"الترتيب الصح للتحديث؟","options":["الـ vCenter الأول، وبعده ESXi","الـ ESXi الأول، وبعده vCenter","الاتنين في نفس اللحظة","الترتيب مش مهم"],"answer":0,"why":"الـ vCenter لازم يكون بنفس إصدار الـ ESXi أو أحدث."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Plan a vCenter update","task":"Can vCenter 7.0.2 go to 7.0.3?","steps":[{"name":"Red message","ask":"فتحتي الصفحة، وطلعت رسالة حمرا عن CEIP. تعملي إيه؟","ok":0,"options":[["تشتركي في CEIP من Administration","مظبوط. ده شرط أساسي، ومجاني."],["تعملي Restart للـ vCenter","مش هيفرق. المشكلة إنك مش مشتركة."]]},{"name":"Find vCenter versions","ask":"عايزة إصدارات الـ vCenter الأحدث. تروحي فين؟","ok":1,"options":[["من Monitor وبعدها Interoperability","ده بيوري المنتجات التانية، زي ESXi."],["من Updates وبعدها Update Planner","مظبوط. هتلاقي كل الإصدارات بالتاريخ."]]},{"name":"Generate report","ask":"اخترتي الإصدار. عايزة تعرفي الـ vCenter نفسه ناقصه حاجة ولا لأ.","ok":1,"options":[["تقرير Interoperability","ده بيسأل عن باقي المنتجات، مش عن الـ vCenter نفسه."],["تقرير Pre-Update Checks","مظبوط. بيفحص الـ vCenter نفسه."]]},{"name":"Before the update","ask":"كله أخضر، وعندك Veeam للـ Backup. الخطوة الجاية؟","ok":0,"options":[["تراجعي توافق Veeam بنفسك","مظبوط. الـ Update Planner بيعرف منتجات VMware بس."],["تحدّثي على طول","ممكن الـ Backup يقف بعد التحديث."]]},{"name":"Install","ask":"راجعتي كل حاجة. هتعملي التحديث منين؟","ok":1,"options":[["من الـ Update Planner نفسه","هو بيخطط بس."],["من صفحة vCenter Server Management","مظبوط. بورت 5480، وبعدها Update."]]}],"summary":[["CEIP","Joined"],["Target version","7.0.3"],["Pre-Update Checks","Passed"],["3rd party","Checked"],["Update from","Port 5480"]],"done":"خطة التحديث جاهزة، وعارفة إن كل حاجة هتفضل شغالة."}</script>
+<script src="app.js?v=b3a65c06"></script>
+</body>
+</html>

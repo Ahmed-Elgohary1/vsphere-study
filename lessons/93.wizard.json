@@ -1,0 +1,104 @@
+{
+ "title": "Plan a vCenter update",
+ "task": "Can vCenter 7.0.2 go to 7.0.3?",
+ "steps": [
+  {
+   "name": "Red message",
+   "ask": "فتحتي الصفحة، وطلعت رسالة حمرا عن CEIP. تعملي إيه؟",
+   "ok": 0,
+   "options": [
+    [
+     "تشتركي في CEIP من Administration",
+     "مظبوط. ده شرط أساسي، ومجاني."
+    ],
+    [
+     "تعملي Restart للـ vCenter",
+     "مش هيفرق. المشكلة إنك مش مشتركة."
+    ]
+   ]
+  },
+  {
+   "name": "Find vCenter versions",
+   "ask": "عايزة إصدارات الـ vCenter الأحدث. تروحي فين؟",
+   "ok": 1,
+   "options": [
+    [
+     "من Monitor وبعدها Interoperability",
+     "ده بيوري المنتجات التانية، زي ESXi."
+    ],
+    [
+     "من Updates وبعدها Update Planner",
+     "مظبوط. هتلاقي كل الإصدارات بالتاريخ."
+    ]
+   ]
+  },
+  {
+   "name": "Generate report",
+   "ask": "اخترتي الإصدار. عايزة تعرفي الـ vCenter نفسه ناقصه حاجة ولا لأ.",
+   "ok": 1,
+   "options": [
+    [
+     "تقرير Interoperability",
+     "ده بيسأل عن باقي المنتجات، مش عن الـ vCenter نفسه."
+    ],
+    [
+     "تقرير Pre-Update Checks",
+     "مظبوط. بيفحص الـ vCenter نفسه."
+    ]
+   ]
+  },
+  {
+   "name": "Before the update",
+   "ask": "كله أخضر، وعندك Veeam للـ Backup. الخطوة الجاية؟",
+   "ok": 0,
+   "options": [
+    [
+     "تراجعي توافق Veeam بنفسك",
+     "مظبوط. الـ Update Planner بيعرف منتجات VMware بس."
+    ],
+    [
+     "تحدّثي على طول",
+     "ممكن الـ Backup يقف بعد التحديث."
+    ]
+   ]
+  },
+  {
+   "name": "Install",
+   "ask": "راجعتي كل حاجة. هتعملي التحديث منين؟",
+   "ok": 1,
+   "options": [
+    [
+     "من الـ Update Planner نفسه",
+     "هو بيخطط بس."
+    ],
+    [
+     "من صفحة vCenter Server Management",
+     "مظبوط. بورت 5480، وبعدها Update."
+    ]
+   ]
+  }
+ ],
+ "summary": [
+  [
+   "CEIP",
+   "Joined"
+  ],
+  [
+   "Target version",
+   "7.0.3"
+  ],
+  [
+   "Pre-Update Checks",
+   "Passed"
+  ],
+  [
+   "3rd party",
+   "Checked"
+  ],
+  [
+   "Update from",
+   "Port 5480"
+  ]
+ ],
+ "done": "خطة التحديث جاهزة، وعارفة إن كل حاجة هتفضل شغالة."
+}

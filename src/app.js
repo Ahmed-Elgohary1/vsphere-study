@@ -631,6 +631,19 @@ function twin(root) {
         : [true, 'ينفع. باقي تتأكدي من شبكة FT logging على كل Host.']);
 }
 
+/* Lesson 93: will Update Planner answer this question, and where? */
+function planner(root) {
+  picker(root, 'planner', [
+    ['net', 'إنترنت الـ vCenter', [['on', 'واصل، مباشر أو Proxy'], ['off', 'مقفول']]],
+    ['ceip', 'برنامج CEIP', [['yes', 'مشتركة'], ['no', 'مش مشتركة']]],
+    ['what', 'عايزة تحدّثي إيه؟', [['vcenter', 'الـ vCenter'], ['esxi', 'الـ ESXi'], ['backup', 'برنامج Veeam']]],
+  ], ({ net, ceip, what }) => what === 'backup' ? [false, 'لأ. ده مش من VMware، فراجعي توافقه من موقع الشركة بتاعته.']
+    : net === 'off' ? [false, 'لأ. من غير إنترنت مش هيجيب معلومات. راجعي التوافق بإيدك من موقع الـ Interoperability Matrix.']
+      : ceip === 'no' ? [false, 'لسه. اشتركي في CEIP الأول، من Administration.']
+        : what === 'vcenter' ? [true, 'أيوه. شوفي من Updates وبعدها Update Planner. والتحديث نفسه من صفحة بورت 5480.']
+          : [true, 'أيوه. شوفي من Monitor وبعدها Interoperability. والتحديث نفسه من Lifecycle Manager.']);
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -667,7 +680,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, join, apart, snap, calm, twin, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, join, apart, snap, calm, twin, planner, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');

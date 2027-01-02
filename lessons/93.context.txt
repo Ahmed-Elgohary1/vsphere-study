@@ -1,0 +1,9 @@
+Topic: vCenter Server Update Planner (vSphere 7.0), first lesson of the Lifecycle Manager section.
+vSphere Lifecycle Manager (vLCM) is the new name of vSphere Update Manager; it updates ESXi hosts, drivers and VMware Tools (next lessons).
+Update Planner, new in vSphere 7, only PLANS; it does not install anything. It finds VMware products registered with vCenter, lists newer vCenter versions, creates an interoperability report and runs pre-update checks. Before it, people checked the VMware Product Interoperability Matrix website by hand (now interopmatrix.broadcom.com).
+Requirements: vCenter 7.0 or later, joined to CEIP (Customer Experience Improvement Program, free), vCenter online directly or by proxy. If not joined, a red message appears with a link to enable CEIP. Join: Menu > Administration > Customer Experience Improvement Program.
+Two places: (1) vCenter > Monitor > Interoperability: other products such as ESXi, current and compatible versions with the current vCenter, Export, Modify Product List. Demo: 3 ESXi hosts 7.0.2, compatible 7.0 U3. (2) vCenter > three dots > Updates > Update Planner: newer vCenter versions; pick one, Generate Report > Interoperability (will other products work with it?) or Pre-Update Checks (is vCenter itself ready?). Demo result: No issues found.
+The vCenter update is done in vCenter Server Management (VAMI), port 5480, login root, Update. ESXi is updated by vLCM. Other products by themselves. Update vCenter before ESXi.
+It knows VMware products only; third-party ones (Veeam backup, storage) must be checked by hand.
+Analogy used: phone offers a system update. If you accept without asking, the bank app may stop. Ask first whether all your apps work with the new system. Phone = vCenter, apps = other products, asking = Update Planner.
+Next lesson: 94, vSphere Lifecycle Manager (vLCM).

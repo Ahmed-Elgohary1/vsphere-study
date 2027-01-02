@@ -1,0 +1,112 @@
+[
+ {
+  "q": "الـ Update Planner بيعمل إيه؟",
+  "options": [
+   "يثبّت التحديثات",
+   "ياخد Backup",
+   "يقولك إيه التحديثات الموجودة والمتوافقة",
+   "ينقل الـ VMs"
+  ],
+  "answer": 2,
+  "why": "هو بيخطط بس. التثبيت من مكان تاني."
+ },
+ {
+  "q": "إيه البرنامج اللي لازم تشتركي فيه؟",
+  "options": [
+   "الـ CEIP",
+   "الـ vSAN",
+   "الـ DRS",
+   "الـ NSX"
+  ],
+  "answer": 0,
+  "why": "ومعاه الـ vCenter يكون واصل للإنترنت."
+ },
+ {
+  "q": "عايزة تشوفي الـ ESXi متوافق مع الـ vCenter الحالي. تروحي فين؟",
+  "options": [
+   "من Permissions",
+   "من Datastores",
+   "من VMs",
+   "من Monitor وبعدها Interoperability"
+  ],
+  "answer": 3,
+  "why": "الصفحة دي للمنتجات التانية غير الـ vCenter."
+ },
+ {
+  "q": "عايزة إصدارات الـ vCenter الأحدث. تروحي فين؟",
+  "options": [
+   "من Networks",
+   "من Updates وبعدها Update Planner",
+   "من Summary بتاع الـ Host",
+   "من Datacenters"
+  ],
+  "answer": 1,
+  "why": "هتلاقيها تحت التلات نقط في آخر التابات."
+ },
+ {
+  "q": "تقرير Pre-Update Checks بيفحص إيه؟",
+  "options": [
+   "الـ vCenter نفسه جاهز ولا لأ",
+   "سرعة الـ VMs",
+   "برنامج الـ Backup",
+   "الباسوردات"
+  ],
+  "answer": 0,
+  "why": "لو فيه مشكلة، هيوريكي الحل معاها."
+ },
+ {
+  "q": "عندك Veeam للـ Backup. مين هيقولك متوافق مع التحديث؟",
+  "options": [
+   "الـ Update Planner",
+   "الـ DRS",
+   "تراجعيه بنفسك من موقع الشركة",
+   "الـ vSphere HA"
+  ],
+  "answer": 2,
+  "why": "الـ Update Planner بيعرف منتجات VMware بس."
+ },
+ {
+  "q": "تحديث الـ vCenter نفسه بيتعمل منين؟",
+  "options": [
+   "من الـ Update Planner",
+   "من صفحة vCenter Server Management، بورت 5480",
+   "من الـ Host",
+   "من Monitor"
+  ],
+  "answer": 1,
+  "why": "بتدخلي بـ root، وبعدها Update."
+ },
+ {
+  "q": "تحديث الـ ESXi بيتعمل منين؟",
+  "options": [
+   "من CEIP",
+   "من صفحة Interoperability",
+   "من vCenter HA",
+   "من vSphere Lifecycle Manager"
+  ],
+  "answer": 3,
+  "why": "اسمه القديم vSphere Update Manager."
+ },
+ {
+  "q": "جنب المنتج مكتوب No compatible version. معناها إيه؟",
+  "options": [
+   "المنتج اتمسح",
+   "التحديث خلص",
+   "مالقاش إصدار متوافق",
+   "الرخصة خلصت"
+  ],
+  "answer": 2,
+  "why": "وبتلاقي جنبه علامة حمرا."
+ },
+ {
+  "q": "الترتيب الصح للتحديث؟",
+  "options": [
+   "الـ vCenter الأول، وبعده ESXi",
+   "الـ ESXi الأول، وبعده vCenter",
+   "الاتنين في نفس اللحظة",
+   "الترتيب مش مهم"
+  ],
+  "answer": 0,
+  "why": "الـ vCenter لازم يكون بنفس إصدار الـ ESXi أو أحدث."
+ }
+]
