@@ -1,0 +1,89 @@
+{
+ "title": "Fix backup and slow VM: ABCWSQL01",
+ "task": "Repair quiesce, then consolidate",
+ "steps": [
+  {
+   "name": "Backup error",
+   "ask": "الـ Backup بيقول إن الـ Quiesce فشل. تبصي على إيه الأول؟",
+   "ok": 0,
+   "options": [
+    [
+     "VMware Tools جوه الـ VM",
+     "مظبوط. من غيرها الطلب مابيوصلش لـ Windows."
+    ],
+    [
+     "عدد الـ CPU",
+     "مالوش علاقة بالـ Quiesce."
+    ]
+   ]
+  },
+  {
+   "name": "VSS service",
+   "ask": "الـ Tools شغالة. لقيتي خدمة Volume Shadow Copy مكتوب عليها Disabled.",
+   "ok": 1,
+   "options": [
+    [
+     "تسيبيها كده",
+     "الـ Disabled مش هتقوم وقت الـ Snapshot."
+    ],
+    [
+     "تخليها Manual",
+     "مظبوط. كده هتقوم لوحدها وقت ما نحتاجها."
+    ]
+   ]
+  },
+  {
+   "name": "Slow VM",
+   "ask": "الـ Backup اشتغل، بس الـ VM بطيئة وقايمة الـ Snapshots فاضية. تشوفي إيه؟",
+   "ok": 1,
+   "options": [
+    [
+     "تزودي الـ RAM على طول",
+     "ممكن المشكلة في الهارد. شوفي الأول."
+    ],
+    [
+     "عمود Needs Consolidation",
+     "مظبوط. ممكن فيه Deltas فضلت من الـ Backup."
+    ]
+   ]
+  },
+  {
+   "name": "Fix",
+   "ask": "العمود بيقول إنها محتاجة Consolidation. تعملي إيه؟",
+   "ok": 2,
+   "options": [
+    [
+     "تمسحي ملفات الـ Delta من الفولدر",
+     "لأ! عليها داتا حقيقية، والـ VM بتستعملها."
+    ],
+    [
+     "تعملي Revert",
+     "القايمة فاضية، فمفيش حاجة ترجعي لها."
+    ],
+    [
+     "تعملي Consolidate",
+     "مظبوط. الـ Deltas تندمج مع الهارد الأصلي."
+    ]
+   ]
+  }
+ ],
+ "summary": [
+  [
+   "VM",
+   "ABCWSQL01"
+  ],
+  [
+   "VMware Tools",
+   "Running"
+  ],
+  [
+   "Volume Shadow Copy",
+   "Manual"
+  ],
+  [
+   "Needs Consolidation",
+   "Not Required"
+  ]
+ ],
+ "done": "الـ Backup شغال، والـ VM رجعت على هارد واحد."
+}

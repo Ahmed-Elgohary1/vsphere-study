@@ -597,6 +597,28 @@ function snap(root) {
       : [true, memory === 'yes' ? 'مظبوط. رجعتي لقبل الـ Update، والـ VM شغالة زي ما كانت.' : 'مظبوط. رجعتي لقبل الـ Update، بس الـ VM مقفولة. شغليها.']);
 }
 
+/* Lesson 91: plain snapshot, quiesced snapshot or consolidate? */
+function calm(root) {
+  const right = { update: 'plain', backup: 'quiesce', left: 'consolidate' };
+  const why = {
+    update: 'نقطة رجوع سريعة قبل الـ Update. Snapshot عادي كفاية.',
+    backup: 'عشان SQL يخلص الكتابة الأول، والنسخة تطلع سليمة.',
+    left: 'القايمة فاضية والـ Deltas لسه موجودة، فلازم تندمج مع الهارد الأصلي.',
+  };
+  const wrong = {
+    'update/quiesce': 'هينفع، بس بياخد وقت أطول ومش محتاجاه هنا.',
+    'update/consolidate': 'مفيش Deltas فاضلة عشان تدمجيها. إنتي محتاجة نقطة رجوع.',
+    'backup/plain': 'النسخة ممكن تطلع كأن الكهربا قطعت فجأة، و SQL في نص الكتابة.',
+    'backup/consolidate': 'ده للدمج. مش بيجهز الـ VM للنسخ.',
+    'left/plain': 'كده هتزودي Delta كمان!',
+    'left/quiesce': 'كده هتزودي Delta كمان!',
+  };
+  picker(root, 'calm', [
+    ['need', 'الموقف', [['update', 'هنزل Update، وعايزة نقطة رجوع سريعة'], ['backup', 'برنامج Backup هينسخ VM عليها SQL'], ['left', 'القايمة فاضية، بس فيه Delta disks في الفولدر']]],
+    ['act', 'هتختاري إيه؟', [['plain', 'الـ Snapshot العادي'], ['quiesce', 'الـ Snapshot مع Quiesce'], ['consolidate', 'الـ Consolidate']]],
+  ], ({ need, act }) => right[need] === act ? [true, `مظبوط. ${why[need]}`] : [false, wrong[`${need}/${act}`]]);
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -633,7 +655,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, join, apart, snap, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, join, apart, snap, calm, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');
