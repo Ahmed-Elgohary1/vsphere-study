@@ -1,0 +1,89 @@
+{
+ "title": "Turn on FT for CentOS",
+ "task": "Zero downtime for one critical VM",
+ "steps": [
+  {
+   "name": "Option is greyed out",
+   "ask": "الاختيار Turn On Fault Tolerance باهت. تبصي على إيه؟",
+   "ok": 1,
+   "options": [
+    [
+     "اسم الـ VM",
+     "الاسم مالوش علاقة."
+    ],
+    [
+     "الـ vSphere HA على الـ Cluster",
+     "مظبوط. من غير HA مفيش FT."
+    ]
+   ]
+  },
+  {
+   "name": "Network",
+   "ask": "طلع Error إن الـ Host محتاج Fault Tolerance logging. تعملي إيه؟",
+   "ok": 0,
+   "options": [
+    [
+     "تعملي VMkernel للـ FT على كل Host",
+     "مظبوط. النسختين بيتكلموا عن طريقه."
+    ],
+    [
+     "تعمليه على Host واحد بس",
+     "النسخة التانية هتبقى على Host تاني، ومحتاجاه برضه."
+    ]
+   ]
+  },
+  {
+   "name": "Secondary host",
+   "ask": "الـ Primary على 112. هتحطي الـ Secondary فين؟",
+   "ok": 1,
+   "options": [
+    [
+     "الـ Host رقم 112",
+     "ماينفعش. لو وقع، النسختين هيقعوا."
+    ],
+    [
+     "الـ Host رقم 111",
+     "مظبوط. Host مختلف وعليه FT logging."
+    ]
+   ]
+  },
+  {
+   "name": "Maintenance",
+   "ask": "عايزة توقفي الحماية ساعة وترجعيها، من غير نسخ من الأول.",
+   "ok": 0,
+   "options": [
+    [
+     "تعملي Suspend",
+     "مظبوط. الـ Secondary تفضل موجودة، وبعدها Resume."
+    ],
+    [
+     "تعملي Turn Off",
+     "ده هيمسح الـ Secondary، وهتنسخي كل حاجة تاني."
+    ]
+   ]
+  }
+ ],
+ "summary": [
+  [
+   "VM",
+   "CentOS"
+  ],
+  [
+   "vSphere HA",
+   "On"
+  ],
+  [
+   "FT logging",
+   "On all hosts"
+  ],
+  [
+   "Primary",
+   "192.168.100.112"
+  ],
+  [
+   "Secondary",
+   "192.168.100.111"
+  ]
+ ],
+ "done": "الـ VM عليها نسختين شغالين. لو Host وقع، مفيش توقف."
+}

@@ -49,6 +49,9 @@ const sun = (x, y) => `<circle cx="${x}" cy="${y}" r="10" style="fill:var(--stor
 // Lesson 91: a page of the order book; the last line may be half written.
 const page = (x, last) => sheet(x, 8) + t(x + 50, 34, 'سكر: 2 كيلو') + t(x + 50, 60, 'رز: 5 كيلو') + t(x + 50, 86, last, 'storage');
 
+// Lesson 92: the class, three pupils on the left.
+const pupils = () => person(40, 92) + person(75, 92) + person(110, 92) + t(75, 118, 'الفصل');
+
 const scenes = {
   '65a': [158, 'اللابتوب اتغير والملف مكانه', () => drives(1) + laptops(true)],
   '65b': [158, 'الملف اتنقل من Drive 1 لـ Drive 2 واللابتوب هو هو', () => drives(2) + laptops(false)],
@@ -227,6 +230,12 @@ const scenes = {
   '91c': [140, 'القايمة بتقول مفيش ورق شفاف، بس الورقة لسه على الرسمة', () =>
     sheet(225, 14) + t(275, 36, 'القايمة', 'b') + t(275, 66, 'مفيش') + t(275, 84, 'ورق شفاف') + t(275, 132, 'القايمة بتقول كده', 's') +
     sheet(42, 14) + sheet(32, 6, true) + house(92, 98) + sun(112, 32) + t(85, 132, 'الورقة لسه عليها!', 'bad')],
+  '92a': [134, 'المدرس مشي، والفصل مستني البديل', () =>
+    `<g class="gone">${person(310, 92, 'boss')}</g>` + no(310, 40) + t(310, 118, 'المدرس مشي', 'bad') + moves(40, 0, person(205, 92)) + t(205, 118, 'البديل لسه جاي') + pupils() + t(75, 42, 'مستنيين…', 'bad')],
+  '92b': [134, 'المدرس بيشرح، ومدرس تاني جنبه بيتابع كلمة بكلمة', () =>
+    person(310, 92, 'boss') + say(310, 42, 64, 'كلمة 5') + t(310, 118, 'بيشرح') + person(205, 92) + say(205, 42, 64, 'كلمة 5') + t(205, 118, 'بيتابع معاه') + arrow(290, 78, 226, 78) + pupils() + yes(75, 38)],
+  '92c': [134, 'المدرس الأول مشي، والتاني كمل من نفس الكلمة', () =>
+    `<g class="gone">${person(310, 92, 'boss')}</g>` + no(310, 40) + t(310, 118, 'مشي', 'bad') + person(205, 92, 'boss') + say(205, 42, 64, 'كلمة 6') + t(205, 118, 'كمل على طول', 'compute') + pupils() + yes(75, 38)],
 };
 
 export const drawing = (n) => {

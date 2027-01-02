@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>92 - vSphere Fault Tolerance (FT)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=bab8e05a">
+</head>
+<body>
+<header class="top"><a href="index.html">كل الدروس</a><a href="https://www.youtube.com/watch?v=2qFuop9AxBU" target="_blank" rel="noopener">الفيديو على YouTube (34:28)</a></header>
+<main data-lesson="92">
+<p class="num">فيديو 92</p>
+<h1>vSphere Fault Tolerance (FT)</h1>
+<nav class="toc" aria-label="محتويات الدرس"><ol><li><a href="#s1">الفكرة في دقيقة</a></li><li><a href="#s2">بيديكي إيه؟</a></li><li><a href="#s3">الأرقام</a></li><li><a href="#s4">يشتغل مع إيه؟</a></li><li><a href="#s5">بيشتغل إزاي؟</a></li><li><a href="#s6">الـ Demo</a></li><li><a href="#s7">جربي: ينفع FT ولا لأ؟</a></li><li><a href="#s8">جربي بنفسك</a></li><li><a href="#s9">الشروط</a></li><li><a href="#s10">كلمات مهمة</a></li><li><a href="#s11">خلي بالك</a></li><li><a href="#s12">اختبري نفسك</a></li><li><a href="#s13">مراجعة ليلة الامتحان</a></li></ol></nav>
+<h2 id="s1">الفكرة في دقيقة</h2>
+<p>مدرس بيشرح في الفصل، وفجأة تعب ومشي.</p>
+<p><strong>الحل العادي:</strong> المدرسة تبعت مدرس بديل. بس الفصل هيقعد <strong>يستنى</strong> لحد ما يوصل، وهيبدأ الشرح من الأول.</p>
+<svg class="draw" viewBox="0 0 360 134" role="img" aria-label="المدرس مشي، والفصل مستني البديل"><g class="gone"><g class="who boss"><circle cx="310" cy="59" r="7.5"/><path d="M299 92v-11a11 11 0 0 1 22 0v11z"/></g></g><g class="no"><circle cx="310" cy="40" r="10"/><path d="M306 36l8 8m0-8l-8 8"/></g><text x="310" y="118" class="bad">المدرس مشي</text><g class="moves" style="--dx:40px;--dy:0px"><g class="who "><circle cx="205" cy="59" r="7.5"/><path d="M194 92v-11a11 11 0 0 1 22 0v11z"/></g></g><text x="205" y="118" class="">البديل لسه جاي</text><g class="who "><circle cx="40" cy="59" r="7.5"/><path d="M29 92v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="75" cy="59" r="7.5"/><path d="M64 92v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="110" cy="59" r="7.5"/><path d="M99 92v-11a11 11 0 0 1 22 0v11z"/></g><text x="75" y="118" class="">الفصل</text><text x="75" y="42" class="bad">مستنيين…</text></svg>
+
+<p><strong>حل تاني:</strong> من أول الحصة، فيه مدرس تاني واقف جنبه، وبيتابع معاه <strong>كلمة بكلمة</strong>.</p>
+<svg class="draw" viewBox="0 0 360 134" role="img" aria-label="المدرس بيشرح، ومدرس تاني جنبه بيتابع كلمة بكلمة"><g class="who boss"><circle cx="310" cy="59" r="7.5"/><path d="M299 92v-11a11 11 0 0 1 22 0v11z"/></g><rect class="say-box" x="278" y="26" width="64" height="23" rx="11"/><text x="310" y="42" class="">كلمة 5</text><text x="310" y="118" class="">بيشرح</text><g class="who "><circle cx="205" cy="59" r="7.5"/><path d="M194 92v-11a11 11 0 0 1 22 0v11z"/></g><rect class="say-box" x="173" y="26" width="64" height="23" rx="11"/><text x="205" y="42" class="">كلمة 5</text><text x="205" y="118" class="">بيتابع معاه</text><g class="arrow "><path d="M290 78L232.0 78.0"/><path class="tip" d="M226 78L235.9 82.8L235.9 73.2z"/></g><g class="who "><circle cx="40" cy="59" r="7.5"/><path d="M29 92v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="75" cy="59" r="7.5"/><path d="M64 92v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="110" cy="59" r="7.5"/><path d="M99 92v-11a11 11 0 0 1 22 0v11z"/></g><text x="75" y="118" class="">الفصل</text><g class="yes"><circle cx="75" cy="38" r="10"/><path d="M70 38l4 4l6-7"/></g></svg>
+
+<p>لو الأول مشي، التاني يكمل <strong>من نفس الكلمة</strong>. الفصل ماحسش بحاجة.</p>
+<svg class="draw" viewBox="0 0 360 134" role="img" aria-label="المدرس الأول مشي، والتاني كمل من نفس الكلمة"><g class="gone"><g class="who boss"><circle cx="310" cy="59" r="7.5"/><path d="M299 92v-11a11 11 0 0 1 22 0v11z"/></g></g><g class="no"><circle cx="310" cy="40" r="10"/><path d="M306 36l8 8m0-8l-8 8"/></g><text x="310" y="118" class="bad">مشي</text><g class="who boss"><circle cx="205" cy="59" r="7.5"/><path d="M194 92v-11a11 11 0 0 1 22 0v11z"/></g><rect class="say-box" x="173" y="26" width="64" height="23" rx="11"/><text x="205" y="42" class="">كلمة 6</text><text x="205" y="118" class="compute">كمل على طول</text><g class="who "><circle cx="40" cy="59" r="7.5"/><path d="M29 92v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="75" cy="59" r="7.5"/><path d="M64 92v-11a11 11 0 0 1 22 0v11z"/></g><g class="who "><circle cx="110" cy="59" r="7.5"/><path d="M99 92v-11a11 11 0 0 1 22 0v11z"/></g><text x="75" y="118" class="">الفصل</text><g class="yes"><circle cx="75" cy="38" r="10"/><path d="M70 38l4 4l6-7"/></g></svg>
+
+<h3>نفس الكلام في VMware</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>في المثال</th>
+<th>في VMware</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>المدرس البديل اللي بييجي بعدين</td>
+<td><strong dir="ltr">vSphere HA</strong></td>
+</tr>
+<tr>
+<td>المدرس اللي واقف من الأول</td>
+<td><strong dir="ltr">Fault Tolerance (FT)</strong></td>
+</tr>
+<tr>
+<td>المدرس الأول</td>
+<td><strong dir="ltr">Primary VM</strong></td>
+</tr>
+<tr>
+<td>المدرس التاني</td>
+<td><strong dir="ltr">Secondary VM</strong></td>
+</tr>
+<tr>
+<td>بيتابع كلمة بكلمة</td>
+<td>شبكة <strong dir="ltr">FT Logging</strong></td>
+</tr>
+</tbody></table></div>
+<div class="note key"><b>الدرس كله في جملة</b>
+الـ <b>Fault Tolerance</b> بيشغل نسختين من نفس الـ VM على اتنين Hosts. لو Host وقع، النسخة التانية تكمل فورًا، <b>من غير أي توقف</b>.</div>
+
+<h2 id="s2">بيديكي إيه؟</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=9s" target="_blank" rel="noopener">▶ 0:09</a> تلات حاجات:</p>
+<ul>
+<li><strong dir="ltr">Zero downtime</strong>: مفيش توقف.</li>
+<li><strong dir="ltr">Zero data loss</strong>: مفيش داتا بتضيع.</li>
+<li><strong>الشبكة مابتفصلش</strong>: اللي فاتح الـ VM مش هيحس.</li>
+</ul>
+<a class="shot" href="img/92/01-ft.webp" target="_blank"><img src="img/92/01-ft.webp" alt="فكرة الـ Fault Tolerance" loading="lazy"></a>
+<h3>الفرق بينه وبين HA</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=910s" target="_blank" rel="noopener">▶ 15:10</a> ده سؤال امتحان مشهور:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>vSphere HA</th>
+<th>Fault Tolerance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>لو الـ Host وقع</strong></td>
+<td>الـ VM تعمل <strong dir="ltr">Restart</strong> على Host تاني</td>
+<td>النسخة التانية <strong>تكمل فورًا</strong></td>
+</tr>
+<tr>
+<td><strong>التوقف</strong></td>
+<td>دقايق</td>
+<td><strong>صفر</strong></td>
+</tr>
+<tr>
+<td><strong>بيحمي مين؟</strong></td>
+<td>كل الـ VMs في الـ Cluster</td>
+<td>الـ VM اللي تختاريها بس</td>
+</tr>
+<tr>
+<td><strong>التكلفة</strong></td>
+<td>قليلة</td>
+<td><strong>ضعف</strong> الـ CPU والـ RAM والمساحة</td>
+</tr>
+</tbody></table></div>
+<p>عشان التكلفة دي، بنستعمل FT للـ VMs المهمة جدًا بس.</p>
+<div class="note"><b>FT مابيحميش من كل حاجة</b>
+المدرس التاني بيكرر كلام الأول بالظبط. فلو الأول قال معلومة غلط، التاني هيقولها برضه.<br>
+يعني لو <b>Windows نفسه علّق</b> أو ملف اتمسح، ده هيحصل في النسختين. الـ FT بيحمي من <b>وقوع الـ Host</b>، ومش بديل للـ <b>Backup</b>.</div>
+
+<h2 id="s3">الأرقام</h2>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=138s" target="_blank" rel="noopener">▶ 2:18</a> دول لازم تحفظيهم:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحاجة</th>
+<th>الحد</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>الـ vCPU في الـ VM الواحدة</td>
+<td><strong dir="ltr">8</strong></td>
+</tr>
+<tr>
+<td>الـ RAM في الـ VM الواحدة</td>
+<td><strong>128 جيجا</strong></td>
+</tr>
+<tr>
+<td>عدد الـ FT VMs على الـ Host</td>
+<td><strong dir="ltr">4</strong></td>
+</tr>
+<tr>
+<td>مجموع الـ vCPU بتاعتهم على الـ Host</td>
+<td><strong dir="ltr">8</strong></td>
+</tr>
+</tbody></table></div>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=177s" target="_blank" rel="noopener">▶ 2:57</a> والـ vCPU بتفرق حسب الرخصة:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الرخصة</th>
+<th>أقصى vCPU للـ VM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Standard</strong></td>
+<td>2</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Enterprise Plus</strong></td>
+<td>8</td>
+</tr>
+</tbody></table></div>
+<p>مثال: VM فيها 4 vCPU، والرخصة Standard. مش هينفع FT.</p>
+<h2 id="s4">يشتغل مع إيه؟</h2>
+<h3>مع HA: إجباري</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=373s" target="_blank" rel="noopener">▶ 6:13</a> من غير <strong dir="ltr">vSphere HA</strong> مفيش FT. والـ HA كمان هو اللي بيعمل <strong>Secondary جديدة</strong> لو الـ Host وقع:</p>
+<a class="shot" href="img/92/02-ha-drs.webp" target="_blank"><img src="img/92/02-ha-drs.webp" alt="FT مع HA و DRS" loading="lazy"></a>
+<p>في الصورة: الـ Host الأول وقع. الـ Secondary بقت Primary، واتعملت Secondary جديدة على الـ Host التالت.</p>
+<h3>مع DRS: اختياري</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=424s" target="_blank" rel="noopener">▶ 7:04</a> الـ <strong dir="ltr">DRS</strong> بيختار أحسن Host لكل نسخة وقت التشغيل. بس <strong>مابينقلهمش لوحده</strong> بعد كده.</p>
+<p>وعشان FT يشتغل مع DRS، لازم <strong dir="ltr">EVC</strong> يكون شغال. ده المكتوب في الـ Slide، والمهندس قالها بالعكس.</p>
+<h3>حاجات تانية</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الحاجة</th>
+<th>تنفع مع FT؟</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">vMotion</strong> للنسختين</td>
+<td>أيوه</td>
+</tr>
+<tr>
+<td>كل أنواع الهارد: Thin و Thick</td>
+<td>أيوه</td>
+</tr>
+<tr>
+<td><strong dir="ltr">vSAN</strong></td>
+<td>أيوه</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Storage vMotion</strong></td>
+<td>لأ، اقفلي FT الأول</td>
+</tr>
+<tr>
+<td>VM عليها <strong dir="ltr">Snapshots</strong></td>
+<td>لأ، امسحيهم الأول</td>
+</tr>
+</tbody></table></div>
+<h2 id="s5">بيشتغل إزاي؟</h2>
+<h3>1. نسختين كاملتين</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=484s" target="_blank" rel="noopener">▶ 8:04</a> كل نسخة ليها ملف إعدادات وهاردات لوحدها:</p>
+<a class="shot" href="img/92/03-disks.webp" target="_blank"><img src="img/92/03-disks.webp" alt="كل نسخة ليها ملفاتها" loading="lazy"></a>
+<p>الأحسن كل نسخة على datastore مختلف. بس لو عندك واحد بس، عادي.</p>
+<h3>2. المتابعة المستمرة</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=576s" target="_blank" rel="noopener">▶ 9:36</a> أي تغيير في الـ Primary بيتبعت للـ Secondary على طول، على شبكة خاصة اسمها <strong dir="ltr">FT Logging</strong>. العملية دي اسمها <strong dir="ltr">Fast Checkpointing</strong>:</p>
+<a class="shot" href="img/92/04-network.webp" target="_blank"><img src="img/92/04-network.webp" alt="شبكة FT Logging" loading="lazy"></a>
+<p>المستخدم بيكلم الـ <strong>Primary بس</strong>. والـ Secondary بتتابع في صمت.</p>
+<h3>3. إزاي مابيتلخبطوش؟</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=751s" target="_blank" rel="noopener">▶ 12:31</a> النسختين ليهم نفس الاسم ونفس الـ IP. فيه ملفين بيمنعوا اللخبطة:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الملف</th>
+<th>بيعمل إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><bdi dir="ltr" style="white-space:nowrap">shared.vmft</bdi></td>
+<td>الـ Primary دايمًا ليها نفس رقم الهوية (UUID)، حتى بعد التبديل</td>
+</tr>
+<tr>
+<td><bdi dir="ltr" style="white-space:nowrap">.ft-generation</bdi></td>
+<td>يمنع إن النسختين يبقوا Primary في نفس الوقت</td>
+</tr>
+</tbody></table></div>
+<p>الحالة التانية دي اسمها <strong dir="ltr">Split-brain</strong>.</p>
+<h2 id="s6">الـ Demo</h2>
+<p>هنشغل FT على VM اسمها <strong dir="ltr">CentOS</strong>، وموجودة على الـ Host رقم 112.</p>
+<h3>1. الـ HA مقفول</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=980s" target="_blank" rel="noopener">▶ 16:20</a> الاختيار كان باهت. السبب: <strong>HA مش شغال</strong> على الـ Cluster:</p>
+<a class="shot" href="img/92/05-ha-off.webp" target="_blank"><img src="img/92/05-ha-off.webp" alt="الـ HA مقفول" loading="lazy"></a>
+<p>شغليه من <strong dir="ltr">Configure</strong>، وبعدها <strong dir="ltr">vSphere Availability</strong>.</p>
+<h3>2. الشبكة ناقصة</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=1065s" target="_blank" rel="noopener">▶ 17:45</a> الاختيار اشتغل، بس طلع Error:</p>
+<a class="shot" href="img/92/06-error.webp" target="_blank"><img src="img/92/06-error.webp" alt="مفيش FT logging" loading="lazy"></a>
+<p>معناه: الـ Host محتاج <strong dir="ltr">VMkernel</strong> عليه خدمة <strong dir="ltr">Fault Tolerance logging</strong>.</p>
+<h3>3. اعملي الشبكة على كل Host</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=1184s" target="_blank" rel="noopener">▶ 19:44</a> من الـ Host: <strong dir="ltr">Configure</strong>، وبعدها <strong dir="ltr">VMkernel adapters</strong>، وبعدها <strong dir="ltr">Add Networking</strong>. وعلّمي على <strong dir="ltr">Fault Tolerance logging</strong>:</p>
+<a class="shot" href="img/92/07-vmkernel.webp" target="_blank"><img src="img/92/07-vmkernel.webp" alt="اختيار Fault Tolerance logging" loading="lazy"></a>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=1204s" target="_blank" rel="noopener">▶ 20:04</a> كل Host بياخد <strong>IP مختلف</strong>. والنتيجة:</p>
+<a class="shot" href="img/92/08-adapters.webp" target="_blank"><img src="img/92/08-adapters.webp" alt="الـ VMkernel الجديد" loading="lazy"></a>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=1235s" target="_blank" rel="noopener">▶ 20:35</a> في الشغل الحقيقي، خلي الـ FT على شبكة <strong>منفصلة</strong> وسريعة، والأفضل <strong dir="ltr">⁦10 Gb⁩</strong>. الترافيك بتاعه كتير.</p>
+<h3>4. شغلي FT</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=1324s" target="_blank" rel="noopener">▶ 22:04</a> كليك يمين على الـ VM، وبعدها <strong dir="ltr">Fault Tolerance</strong>، وبعدها <strong dir="ltr">Turn On Fault Tolerance</strong>.</p>
+<p>هيسألك عن حاجتين للـ Secondary: الـ <strong dir="ltr">datastore</strong>، والـ <strong dir="ltr">Host</strong>.</p>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=1424s" target="_blank" rel="noopener">▶ 23:44</a> المهندس جرب يختار نفس الـ Host، فرفض:</p>
+<a class="shot" href="img/92/09-host.webp" target="_blank"><img src="img/92/09-host.webp" alt="ممنوع نفس الـ Host" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الـ Host</th>
+<th>ينفع؟</th>
+<th>ليه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>111</td>
+<td>أيوه</td>
+<td>عليه FT logging</td>
+</tr>
+<tr>
+<td>112</td>
+<td>لأ</td>
+<td>الـ Primary عليه</td>
+</tr>
+<tr>
+<td>113</td>
+<td>لأ</td>
+<td>مفيش عليه FT logging</td>
+</tr>
+</tbody></table></div>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=1471s" target="_blank" rel="noopener">▶ 24:31</a> النسخ بياخد وقت حسب <strong>حجم الهارد</strong>، لأنه بينسخ الـ VM كلها.</p>
+<h3>5. شوفي النسختين</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=1514s" target="_blank" rel="noopener">▶ 25:14</a> الاسم بقى جنبه <strong dir="ltr">(primary)</strong>، ولون الأيقونة <strong>أزرق</strong>. التحذير الأحمر بيختفي لما النسخ يخلص:</p>
+<a class="shot" href="img/92/10-primary.webp" target="_blank"><img src="img/92/10-primary.webp" alt="الـ Primary VM" loading="lazy"></a>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=1545s" target="_blank" rel="noopener">▶ 25:45</a> الـ Secondary مش ظاهرة في القايمة. عشان تشوفيها: دوسي على <strong>الـ Host بتاعها</strong>، وبعدها تاب <strong dir="ltr">VMs</strong>:</p>
+<a class="shot" href="img/92/11-secondary.webp" target="_blank"><img src="img/92/11-secondary.webp" alt="الـ Secondary VM" loading="lazy"></a>
+<p>النسختين <strong dir="ltr">Powered On</strong>. بس شغلك دايمًا على الـ Primary.</p>
+<h3>6. نوقع الـ Host!</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=1753s" target="_blank" rel="noopener">▶ 29:13</a> المهندس قفل الـ Host رقم 112، اللي عليه الـ Primary:</p>
+<a class="shot" href="img/92/12-failover.webp" target="_blank"><img src="img/92/12-failover.webp" alt="بعد وقوع الـ Host" loading="lazy"></a>
+<ul>
+<li>الـ Host رقم 112 مكتوب عليه <strong dir="ltr">Not responding</strong>.</li>
+<li>النسخة اللي على 111 بقت <strong dir="ltr">primary</strong>. المهندس بيقول التبديل بياخد حوالي 10 ميلي ثانية.</li>
+</ul>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=1860s" target="_blank" rel="noopener">▶ 31:00</a> ليه مكتوب <strong dir="ltr">Alert</strong>؟ لأن مفيش Secondary دلوقتي، يعني الـ VM <strong>مش محمية</strong>. والـ Host رقم 113 مفيش عليه FT logging، فماينفعش ياخد نسخة جديدة. لما 112 يرجع، الحماية ترجع.</p>
+<h3>7. الاختيارات بعد التشغيل</h3>
+<p><a class="stamp" href="https://www.youtube.com/watch?v=2qFuop9AxBU&t=1928s" target="_blank" rel="noopener">▶ 32:08</a> كليك يمين، وبعدها <strong dir="ltr">Fault Tolerance</strong>:</p>
+<a class="shot" href="img/92/13-menu.webp" target="_blank"><img src="img/92/13-menu.webp" alt="اختيارات الـ FT" loading="lazy"></a>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الاختيار</th>
+<th>بيعمل إيه</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Turn Off</strong></td>
+<td>يقفل FT، و<strong>يمسح</strong> الـ Secondary</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Suspend</strong></td>
+<td>يوقف الحماية مؤقتًا، والـ Secondary <strong>تفضل موجودة</strong></td>
+</tr>
+<tr>
+<td><strong dir="ltr">Resume</strong></td>
+<td>يرجع الحماية بعد Suspend</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Migrate Secondary</strong></td>
+<td>ينقل الـ Secondary لـ Host تاني</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Test Failover</strong></td>
+<td>يجرب التبديل من غير ما توقعي Host</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Test Restart Secondary</strong></td>
+<td>يجرب يعيد تشغيل الـ Secondary</td>
+</tr>
+</tbody></table></div>
+<p class="muted">الصور من فيديو المهندس إبراهيم الدسوقي، ومقصوصة للشرح.</p>
+
+<h2 id="s7">جربي: ينفع FT ولا لأ؟</h2>
+<div data-widget="twin"></div>
+
+<h2 id="s8">جربي بنفسك</h2>
+<p><strong>المطلوب:</strong> VM مهمة جدًا اسمها CentOS، ولازم ماتقفش أبدًا. شغلي عليها FT.</p>
+<div data-widget="wizard"></div>
+
+<h2 id="s9">الشروط</h2>
+<ul>
+<li><strong dir="ltr">vCenter</strong> و <strong dir="ltr">Cluster</strong> عليه <strong dir="ltr">vSphere HA</strong>.</li>
+<li>اتنين Hosts على الأقل، وكل واحد عليه <strong dir="ltr">VMkernel</strong> للـ FT logging وواحد للـ vMotion.</li>
+<li>الـ Hosts كلهم شايفين <strong dir="ltr">Shared storage</strong>.</li>
+<li>الـ VM في حدود الـ vCPU والـ RAM.</li>
+<li>مفيش Snapshots على الـ VM.</li>
+</ul>
+<h2 id="s10">كلمات مهمة</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>الكلمة</th>
+<th>معناها ببساطة</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong dir="ltr">Fault Tolerance</strong></td>
+<td>نسختين شغالين مع بعض</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Primary VM</strong></td>
+<td>اللي المستخدمين بيكلموها</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Secondary VM</strong></td>
+<td>النسخة اللي بتتابع</td>
+</tr>
+<tr>
+<td><strong dir="ltr">FT Logging</strong></td>
+<td>الشبكة اللي بينهم</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Fast Checkpointing</strong></td>
+<td>بعت التغييرات على طول</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Failover</strong></td>
+<td>الـ Secondary تاخد مكان الـ Primary</td>
+</tr>
+<tr>
+<td><strong dir="ltr">Split-brain</strong></td>
+<td>النسختين فاكرين نفسهم Primary</td>
+</tr>
+</tbody></table></div>
+<h2 id="s11">خلي بالك</h2>
+<ul>
+<li><strong>الأول HA، وبعدها FT.</strong> لو الاختيار باهت، بصي على الـ HA.</li>
+<li><strong>Turn Off غير Suspend.</strong> الأول بيمسح الـ Secondary، والتاني لأ.</li>
+<li><strong>النسختين عمرهم ما يبقوا على نفس الـ Host.</strong></li>
+<li>عندك 3 Hosts؟ اعملي FT logging على <strong>التلاتة</strong>، عشان Secondary جديدة تلاقي مكان.</li>
+</ul>
+<h2 id="s12">اختبري نفسك</h2>
+<div data-widget="quiz"></div>
+
+<h2 id="s13">مراجعة ليلة الامتحان</h2>
+<ol>
+<li><strong dir="ltr">FT</strong> = صفر توقف، وصفر داتا ضايعة.</li>
+<li><strong dir="ltr">HA</strong> بيعمل Restart. <strong dir="ltr">FT</strong> بيكمل فورًا.</li>
+<li>الـ <strong>HA إجباري</strong> للـ FT. والـ DRS اختياري، ومعاه لازم <strong dir="ltr">EVC</strong>.</li>
+<li>الحدود: <strong dir="ltr">8</strong> vCPU، و <strong>128 جيجا</strong>، و <strong dir="ltr">4</strong> VMs للـ Host.</li>
+<li>رخصة <strong dir="ltr">Standard</strong>: حد أقصى 2 vCPU.</li>
+<li>لازم VMkernel عليه <strong dir="ltr">Fault Tolerance logging</strong> على كل Host.</li>
+<li>النسختين على <strong>اتنين Hosts مختلفين</strong>.</li>
+<li><strong dir="ltr">Turn Off</strong> بيمسح الـ Secondary، و <strong dir="ltr">Suspend</strong> بيسيبها.</li>
+<li>مابيحميش من مشكلة جوه Windows أو البرنامج.</li>
+</ol>
+
+<footer class="end"><button class="btn" id="done" type="button">خلصت الدرس ده</button><p class="muted">الدرس الجاي: vCenter Server Update Planner (لسه بيتجهز)</p></footer>
+</main>
+<div class="ask"><p id="ask-note" role="status" hidden>لو الشات فتح فاضي، اعملي Paste. الكلام اتنسخ خلاص.</p>
+<a class="btn" id="ask" href="https://claude.ai/new?q=I'm%20studying%20VMware%20vSphere%207%20for%20an%20exam%20and%20have%20a%20question%20about%20lesson%2092%3A%20vSphere%20Fault%20Tolerance%20(FT).%0ABe%20my%20tutor%3A%20answer%20in%20simple%20Egyptian%20Arabic%20(Arabic%20letters%2C%20address%20me%20as%20female)%2C%20keep%20technical%20terms%20in%20English%2C%20use%20a%20real-life%20example%2C%20and%20end%20with%20one%20short%20question%20to%20check%20I%20understood.%20If%20something%20differs%20between%20vSphere%20versions%20or%20you%20aren't%20sure%2C%20say%20so.%0A%0ALesson%20page%3A%20https%3A%2F%2Fahmed-elgohary1.github.io%2Fvsphere-study%2F92.html%0ATopic%3A%20vSphere%20Fault%20Tolerance%2C%20FT%20(vSphere%207.0).%0AFT%20runs%20two%20live%20copies%20of%20one%20VM%20on%20two%20different%20hosts.%20Users%20talk%20to%20the%20Primary%3B%20the%20Secondary%20receives%20every%20change%20over%20the%20FT%20logging%20network%20(fast%20checkpointing).%20If%20the%20primary's%20host%20fails%2C%20the%20secondary%20takes%20over%20at%20once%3A%20zero%20downtime%2C%20zero%20data%20loss%2C%20no%20lost%20connections.%20HA%20by%20contrast%20restarts%20VMs%2C%20so%20there%20is%20downtime.%20FT%20costs%20double%20CPU%2C%20RAM%20and%20disk.%20It%20does%20not%20protect%20against%20a%20guest%20OS%20crash%2C%20application%20error%20or%20deleted%20file%2C%20because%20both%20copies%20are%20identical%3B%20not%20a%20backup.%0ALimits%3A%208%20vCPU%20and%20128%20GB%20RAM%20per%20VM%3B%204%20FT%20VMs%20and%208%20FT%20vCPUs%20per%20host.%20Standard%20license%20up%20to%202%20vCPU%2C%20Enterprise%20Plus%20up%20to%208.%0ANeeds%20vCenter%2C%20a%20cluster%20with%20vSphere%20HA%20on%20(mandatory)%2C%20shared%20storage%2C%20VMkernel%20adapters%20for%20FT%20logging%20and%20vMotion%20on%20each%20host%20(separate%2010%20Gb%20network%20preferred).%20DRS%20optional%3A%20it%20picks%20hosts%20at%20power-on%2C%20does%20not%20move%20FT%20VMs%20automatically%2C%20and%20needs%20EVC.%20Works%20with%20vMotion%2C%20thin%20and%20thick%20disks%2C%20vSAN.%20Not%20with%20Storage%20vMotion%20while%20on%2C%20or%20VMs%20with%20snapshots.%0AEach%20copy%20has%20its%20own%20vmx%20and%20vmdk%20files%3B%20separate%20datastores%20preferred%2C%20not%20required.%20shared.vmft%20keeps%20the%20primary's%20UUID%20the%20same%3B%20.ft-generation%20prevents%20split-brain.%0ADemo%3A%20VM%20CentOS%20on%20host%20112.%20HA%20was%20off%20so%20the%20option%20was%20greyed%20out.%20Then%20an%20error%3A%20no%20NIC%20enabled%20for%20Fault%20Tolerance%20logging.%20Added%20VMkernel%20VMK-FT%20on%20111%20and%20112%20(not%20113).%20Secondary%20on%20111%3B%20112%20refused%20(same%20host)%2C%20113%20refused%20(no%20FT%20logging).%20The%20secondary%20shows%20only%20under%20its%20host's%20VMs%20tab.%20Powered%20off%20112%3A%20the%20copy%20on%20111%20became%20primary.%20Alert%20remained%20because%20there%20was%20no%20secondary.%0AMenu%3A%20Turn%20Off%20deletes%20the%20secondary%3B%20Suspend%20keeps%20it%3B%20Resume%3B%20Migrate%20Secondary%3B%20Test%20Failover%3B%20Test%20Restart%20Secondary.%0AAnalogy%20used%3A%20a%20teacher%20leaves%20mid-class.%20HA%20%3D%20a%20substitute%20arrives%20later%20and%20starts%20over.%20FT%20%3D%20a%20second%20teacher%20follows%20word%20by%20word%20and%20continues%20from%20the%20same%20word%3B%20but%20repeats%20the%20first%20one's%20mistakes%20too.%0ANext%20lesson%3A%2093%2C%20vCenter%20Server%20Update%20Planner.%0A%0A%D8%B3%D8%A4%D8%A7%D9%84%D9%8A%3A%20" data-prompt="I'm studying VMware vSphere 7 for an exam and have a question about lesson 92: vSphere Fault Tolerance (FT).
+Be my tutor: answer in simple Egyptian Arabic (Arabic letters, address me as female), keep technical terms in English, use a real-life example, and end with one short question to check I understood. If something differs between vSphere versions or you aren't sure, say so.
+
+Lesson page: https://ahmed-elgohary1.github.io/vsphere-study/92.html
+Topic: vSphere Fault Tolerance, FT (vSphere 7.0).
+FT runs two live copies of one VM on two different hosts. Users talk to the Primary; the Secondary receives every change over the FT logging network (fast checkpointing). If the primary's host fails, the secondary takes over at once: zero downtime, zero data loss, no lost connections. HA by contrast restarts VMs, so there is downtime. FT costs double CPU, RAM and disk. It does not protect against a guest OS crash, application error or deleted file, because both copies are identical; not a backup.
+Limits: 8 vCPU and 128 GB RAM per VM; 4 FT VMs and 8 FT vCPUs per host. Standard license up to 2 vCPU, Enterprise Plus up to 8.
+Needs vCenter, a cluster with vSphere HA on (mandatory), shared storage, VMkernel adapters for FT logging and vMotion on each host (separate 10 Gb network preferred). DRS optional: it picks hosts at power-on, does not move FT VMs automatically, and needs EVC. Works with vMotion, thin and thick disks, vSAN. Not with Storage vMotion while on, or VMs with snapshots.
+Each copy has its own vmx and vmdk files; separate datastores preferred, not required. shared.vmft keeps the primary's UUID the same; .ft-generation prevents split-brain.
+Demo: VM CentOS on host 112. HA was off so the option was greyed out. Then an error: no NIC enabled for Fault Tolerance logging. Added VMkernel VMK-FT on 111 and 112 (not 113). Secondary on 111; 112 refused (same host), 113 refused (no FT logging). The secondary shows only under its host's VMs tab. Powered off 112: the copy on 111 became primary. Alert remained because there was no secondary.
+Menu: Turn Off deletes the secondary; Suspend keeps it; Resume; Migrate Secondary; Test Failover; Test Restart Secondary.
+Analogy used: a teacher leaves mid-class. HA = a substitute arrives later and starts over. FT = a second teacher follows word by word and continues from the same word; but repeats the first one's mistakes too.
+Next lesson: 93, vCenter Server Update Planner.
+
+سؤالي: " target="_blank" rel="noopener">اسألي Claude عن الدرس</a></div>
+<script type="application/json" id="quiz-data">[{"q":"الـ Host وقع. إيه الفرق بين HA و FT؟","options":["الاتنين بيعملوا Restart","الـ HA بيعمل Restart، والـ FT بيكمل فورًا","الـ FT أبطأ","مفيش فرق"],"answer":1,"why":"الـ FT عنده نسخة شغالة فعلًا."},{"q":"إيه اللي لازم يكون شغال على الـ Cluster عشان FT؟","options":["الـ vSphere HA","الـ DRS","الـ vSAN","الـ Storage DRS"],"answer":0,"why":"من غيره الاختيار بيبقى باهت."},{"q":"أقصى vCPU لـ VM عليها FT برخصة Enterprise Plus؟","options":["2","4","16","8"],"answer":3,"why":"ورخصة Standard أقصاها 2."},{"q":"النسختين ينفعوا على نفس الـ Host؟","options":["أيوه، لو قوي","أيوه، على vSAN","لأ، لازم Hosts مختلفين","أيوه، لو DRS شغال"],"answer":2,"why":"لو الـ Host وقع، هيقعوا مع بعض."},{"q":"النسختين بيتابعوا بعض عن طريق إيه؟","options":["شبكة FT Logging","شبكة Management","الـ vCenter","الـ Backup"],"answer":0,"why":"عشان كده كل Host محتاج VMkernel ليها."},{"q":"برنامج جوه الـ VM علّق بسبب غلطة فيه. الـ FT هيحل المشكلة؟","options":["أيوه، هيحول للـ Secondary","لأ، الغلطة هتحصل في النسختين","أيوه، بعد دقيقة","أيوه، لو HA شغال"],"answer":1,"why":"النسخة التانية مطابقة للأولى."},{"q":"عايزة توقفي FT مؤقتًا والـ Secondary تفضل موجودة.","options":["تعملي Turn Off","تمسحي الـ VM","تعملي Suspend","تقفلي الـ HA"],"answer":2,"why":"الـ Turn Off بيمسح الـ Secondary."},{"q":"الـ Secondary مش ظاهرة في القايمة. تشوفيها فين؟","options":["مش موجودة أصلًا","في الـ Datastore بس","من Alarms","من تاب VMs بتاع الـ Host اللي عليها"],"answer":3,"why":"القايمة بتوري الـ Primary بس."},{"q":"ملف shared.vmft بيعمل إيه؟","options":["يحفظ الميموري","يثبت الـ UUID بتاع الـ Primary","يحفظ الـ Snapshots","يحفظ الرخصة"],"answer":1,"why":"حتى لو الـ Secondary بقت Primary."},{"q":"عايزة تشغلي FT على VM عليها Snapshot.","options":["تمسحي الـ Snapshot الأول","تعملي Revert كل يوم","عادي، مفيش مشكلة","تزودي الـ RAM"],"answer":0,"why":"لازم الـ VM تكون من غير Snapshots."}]</script>
+<script type="application/json" id="wizard-data">{"title":"Turn on FT for CentOS","task":"Zero downtime for one critical VM","steps":[{"name":"Option is greyed out","ask":"الاختيار Turn On Fault Tolerance باهت. تبصي على إيه؟","ok":1,"options":[["اسم الـ VM","الاسم مالوش علاقة."],["الـ vSphere HA على الـ Cluster","مظبوط. من غير HA مفيش FT."]]},{"name":"Network","ask":"طلع Error إن الـ Host محتاج Fault Tolerance logging. تعملي إيه؟","ok":0,"options":[["تعملي VMkernel للـ FT على كل Host","مظبوط. النسختين بيتكلموا عن طريقه."],["تعمليه على Host واحد بس","النسخة التانية هتبقى على Host تاني، ومحتاجاه برضه."]]},{"name":"Secondary host","ask":"الـ Primary على 112. هتحطي الـ Secondary فين؟","ok":1,"options":[["الـ Host رقم 112","ماينفعش. لو وقع، النسختين هيقعوا."],["الـ Host رقم 111","مظبوط. Host مختلف وعليه FT logging."]]},{"name":"Maintenance","ask":"عايزة توقفي الحماية ساعة وترجعيها، من غير نسخ من الأول.","ok":0,"options":[["تعملي Suspend","مظبوط. الـ Secondary تفضل موجودة، وبعدها Resume."],["تعملي Turn Off","ده هيمسح الـ Secondary، وهتنسخي كل حاجة تاني."]]}],"summary":[["VM","CentOS"],["vSphere HA","On"],["FT logging","On all hosts"],["Primary","192.168.100.112"],["Secondary","192.168.100.111"]],"done":"الـ VM عليها نسختين شغالين. لو Host وقع، مفيش توقف."}</script>
+<script src="app.js?v=e23859f1"></script>
+</body>
+</html>

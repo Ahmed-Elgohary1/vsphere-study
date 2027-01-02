@@ -619,6 +619,18 @@ function calm(root) {
   ], ({ need, act }) => right[need] === act ? [true, `مظبوط. ${why[need]}`] : [false, wrong[`${need}/${act}`]]);
 }
 
+/* Lesson 92: can Fault Tolerance be turned on for this VM? */
+function twin(root) {
+  picker(root, 'twin', [
+    ['cpu', 'الـ VM', [['2', 'فيها 2 vCPU'], ['8', 'فيها 8 vCPU'], ['12', 'فيها 12 vCPU']]],
+    ['license', 'الرخصة', [['standard', 'رخصة Standard'], ['plus', 'رخصة Enterprise Plus']]],
+    ['ha', 'الـ vSphere HA', [['on', 'شغال'], ['off', 'مقفول']]],
+  ], ({ cpu, license, ha }) => +cpu > 8 ? [false, 'لأ. الحد الأقصى 8 vCPU مع أي رخصة. الـ HA هيحميها، بس بـ Restart.']
+    : +cpu > 2 && license === 'standard' ? [false, 'لأ. رخصة Standard أقصاها 2 vCPU.']
+      : ha === 'off' ? [false, 'لسه. شغلي الـ HA على الـ Cluster الأول.']
+        : [true, 'ينفع. باقي تتأكدي من شبكة FT logging على كل Host.']);
+}
+
 /* Scored quiz; options are shuffled on every attempt */
 function quiz(root) {
   const data = JSON.parse(document.getElementById('quiz-data').textContent);
@@ -655,7 +667,7 @@ function quiz(root) {
   start();
 }
 
-const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, join, apart, snap, calm, apd, quiz };
+const widgets = { sim, wizard, can, side, pool, layer, ha, beat, back, admit, watch, order, balance, canmove, rules, vcls, evc, vsan, ssd, claim, policy, raid, racks, join, apart, snap, calm, twin, apd, quiz };
 document.querySelectorAll('[data-widget]').forEach((r) => widgets[r.dataset.widget](r));
 
 const done = document.getElementById('done');
